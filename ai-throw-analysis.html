@@ -445,7 +445,9 @@ footer {
     font-size: 9px;
   }
 }
- .throw-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;line-height:1.4}.throw-table td{padding:8px 3px;border-bottom:1px solid #29445c;overflow-wrap:anywhere;text-align:center}.throw-table td:first-child{width:34%;text-align:left}.throw-table tr:first-child{color:#39a9ff;font-weight:bold}.coach-item{min-width:0}.coach-value{min-width:0;overflow-wrap:anywhere} </style>
+ .throw-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;line-height:1.4}.throw-table td{padding:8px 3px;border-bottom:1px solid #29445c;overflow-wrap:anywhere;text-align:center}.throw-table td:first-child{width:34%;text-align:left}.throw-table tr:first-child{color:#39a9ff;font-weight:bold}.coach-item{min-width:0}.coach-value{min-width:0;overflow-wrap:anywhere} 
+body{padding:8px 8px 12px}.page{max-width:540px}header{padding:4px 0 8px;margin-bottom:10px}.logo{width:30px;height:30px;font-size:17px}.lead,.eyebrow,footer{display:none}h1{font-size:20px;margin:0 0 10px}.hero{gap:7px;margin-bottom:8px}.hero-card{min-height:0;padding:10px;border-radius:10px}.hero-card .caption{display:none}.score-row{margin-top:5px}.ring{width:45px;height:45px;flex-basis:45px}.ring strong{font-size:17px}.confidence{font-size:24px;margin-top:8px}.issue{padding:9px 12px;margin-bottom:8px}.issue-label{margin-bottom:2px}details{margin:5px 0;border-radius:9px}summary{min-height:40px;padding:8px 10px;font-size:12px}.summary-icon{width:23px;height:23px}.content{padding:10px}.coach-grid{grid-template-columns:1fr}.next-training{margin:10px 0 0;padding:12px;font-size:13px}.throw-table td:first-child{width:36%}
+</style>
 </head>
 
 <body>
@@ -499,7 +501,7 @@ footer {
   <span id="mainIssue"></span>
 </div>
 
-<details open>
+<details>
   <summary>
     <span class="summary-icon">▶</span>
     Your throw video
@@ -566,7 +568,7 @@ footer {
   </div>
 </details>
 
-<details open>
+<details id="coachPanel">
   <summary>
     <span class="summary-icon">AI</span>
     AI coach analysis
@@ -1172,7 +1174,7 @@ for (const [title, keys] of keithFields) {
 }
 
 if (hasKeith) {
-  keithContainer.firstElementChild.open = true;
+  // All methodology panels start collapsed.
 } else {
   document.getElementById("keithEmpty")
     .hidden = false;
@@ -1195,6 +1197,24 @@ if (videoUrl) {
   document.getElementById("noVideo")
     .style.display = "block";
 }
+
+// Separate the detailed comparison from the coaching advice.
+const rawReport=getValue("summary","ai_summary");
+const consistency=getValue("consistency","consistency_score","throw_consistency_score") || (rawReport.match(/Throw consistency estimate:\s*([\d.]+)/i)||[])[1];
+if(consistency){const card=document.querySelectorAll('.hero-card')[1];card.querySelector('.label').textContent='Consistency estimate';card.querySelector('#confidence').textContent=consistency;card.querySelector('#confidenceUnit').textContent='/100';card.querySelector('.caption').textContent='Camera-based estimate';}
+function separatePanel(title, nodes, icon){
+ const visible=nodes.filter(n=>n&&!n.hidden);if(!visible.length)return;
+ const panel=document.createElement('details');const heading=document.createElement('summary');const mark=document.createElement('span');mark.className='summary-icon';mark.textContent=icon;heading.append(mark,document.createTextNode(title));const content=document.createElement('div');content.className='content';for(const n of visible)content.append(n);panel.append(heading,content);document.getElementById('coachPanel').before(panel);
+}
+separatePanel('Individual dart analysis',[document.getElementById('cardSummary')],'3');
+separatePanel('Recommended training',['cardDrill','cardFocus','cardWhy','cardImprovement'].map(id=>document.getElementById(id)),'T');
+if(!advice)document.getElementById('coachPanel').hidden=true;
+if(!hasKeith)document.getElementById('keithMethodology').hidden=true;
+const videoPanel=document.getElementById('video').closest('details');document.getElementById('keithMethodology').after(videoPanel);
+const link=document.querySelector('.next-training');link.textContent='START AI TRAINING';
+const trainingUrl=getValue('trainingUrl','training_url');if(trainingUrl){try{const u=new URL(trainingUrl,location.href);if(u.protocol==='https:')link.href=u.href;}catch(e){}}
+// One top-level panel at a time; nested report details remain independent.
+const panels=[...document.querySelectorAll('main.page > details')];for(const panel of panels){panel.open=false;panel.addEventListener('toggle',()=>{if(panel.open)for(const other of panels)if(other!==panel)other.open=false;});}
 </script>
 
 </body>
