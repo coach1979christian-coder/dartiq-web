@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050b16">
-<title>DARTIQ | Thanksgiving VIP Founder Special</title>
+<title>DARTIQ | CORE VISION VIP Founder Special</title>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
 :root{--bg:#050b16;--blue:#00bbff;--muted:#a6bdd5;--border:#245078;--gold:#ffdb8b}
@@ -61,8 +61,8 @@ footer{text-align:center;margin-top:30px;font-size:12px;color:#748da9}
   <button id="enBtn" class="active" type="button" onclick="setLanguage('en')">ENGLISH</button>
   <button id="nlBtn" type="button" onclick="setLanguage('nl')">NEDERLANDS</button>
 </div>
-<div class="eyebrow" id="special">THANKSGIVING VIP SPECIAL • NOV 23–27</div>
-<h1 id="headline">VIP FOUNDER<br><span class="highlight">REGISTRATION REOPENS</span></h1>
+<div class="eyebrow" id="special">CORE VISION VIP SPECIAL</div>
+<h1 id="headline">VIP FOUNDER<br><span class="highlight">REGISTRATION IS OPEN</span></h1>
 <div id="launch" class="launch">VIP EARLY ACCESS • DECEMBER 15, 2026</div>
 <p id="description" class="description">A limited-time opportunity to join the DARTIQ VIP Founders.</p>
 <section class="offer">
@@ -70,7 +70,7 @@ footer{text-align:center;margin-top:30px;font-size:12px;color:#748da9}
   <div class="price">€19.99 <small id="yearly">/ year</small></div>
   <div id="trial" class="trial">VIP access December 15 · No payment collected now</div>
   <div class="features">
-    <div class="feature"><span class="check">✓</span><span id="benefit1">AI-powered darts coaching</span></div>
+    <div class="feature"><span class="check">✓</span><span id="benefit1">AI-powered darts coaching and throw analysis</span></div>
     <div class="feature"><span class="check">✓</span><span id="benefit2">Track your darts performance</span></div>
     <div class="feature"><span class="check">✓</span><span id="benefit3">Personalized training recommendations</span></div>
     <div class="feature"><span class="check">✓</span><span id="benefit4">Exclusive VIP Founder annual rate</span></div>
@@ -79,7 +79,7 @@ footer{text-align:center;margin-top:30px;font-size:12px;color:#748da9}
 <div id="referralBox" class="referral"></div>
 <div id="windowStatus" class="window-status" hidden></div>
 <section id="registration" hidden>
-  <h2 id="formTitle">Reserve Your Thanksgiving VIP Access</h2>
+  <h2 id="formTitle">Reserve Your CORE VISION VIP Access</h2>
   <form id="vipForm">
     <label id="nameLabel" for="fullName">FULL NAME</label>
     <input id="fullName" type="text" maxlength="100" autocomplete="name" placeholder="Enter your full name" required>
@@ -91,7 +91,7 @@ footer{text-align:center;margin-top:30px;font-size:12px;color:#748da9}
       <label id="consentText" for="consent">I acknowledge the <a href="privacy.html?lang=en" target="_blank" rel="noopener noreferrer">DARTIQ Privacy Policy</a>.</label>
     </div>
     <div class="turnstile-wrapper"><div class="cf-turnstile" data-sitekey="0x4AAAAAAFnBmZTL4Ma2oxeF" data-theme="dark" data-callback="turnstileSuccess" data-expired-callback="turnstileExpired" data-error-callback="turnstileExpired"></div></div>
-    <button id="submitBtn" class="submit" type="submit">CLAIM THANKSGIVING VIP ACCESS</button>
+    <button id="submitBtn" class="submit" type="submit">CLAIM CORE VISION VIP ACCESS</button>
   </form>
 </section>
 <div id="status" class="status" role="status" aria-live="polite"></div>
@@ -102,23 +102,22 @@ footer{text-align:center;margin-top:30px;font-size:12px;color:#748da9}
 "use strict";
 // Preserve the original working endpoint, Turnstile key, and request fields.
 const VIP_ENDPOINT = "https://usglrseckxwcdykrwuvh.supabase.co/functions/v1/dartiq-vip-register";
-// Belgium is on CET (UTC+1) for the entire promotion.
-const OPEN_AT = Date.parse("2026-11-23T00:00:00+01:00");
-const CLOSE_AT = Date.parse("2026-11-28T00:00:00+01:00");
+// Registration availability switch.
+const REGISTRATION_OPEN = true;
 const params = new URLSearchParams(window.location.search);
 function cleanCode(value){const code=String(value||"").trim().toUpperCase();return /^[A-Z0-9_-]{1,40}$/.test(code)?code:"DIRECT";}
 const referralCode = cleanCode(params.get("ref"));
-const campaignCode = cleanCode(params.get("campaign") || "THANKSGIVING2026");
+const campaignCode = cleanCode(params.get("campaign") || "COREVISION2026");
 let currentLanguage="en",turnstileToken="",submitting=false,completed=false;
 window.turnstileSuccess=function(token){turnstileToken=token;};
 window.turnstileExpired=function(){turnstileToken="";};
 try{if(referralCode!=="DIRECT"){sessionStorage.setItem("dartiq_referral_code",referralCode);sessionStorage.setItem("dartiq_campaign_code",campaignCode);}}catch(e){}
 const translations={
- en:{special:"THANKSGIVING VIP SPECIAL • NOV 23–27",headline:'VIP FOUNDER<br><span class="highlight">REGISTRATION REOPENS</span>',launch:"VIP EARLY ACCESS • DECEMBER 15, 2026",description:"A special five-day reopening for future DARTIQ VIP Founders. Registration ends November 27.",offerTitle:"VIP FOUNDER MEMBERSHIP",yearly:"/ year",trial:"VIP access December 15 · No payment collected now",benefit1:"AI-powered darts coaching",benefit2:"Track your darts performance",benefit3:"Personalized training recommendations",benefit4:"Exclusive VIP Founder annual rate",formTitle:"Reserve Your Thanksgiving VIP Access",nameLabel:"FULL NAME",emailLabel:"EMAIL ADDRESS",namePlaceholder:"Enter your full name",emailPlaceholder:"Enter your email address",consent:'I acknowledge that I have read the <a href="privacy.html?lang=en" target="_blank" rel="noopener noreferrer">DARTIQ Privacy Policy</a> and understand how my registration details are processed.',button:"CLAIM THANKSGIVING VIP ACCESS",processing:"Processing registration...",verification:"Complete the security check first.",success:"Registration received! Your Thanksgiving VIP Founder request has been recorded. Check your email for verification.",error:"Registration failed. Please try again.",notice:"No payment details are collected during registration. VIP membership costs €19.99 per year and begins with VIP access on December 15, 2026.",referral:"Ambassador referral code: ",pre:"THANKSGIVING VIP REGISTRATION OPENS NOVEMBER 23, 2026",post:"THANKSGIVING VIP REGISTRATION CLOSED NOVEMBER 27, 2026",footer:"Built with players, for players."},
- nl:{special:"THANKSGIVING VIP-ACTIE • 23–27 NOV",headline:'VIP FOUNDER<br><span class="highlight">INSCHRIJVINGEN HEROPEND</span>',launch:"VIP EARLY ACCESS • 15 DECEMBER 2026",description:"Vijf dagen lang opnieuw inschrijven als DARTIQ VIP Founder. De inschrijvingen sluiten op 27 november.",offerTitle:"VIP FOUNDER LIDMAATSCHAP",yearly:"/ jaar",trial:"VIP-toegang vanaf 15 december · Geen betaling nu",benefit1:"AI-gestuurde dartscoaching",benefit2:"Volg je dartprestaties",benefit3:"Persoonlijke trainingsaanbevelingen",benefit4:"Exclusief jaarlijks VIP Founder-tarief",formTitle:"Reserveer je Thanksgiving VIP-toegang",nameLabel:"VOLLEDIGE NAAM",emailLabel:"E-MAILADRES",namePlaceholder:"Vul je volledige naam in",emailPlaceholder:"Vul je e-mailadres in",consent:'Ik bevestig dat ik de <a href="privacy.html?lang=nl" target="_blank" rel="noopener noreferrer">DARTIQ Privacyverklaring</a> heb gelezen en begrijp hoe mijn registratiegegevens worden verwerkt.',button:"REGISTREER VOOR THANKSGIVING VIP",processing:"Registratie verwerken...",verification:"Voltooi eerst de beveiligingscontrole.",success:"Registratie ontvangen! Je Thanksgiving VIP Founder-aanvraag is opgeslagen. Controleer je e-mail voor verificatie.",error:"Registratie mislukt. Probeer opnieuw.",notice:"Bij deze registratie worden geen betaalgegevens verzameld. Het VIP-lidmaatschap kost €19,99 per jaar en VIP-toegang start op 15 december 2026.",referral:"Ambassadeurcode: ",pre:"THANKSGIVING VIP-REGISTRATIE OPENT OP 23 NOVEMBER 2026",post:"THANKSGIVING VIP-REGISTRATIE GESLOTEN OP 27 NOVEMBER 2026",footer:"Gemaakt met spelers, voor spelers."}
+ en:{special:"CORE VISION VIP SPECIAL",headline:'VIP FOUNDER<br><span class="highlight">REGISTRATION IS OPEN</span>',launch:"VIP EARLY ACCESS • DECEMBER 15, 2026",description:"Celebrate the launch of AI Throw Analysis and reserve your DARTIQ VIP Founder access.",offerTitle:"VIP FOUNDER MEMBERSHIP",yearly:"/ year",trial:"VIP access December 15 · No payment collected now",benefit1:"AI-powered darts coaching and throw analysis",benefit2:"Track your darts performance",benefit3:"Personalized training recommendations",benefit4:"Exclusive VIP Founder annual rate",formTitle:"Reserve Your CORE VISION VIP Access",nameLabel:"FULL NAME",emailLabel:"EMAIL ADDRESS",namePlaceholder:"Enter your full name",emailPlaceholder:"Enter your email address",consent:'I acknowledge that I have read the <a href="privacy.html?lang=en" target="_blank" rel="noopener noreferrer">DARTIQ Privacy Policy</a> and understand how my registration details are processed.',button:"CLAIM CORE VISION VIP ACCESS",processing:"Processing registration...",verification:"Complete the security check first.",success:"Registration received! Your CORE VISION VIP Founder request has been recorded. Check your email for verification.",error:"Registration failed. Please try again.",notice:"No payment details are collected during registration. VIP membership costs €19.99 per year and begins with VIP access on December 15, 2026.",referral:"Ambassador referral code: ",pre:"VIP REGISTRATION IS CLOSED",post:"VIP REGISTRATION IS CLOSED",footer:"Built with players, for players."},
+ nl:{special:"CORE VISION VIP-ACTIE",headline:'VIP FOUNDER<br><span class="highlight">INSCHRIJVINGEN GEOPEND</span>',launch:"VIP EARLY ACCESS • 15 DECEMBER 2026",description:"Vier de lancering van AI Throw Analysis en reserveer je DARTIQ VIP Founder-toegang.",offerTitle:"VIP FOUNDER LIDMAATSCHAP",yearly:"/ jaar",trial:"VIP-toegang vanaf 15 december · Geen betaling nu",benefit1:"AI-gestuurde dartscoaching en worpanalyse",benefit2:"Volg je dartprestaties",benefit3:"Persoonlijke trainingsaanbevelingen",benefit4:"Exclusief jaarlijks VIP Founder-tarief",formTitle:"Reserveer je CORE VISION VIP-toegang",nameLabel:"VOLLEDIGE NAAM",emailLabel:"E-MAILADRES",namePlaceholder:"Vul je volledige naam in",emailPlaceholder:"Vul je e-mailadres in",consent:'Ik bevestig dat ik de <a href="privacy.html?lang=nl" target="_blank" rel="noopener noreferrer">DARTIQ Privacyverklaring</a> heb gelezen en begrijp hoe mijn registratiegegevens worden verwerkt.',button:"REGISTREER VOOR CORE VISION VIP",processing:"Registratie verwerken...",verification:"Voltooi eerst de beveiligingscontrole.",success:"Registratie ontvangen! Je CORE VISION VIP Founder-aanvraag is opgeslagen. Controleer je e-mail voor verificatie.",error:"Registratie mislukt. Probeer opnieuw.",notice:"Bij deze registratie worden geen betaalgegevens verzameld. Het VIP-lidmaatschap kost €19,99 per jaar en VIP-toegang start op 15 december 2026.",referral:"Ambassadeurcode: ",pre:"VIP-REGISTRATIE IS GESLOTEN",post:"VIP-REGISTRATIE IS GESLOTEN",footer:"Gemaakt met spelers, voor spelers."}
 };
-function campaignOpen(){const now=Date.now();return now>=OPEN_AT&&now<CLOSE_AT;}
-function refreshWindow(){const t=translations[currentLanguage],now=Date.now(),open=campaignOpen();const registration=document.getElementById("registration"),info=document.getElementById("windowStatus");registration.hidden=!open||completed;info.hidden=open||completed;if(!info.hidden)info.textContent=now<OPEN_AT?t.pre:t.post;}
+function campaignOpen(){return REGISTRATION_OPEN;}
+function refreshWindow(){const t=translations[currentLanguage],now=Date.now(),open=campaignOpen();const registration=document.getElementById("registration"),info=document.getElementById("windowStatus");registration.hidden=!open||completed;info.hidden=open||completed;if(!info.hidden)info.textContent=t.post;}
 function setLanguage(lang){currentLanguage=translations[lang]?lang:"en";document.documentElement.lang=currentLanguage;const t=translations[currentLanguage];document.getElementById("headline").innerHTML=t.headline;["special","launch","description","offerTitle","yearly","trial","benefit1","benefit2","benefit3","benefit4","formTitle","nameLabel","emailLabel","notice","footer"].forEach(id=>document.getElementById(id).textContent=t[id]);document.getElementById("consentText").innerHTML=t.consent;document.getElementById("fullName").placeholder=t.namePlaceholder;document.getElementById("email").placeholder=t.emailPlaceholder;document.getElementById("submitBtn").textContent=t.button;document.getElementById("enBtn").classList.toggle("active",currentLanguage==="en");document.getElementById("nlBtn").classList.toggle("active",currentLanguage==="nl");const box=document.getElementById("referralBox");box.style.display=referralCode==="DIRECT"?"none":"block";box.textContent=t.referral+referralCode;refreshWindow();}
 document.getElementById("vipForm").addEventListener("submit",async function(event){
  event.preventDefault();if(submitting||completed)return;const status=document.getElementById("status"),button=document.getElementById("submitBtn"),t=translations[currentLanguage];
