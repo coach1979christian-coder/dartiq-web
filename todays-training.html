@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -147,6 +146,7 @@ h1{
   letter-spacing:1px;
   margin-top:22px;
 }
+[hidden]{display:none!important}.wrap{max-width:650px;padding:12px 4px;border:0;background:none}.card{padding:14px}.issue{font-size:18px;color:var(--muted)}.drill{font-size:24px;color:var(--accent);font-weight:900}.meta{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.meta span{background:#091a2b;border:1px solid var(--line);padding:7px;border-radius:7px;font-size:12px}.section-label{margin-top:16px}#instruction{padding-left:22px;font-size:14px;line-height:1.55}#instruction li{padding:5px 0}#instruction li::marker{color:var(--accent);font-weight:bold}
 </style>
 </head>
 <body>
@@ -167,9 +167,11 @@ h1{
 
     <div class="label">Your Objective</div>
     <div class="objective" id="objective"></div>
-    <div class="tip" id="instruction"></div>
+    <div class="meta" id="meta"></div>
+<div class="label section-label">Execution</div><ol id="instruction"></ol>
+<div id="targetCard" hidden><div class="label section-label">Success target</div><div class="objective" id="targetText"></div></div>
   </section>
-<section class="card">
+<section class="card" id="grading" hidden>
   <div class="label">KEITH'S PERFORMANCE GRADING</div>
 
   <div style="margin-top:14px;display:grid;gap:8px">
@@ -239,7 +241,7 @@ const params=new URLSearchParams(window.location.search);
 function getValue(...keys){
   for(const key of keys){
     const value=params.get(key);
-    if(value!==null && value.trim()!==""){
+    if(value!==null && value.trim()!=="" && !/^(FOCUS|TARGET|SESSIONID|MAINISSUE|DRILL|ADVICE|DURATION|ROUNDS|LEVEL|OBJECTIVE|EXECUTION|TRACK|EMAIL|PLAYER|USERID|not available|null|undefined)$/i.test(value.trim())){
       return value.trim();
     }
   }
@@ -247,7 +249,7 @@ function getValue(...keys){
 }
 
 const context={
-  session:getValue("session","sessionID"),
+  session:getValue("session","sessionID","session_id"),
   email:getValue("email"),
   player:getValue("player","playerid"),
   userid:getValue("userid"),
@@ -281,7 +283,7 @@ const context={
   secondary:getValue(
     "keithsecondary","secondarymetric","secondaryMetric"
   ),
-  target:getValue("keithtarget","successtarget","successTarget"),
+  target:getValue("keithtarget","successtarget","successTarget","target"),
 
   red:getValue("keithred","red"),
   orange:getValue("keithorange","orange"),
@@ -361,18 +363,18 @@ const instruction=context.execution||
 document.getElementById("issue").textContent=issue;
 document.getElementById("drill").textContent=drill;
 document.getElementById("objective").textContent=objective;
-document.getElementById("instruction").textContent=instruction;
-document.getElementById("gradeRed").textContent =
-  context.red || "Not available";
-
-document.getElementById("gradeOrange").textContent =
-  context.orange || "Not available";
-
-document.getElementById("gradeYellow").textContent =
-  context.yellow || "Not available";
-
-document.getElementById("gradeGreen").textContent =
-  context.green || "Not available";
+const el=id=>document.getElementById(id);
+for(const value of [context.level,context.duration,context.rounds+' rounds']){
+ const span=document.createElement('span');span.textContent=value;el('meta').append(span);
+}
+const steps=instruction.replace(/([.!?])(?=[A-Z][a-z])/g,'$1 ').split(/\n+|(?<=[.!?])\s+(?=[A-Z])/).filter(Boolean);
+for(const step of steps){const li=document.createElement('li');li.textContent=step.trim();el('instruction').append(li);}
+if(context.target){el('targetCard').hidden=false;el('targetText').textContent=context.target;}
+for(const color of ['Red','Orange','Yellow','Green']){
+ const field=el('grade'+color),value=context[color.toLowerCase()];
+ field.parentElement.hidden=!value;field.textContent=value;
+ if(value)el('grading').hidden=false;
+}
 function voiceText(text){
   return String(text||"")
     .replace(
@@ -542,6 +544,7 @@ function startTraining(){
 
     const fields={
       session:context.session,
+      sessionID:context.session,
       email:context.email,
       player:context.player,
       userid:context.userid,
@@ -573,6 +576,7 @@ function startTraining(){
       keithprimary:context.primary,
       keithsecondary:context.secondary,
       keithtarget:context.target,
+      successTarget:context.target,
 
       keithred:context.red,
       keithorange:context.orange,
