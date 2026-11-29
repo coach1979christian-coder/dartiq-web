@@ -543,17 +543,19 @@ function startTraining(){
     );
 
     const fields={
+      v:"34",
       session:context.session,
       sessionID:context.session,
       email:context.email,
       player:context.player,
       userid:context.userid,
       playerName:context.playerName,
+      playername:context.playerName,
       language:context.language,
       source:context.source,
 
       mainIssue:context.mainIssue,
-      focus:context.focus,
+      focus:context.focus||issue,
       drill:context.drill||drill,
       recommendedDrill:context.drill||drill,
 
@@ -577,6 +579,8 @@ function startTraining(){
       keithsecondary:context.secondary,
       keithtarget:context.target,
       successTarget:context.target,
+      successtarget:context.target,
+      target:context.target,
 
       keithred:context.red,
       keithorange:context.orange,
