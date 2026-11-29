@@ -1,614 +1,722 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DARTIQ | AI Throw Analysis</title>
 
 <style>
 :root {
   color-scheme: dark;
-  --bg: #050a11;
-  --panel: #0c1520;
-  --panel2: #101d2a;
-  --line: #1a2d40;
-  --blue: #39a9ff;
-  --text: #f4f8fc;
-  --muted: #93a9bc;
-  --green: #5be0a5;
+  --bg: #050a12;
+  --panel: #0b1726;
+  --panel2: #102238;
+  --blue: #27b8ff;
+  --line: #203b53;
+  --text: #f4f8ff;
+  --muted: #9bb1c6;
 }
-* { box-sizing: border-box; }
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  width: 100%;
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
-  padding: 16px 12px 32px;
+  padding: 12px;
+  width: 100%;
   background: var(--bg);
   color: var(--text);
   font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
-.page { max-width: 720px; margin: auto; }
+
+.page {
+  width: 100%;
+  max-width: 760px;
+  margin: auto;
+}
+
 header {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 8px 2px 16px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 20px;
+  text-align: center;
+  padding: 18px 0 20px;
 }
-.logo {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--blue);
-  border-radius: 12px;
-  color: var(--blue);
-  font-size: 23px;
-  font-weight: 900;
-}
+
 .brand {
-  font-size: 13px;
+  color: var(--blue);
+  font-size: 24px;
   font-weight: 900;
-  letter-spacing: .15em;
+  letter-spacing: 5px;
+  text-shadow: 0 0 18px #27b8ff55;
 }
-.brand small {
-  display: block;
-  margin-top: 5px;
+
+.subtitle {
+  margin-top: 7px;
   color: var(--muted);
   font-size: 10px;
-  font-weight: 400;
-  letter-spacing: .07em;
+  letter-spacing: 2px;
 }
-.status {
-  margin-left: auto;
-  padding: 7px 9px;
-  border: 1px solid #24533f;
-  border-radius: 20px;
-  background: #10251e;
-  color: var(--green);
-  font-size: 10px;
-  font-weight: 700;
-  white-space: nowrap;
+
+h1 {
+  font-size: clamp(20px, 6vw, 30px);
+  margin: 18px 0 0;
+  font-weight: 900;
 }
-.status:before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: currentColor;
+
+.panel {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(
+    145deg,
+    var(--panel2),
+    var(--panel)
+  );
 }
-.eyebrow {
-  margin: 0 0 7px;
+
+.label {
   color: var(--blue);
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: .15em;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  line-height: 1.5;
 }
-h1 {
-  margin: 0;
-  font-size: clamp(25px,6vw,34px);
+
+.score-panel {
+  text-align: center;
+  padding: 22px 12px;
 }
-.lead {
-  margin: 9px 0 20px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.6;
-}
-.hero {
+
+.gauge {
+  --score: 0;
+  width: 142px;
+  height: 142px;
+  margin: 20px auto 14px;
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 15px;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--blue) calc(var(--score) * 1%),
+    #203247 0
+  );
+  box-shadow: 0 0 24px #27b8ff18;
 }
-.hero-card {
-  min-height: 125px;
-  padding: 15px;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  background: var(--panel);
+
+.gauge::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: #091522;
 }
-.label {
+
+.gauge-inner {
+  position: relative;
+  text-align: center;
+}
+
+.score {
+  font-size: 45px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.score-max {
+  margin-top: 5px;
   color: var(--muted);
   font-size: 11px;
 }
-.score-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-}
-.ring {
-  --score: 0;
-  width: 64px;
-  height: 64px;
-  flex: 0 0 64px;
-  display: grid;
-  place-items: center;
-  position: relative;
-  border-radius: 50%;
-  background: conic-gradient(
-    var(--blue) calc(var(--score)*1%),
-    #1a2b3c 0
-  );
-}
-.ring:before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border-radius: 50%;
-  background: var(--panel);
-}
-.ring strong {
-  position: relative;
-  font-size: 20px;
-}
-.caption {
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.5;
-}
-.confidence {
-  margin-top: 13px;
-  font-size: 30px;
-  font-weight: 800;
-}
-.confidence small {
+
+.rating {
   color: var(--blue);
   font-size: 15px;
-}
-.issue {
-  display: none;
-  margin-bottom: 15px;
-  padding: 15px;
-  border: 1px solid #205a83;
-  border-radius: 13px;
-  background: #102a40;
-  font-size: 13px;
-  line-height: 1.6;
-}
-.issue-label {
-  display: block;
-  margin-bottom: 7px;
-  color: var(--blue);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font-weight: 900;
+  letter-spacing: 2px;
 }
 
-/* Main collapsible panels */
-details {
-  margin: 11px 0;
+.caption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.confidence-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.confidence-value {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--blue);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.metric {
+  padding: 13px;
   border: 1px solid var(--line);
-  border-radius: 15px;
+  border-radius: 12px;
+  background: #0c1b2c;
+}
+
+.metric-name {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.metric-value {
+  margin-top: 9px;
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.issue-panel {
+  border-color: #2873a1;
+  background: linear-gradient(
+    135deg,
+    #102c43,
+    #0b1726
+  );
+}
+
+.issue-title {
+  margin-top: 9px;
+  font-size: 23px;
+  font-weight: 900;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.drill-title {
+  margin-top: 9px;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+
+.text-content {
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #e0eaf4;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  white-space: normal;
+}
+
+.text-content p {
+  margin: 0 0 12px;
+}
+
+.text-content p:last-child {
+  margin-bottom: 0;
+}
+
+.text-content ul,
+.text-content ol {
+  padding-left: 22px;
+  margin: 8px 0 12px;
+}
+
+.text-content li {
+  margin: 7px 0;
+}
+
+.text-content li::marker {
+  color: var(--blue);
+}
+
+.text-content strong {
+  color: white;
+}
+
+.text-content h4 {
+  margin: 12px 0 8px;
+  color: var(--blue);
+  font-size: 14px;
+}
+
+.advice {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+
+.details-section {
+  margin: 10px 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
   background: var(--panel);
   overflow: hidden;
 }
+
 summary {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 55px;
+  min-height: 58px;
   padding: 15px;
   cursor: pointer;
   list-style: none;
   font-size: 13px;
   font-weight: 800;
+  line-height: 1.4;
 }
+
 summary::-webkit-details-marker {
   display: none;
 }
-summary:after {
+
+summary::after {
   content: "+";
   margin-left: auto;
+  flex-shrink: 0;
   color: var(--blue);
-  font-size: 23px;
+  font-size: 24px;
   font-weight: 400;
 }
-details[open] > summary:after {
+
+details[open] > summary::after {
   content: "−";
 }
+
 details[open] > summary {
   border-bottom: 1px solid var(--line);
 }
+
 .summary-icon {
-  width: 28px;
-  height: 28px;
   display: grid;
   place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
   border-radius: 8px;
-  background: #102a40;
   color: var(--blue);
+  background: #14334c;
   font-size: 12px;
 }
+
 .content {
-  padding: 15px;
+  width: 100%;
+  padding: 14px;
 }
 
-/* Video */
 .video-wrap {
+  width: 100%;
   overflow: hidden;
-  border-radius: 11px;
-  background: #02060a;
+  border-radius: 10px;
+  background: #020509;
 }
+
 video {
   display: block;
   width: 100%;
-  max-height: 410px;
-  background: #02060a;
+  max-height: 380px;
+  object-fit: contain;
+  background: #020509;
 }
-.no-video {
-  display: none;
-  padding: 25px;
+
+.empty {
+  padding: 15px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
   text-align: center;
-  color: var(--muted);
-  font-size: 12px;
 }
 
-/* Technique metrics */
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 9px;
-}
-.metric {
-  min-height: 76px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: var(--panel2);
-}
-.metric-name {
-  color: var(--muted);
-  font-size: 10px;
-}
-.metric-value {
-  margin-top: 9px;
-  font-size: 18px;
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-
-/* Clean readable coaching content */
-.advice {
-  padding: 16px;
-  border: 1px solid #205a83;
-  border-radius: 12px;
-  background: #102a40;
-  font-size: 13px;
-  line-height: 1.7;
-}
-.coach-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin-top: 10px;
-}
 .coach-item {
-  padding: 13px;
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 10px;
   border: 1px solid var(--line);
   border-radius: 11px;
-  background: var(--panel2);
+  background: #0e2032;
 }
-.coach-item.wide {
-  grid-column: 1 / -1;
-}
-.coach-label {
-  margin-bottom: 8px;
-  color: #8fcfff;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .07em;
-  text-transform: uppercase;
-}
-.coach-value {
-  font-size: 12px;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-.formatted p {
-  margin: 0 0 12px;
-}
-.formatted p:last-child {
+
+.coach-item:last-child {
   margin-bottom: 0;
 }
-.formatted ul,
-.formatted ol {
-  margin: 8px 0 14px;
-  padding-left: 22px;
-}
-.formatted li {
-  margin: 7px 0;
-  padding-left: 2px;
-}
-.formatted li::marker {
-  color: var(--blue);
-}
-.formatted strong {
-  font-weight: 800;
-  color: #ffffff;
-}
-.formatted .subheading {
-  margin: 14px 0 8px;
-  color: #75cfff;
-  font-size: 12px;
-  font-weight: 800;
-}
-.formatted .subheading:first-child {
-  margin-top: 0;
+
+.coach-item .label {
+  margin-bottom: 9px;
 }
 
-/* Keith methodology */
-.keith-methodology {
-  border-color: #256b9e;
+.keith {
+  border-color: #28658d;
 }
-.keith-methodology > summary {
-  background: linear-gradient(110deg,#102c46,#0b1722);
+
+.keith > summary {
+  background: linear-gradient(
+    110deg,
+    #12334e,
+    #0b1726
+  );
 }
-.methodology-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 2px 0 17px;
-}
-.methodology-mark {
-  width: 39px;
-  height: 39px;
-  flex: 0 0 39px;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  background: #103953;
-  color: #78d2ff;
-  font-size: 20px;
-  font-weight: 900;
-}
-.methodology-name {
-  margin: 0 0 4px;
-  font-size: 14px;
+
+.keith-heading {
+  margin: 0 0 6px;
+  font-size: 16px;
   font-weight: 800;
 }
-.methodology-intro {
-  margin: 0;
+
+.keith-intro {
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.5;
-}
-.methodology-list {
-  display: grid;
-  gap: 9px;
-}
-.methodology-list details {
-  margin: 0;
-  border: 1px solid #24455e;
-  border-radius: 11px;
-  background: #0f2132;
-}
-.methodology-list summary {
-  padding: 14px;
-  min-height: 49px;
   font-size: 12px;
+  line-height: 1.6;
+  margin: 0 0 15px;
 }
-.methodology-list .content {
-  padding: 14px;
-  color: #e7f1fa;
-  font-size: 12px;
-  line-height: 1.7;
-}
-.methodology-empty {
-  padding: 15px;
-  border: 1px dashed #2b4960;
+
+.keith-item {
+  width: 100%;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: var(--panel2);
-  color: #a7c2d8;
-  font-size: 12px;
-  line-height: 1.7;
+  background: #0f2032;
+  margin-bottom: 8px;
+  overflow: hidden;
 }
-.next-training {
+
+.keith-item summary {
+  min-height: 46px;
+  font-size: 12px;
+  padding: 12px;
+}
+
+.training-button {
   display: block;
-  margin: 20px 0 5px;
-  padding: 16px;
-  border: 1px solid #59baff;
-  border-radius: 13px;
-  background: linear-gradient(110deg,#168bd0,#126ca8);
-  color: white;
+  width: 100%;
+  padding: 18px 12px;
+  margin-top: 16px;
+  background: linear-gradient(
+    110deg,
+    #63d9ff,
+    #149de9
+  );
+  border: 1px solid #73d9ff;
+  border-radius: 12px;
+  color: #041727;
   text-align: center;
   text-decoration: none;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  box-shadow: 0 0 18px #27b8ff22;
 }
+
+.training-button:active {
+  transform: scale(.98);
+}
+
 footer {
-  padding: 20px;
-  color: #60778c;
   text-align: center;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .12em;
+  padding: 22px 4px;
+  color: #658098;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
 }
+
 [hidden] {
   display: none !important;
 }
-@media (min-width: 560px) {
+
+@media (min-width: 600px) {
   .metrics {
-    grid-template-columns: repeat(3,minmax(0,1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 360px) {
-  .coach-grid {
+
+@media (max-width: 300px) {
+  body {
+    padding: 7px;
+  }
+
+  .panel {
+    padding: 12px;
+  }
+
+  .metrics {
     grid-template-columns: 1fr;
   }
-  .coach-item.wide {
-    grid-column: auto;
+
+  .metric-value {
+    font-size: 20px;
   }
-  .status {
-    font-size: 9px;
+
+  .content {
+    padding: 10px;
+  }
+
+  summary {
+    padding: 11px;
   }
 }
 </style>
 </head>
 
 <body>
+
 <main class="page">
 
 <header>
-  <div class="logo">D</div>
-  <div class="brand">
-    DARTIQ
-    <small>CORE VISION · THROW ANALYSIS</small>
-  </div>
-  <div class="status">ANALYSIS COMPLETE</div>
+  <div class="brand">DARTIQ</div>
+  <div class="subtitle">CORE VISION</div>
+  <h1>AI THROW ANALYSIS</h1>
 </header>
 
-<section>
-  <p class="eyebrow">YOUR THROW, UNDERSTOOD</p>
-  <h1>AI Throw Analysis</h1>
-  <p class="lead">
-    Review your results and focus on one practical improvement.
-  </p>
-</section>
+<section class="panel score-panel">
 
-<section class="hero">
-  <article class="hero-card">
-    <div class="label">Initial technique estimate</div>
-    <div class="score-row">
-      <div class="ring" id="scoreRing">
-        <strong id="score">—</strong>
-      </div>
+  <div class="label">Technique score</div>
+
+  <div class="gauge" id="scoreRing">
+    <div class="gauge-inner">
+      <div class="score" id="score">—</div>
+      <div class="score-max">OUT OF 100</div>
+    </div>
+  </div>
+
+  <div class="rating" id="rating">
+    NOT AVAILABLE
+  </div>
+
+  <div class="caption">
+    Initial technique estimate based on
+    detected movement and coaching ranges.
+  </div>
+
+  <div class="confidence-row" id="confidenceRow">
+    <div>
+      <div class="label">Pose visibility</div>
       <div class="caption">
-        Based on starting<br>coaching ranges
+        Landmark detection confidence
       </div>
     </div>
-  </article>
 
-  <article class="hero-card">
-    <div class="label">Pose visibility</div>
-    <div class="confidence">
-      <span id="confidence">—</span>
-      <small id="confidenceUnit"></small>
+    <div class="confidence-value" id="confidence">
+      —
     </div>
-    <div class="caption">
-      Landmark visibility at the<br>
-      estimated movement peak
-    </div>
-  </article>
+  </div>
+
 </section>
 
-<div class="issue" id="issueCard">
-  <span class="issue-label">Main finding</span>
-  <span id="mainIssue"></span>
-</div>
+<section class="panel" id="keyMetricsPanel">
 
-<details open>
+  <div class="label" style="margin-bottom:12px">
+    Key technique metrics
+  </div>
+
+  <div class="metrics">
+
+    <article class="metric" id="cardStability">
+      <div class="metric-name">Body stability</div>
+      <div class="metric-value" id="stability">—</div>
+    </article>
+
+    <article class="metric" id="cardFollow">
+      <div class="metric-name">Follow-through</div>
+      <div class="metric-value" id="follow">—</div>
+    </article>
+
+    <article class="metric" id="cardElbowMovement">
+      <div class="metric-name">Elbow movement</div>
+      <div class="metric-value" id="elbowMovement">—</div>
+    </article>
+
+    <article class="metric" id="cardHead">
+      <div class="metric-name">Head movement</div>
+      <div class="metric-value" id="head">—</div>
+    </article>
+
+    <article class="metric" id="cardElbow">
+      <div class="metric-name">Elbow angle</div>
+      <div class="metric-value" id="elbow">—</div>
+    </article>
+
+    <article class="metric" id="cardShoulder">
+      <div class="metric-name">Shoulder angle</div>
+      <div class="metric-value" id="shoulder">—</div>
+    </article>
+
+  </div>
+
+</section>
+
+<section class="panel issue-panel" id="issueCard" hidden>
+
+  <div class="label">Primary finding</div>
+
+  <div class="issue-title" id="mainIssue"></div>
+
+  <div class="advice" id="adviceCard" hidden>
+    <div class="label" style="margin-bottom:8px">
+      AI coach advice
+    </div>
+
+    <div class="text-content" id="advice"></div>
+  </div>
+
+</section>
+
+<section class="panel" id="trainingCard" hidden>
+
+  <div class="label">Recommended training</div>
+
+  <div class="drill-title" id="drill"></div>
+
+  <div class="caption" id="trainingMeta" hidden></div>
+
+  <div class="advice" id="focusCard" hidden>
+    <div class="label" style="margin-bottom:8px">
+      Training focus
+    </div>
+
+    <div class="text-content" id="focus"></div>
+  </div>
+
+</section>
+
+<details class="details-section" id="videoSection">
+
   <summary>
     <span class="summary-icon">▶</span>
     Your throw video
   </summary>
+
   <div class="content">
+
     <div class="video-wrap">
+
       <video
         id="video"
         controls
         playsinline
         preload="metadata">
       </video>
-      <div class="no-video" id="noVideo">
+
+      <div class="empty" id="noVideo" hidden>
         No video is attached to this analysis.
       </div>
+
     </div>
+
   </div>
+
 </details>
 
-<details>
+<details class="details-section" id="biomechanicsSection">
+
   <summary>
     <span class="summary-icon">▦</span>
-    Technique metrics
+    Detailed biomechanics
   </summary>
+
   <div class="content">
+
     <div class="metrics">
+
       <article class="metric" id="cardReleaseTime">
-        <div class="metric-name">Movement peak time (estimate)</div>
+        <div class="metric-name">
+          Movement peak time (estimate)
+        </div>
         <div class="metric-value" id="releaseTime">—</div>
       </article>
-      <article class="metric" id="cardElbow">
-        <div class="metric-name">Elbow angle</div>
-        <div class="metric-value" id="elbow">—</div>
-      </article>
-      <article class="metric" id="cardFollow">
-        <div class="metric-name">Follow-through</div>
-        <div class="metric-value" id="follow">—</div>
-      </article>
-      <article class="metric" id="cardStability">
-        <div class="metric-name">Body stability</div>
-        <div class="metric-value" id="stability">—</div>
-      </article>
-      <article class="metric" id="cardHead">
-        <div class="metric-name">Head movement</div>
-        <div class="metric-value" id="head">—</div>
-      </article>
-      <article class="metric" id="cardShoulder">
-        <div class="metric-name">Shoulder angle</div>
-        <div class="metric-value" id="shoulder">—</div>
-      </article>
+
       <article class="metric" id="cardFrame">
-        <div class="metric-name">Movement peak frame (estimate)</div>
+        <div class="metric-name">
+          Movement peak frame (estimate)
+        </div>
         <div class="metric-value" id="frame">—</div>
       </article>
+
       <article class="metric" id="cardPose">
         <div class="metric-name">Pose detection</div>
         <div class="metric-value" id="pose">—</div>
       </article>
+
       <article class="metric" id="cardFrames">
         <div class="metric-name">Frames checked</div>
         <div class="metric-value" id="frames">—</div>
       </article>
+
+      <article class="metric" id="cardWrist">
+        <div class="metric-name">Wrist angle</div>
+        <div class="metric-value" id="wrist">—</div>
+      </article>
+
+      <article class="metric" id="cardConsistency">
+        <div class="metric-name">Consistency</div>
+        <div class="metric-value" id="consistency">—</div>
+      </article>
+
     </div>
+
+    <div class="caption">
+      Camera-based movement estimates.
+      These values do not establish the exact
+      instant of dart release.
+    </div>
+
   </div>
+
 </details>
 
-<details open>
+<details class="details-section" id="coachSection">
+
   <summary>
     <span class="summary-icon">AI</span>
-    AI coach analysis
+    AI coaching report
   </summary>
 
   <div class="content">
-    <div class="advice" id="advice">
-      Your coach advice will appear here.
-    </div>
 
-    <div class="coach-grid">
-      <article class="coach-item" id="cardDrill">
-        <div class="coach-label">Recommended drill</div>
-        <div class="coach-value" id="drill"></div>
-      </article>
+    <article class="coach-item" id="cardWhy" hidden>
+      <div class="label">Why this drill</div>
+      <div class="text-content" id="why"></div>
+    </article>
 
-      <article class="coach-item" id="cardFocus">
-        <div class="coach-label">Practice focus</div>
-        <div class="coach-value" id="focus"></div>
-      </article>
+    <article class="coach-item" id="cardImprovement" hidden>
+      <div class="label">Improvement potential</div>
+      <div class="text-content" id="improvement"></div>
+    </article>
 
-      <article class="coach-item wide" id="cardWhy">
-        <div class="coach-label">Why this drill</div>
-        <div class="coach-value" id="why"></div>
-      </article>
+    <article class="coach-item" id="cardSummary" hidden>
+      <div class="label">Analysis summary</div>
+      <div class="text-content" id="summary"></div>
+    </article>
 
-      <article class="coach-item" id="cardImprovement">
-        <div class="coach-label">Improvement potential</div>
-        <div class="coach-value" id="improvement"></div>
-      </article>
-
-      <article class="coach-item" id="cardSummary">
-        <div class="coach-label">Analysis summary</div>
-        <div class="coach-value" id="summary"></div>
-      </article>
-    </div>
   </div>
+
 </details>
 
-<!-- COACH KEITH METHODOLOGY -->
-<details id="keithMethodology" class="keith-methodology">
+<details class="details-section keith">
+
   <summary>
     <span class="summary-icon">K</span>
     Coach Keith Methodology
@@ -616,46 +724,38 @@ footer {
 
   <div class="content">
 
-    <div class="methodology-head">
-      <div class="methodology-mark">K</div>
-      <div>
-        <p class="methodology-name">
-          Coach Keith Allen Guther
-        </p>
-        <p class="methodology-intro">
-          Structured training methodology.
-          Tap any section to expand.
-        </p>
-      </div>
+    <div class="keith-heading">
+      Coach Keith Allen Guther
     </div>
 
-    <div
-      class="methodology-list"
-      id="keithSections">
-    </div>
+    <p class="keith-intro">
+      Structured training methodology.
+      Expand each section to review your instructions.
+    </p>
 
-    <div
-      class="methodology-empty"
-      id="keithEmpty"
-      hidden>
-      Keith's training methodology has not been
-      supplied for this session yet.
-      Connect the Final Training fields from Glide
-      to display the coaching instructions here.
+    <div id="keithSections"></div>
+
+    <div class="empty" id="keithEmpty" hidden>
+      Training methodology has not been supplied
+      for this analysis.
     </div>
 
   </div>
+
 </details>
 
 <a
-  class="next-training"
+  class="training-button"
+  id="trainingButton"
   href="https://dartiq-core-vision-kqwm.glide.page/dl/6b2fc7"
   target="_top"
   rel="noopener">
-  Go to AI Training →
+  GO TO AI TRAINING →
 </a>
 
-<footer>DARTIQ CORE VISION</footer>
+<footer>
+  DARTIQ · INTELLIGENT DARTS COACHING
+</footer>
 
 </main>
 
@@ -666,24 +766,92 @@ const params = new URLSearchParams(
   window.location.search
 );
 
+const $ = id => document.getElementById(id);
+
+const missingValues = new Set([
+  "",
+  "null",
+  "undefined",
+  "nan",
+  "not available",
+  "n/a",
+  "—"
+]);
+
+const placeholders = new Set([
+  "VIDEO",
+  "SCORE",
+  "CONFIDENCE",
+  "MAIN_ISSUE",
+  "MAINISSUE",
+  "RELEASE_TIME",
+  "ELBOW_ANGLE",
+  "FOLLOW_THROUGH",
+  "BODY_STABILITY",
+  "HEAD_MOVEMENT",
+  "SHOULDER_ANGLE",
+  "RELEASE_FRAME",
+  "POSE_DETECTION",
+  "FRAMES_CHECKED",
+  "COACH_ADVICE",
+  "ADVICE",
+  "DRILL",
+  "FOCUS",
+  "WHY",
+  "IMPROVEMENT",
+  "SUMMARY",
+  "OBJECTIVE",
+  "EXECUTION",
+  "DURATION",
+  "ROUNDS",
+  "LEVEL",
+  "TARGET",
+  "TRACK",
+  "SESSIONID",
+  "EMAIL",
+  "PLAYER",
+  "USERID"
+]);
+
 function getValue(...keys) {
+
   for (const key of keys) {
-    const value = params.get(key);
-    if (value !== null && value.trim() !== "") {
-      return value.trim();
+
+    const raw = params.get(key);
+
+    if (raw === null) continue;
+
+    const value = raw.trim();
+
+    if (missingValues.has(value.toLowerCase())) {
+      continue;
     }
+
+    if (placeholders.has(value)) {
+      continue;
+    }
+
+    return value;
   }
+
   return "";
 }
 
 function setText(id, value, fallback = "—") {
-  document.getElementById(id).textContent =
-    value || fallback;
+
+  const element = $(id);
+
+  if (element) {
+    element.textContent = value || fallback;
+  }
 }
 
 function setMetric(id, cardId, value, unit = "") {
-  const card = document.getElementById(cardId);
-  const field = document.getElementById(id);
+
+  const card = $(cardId);
+  const field = $(id);
+
+  if (!card || !field) return;
 
   if (!value) {
     card.hidden = true;
@@ -691,13 +859,23 @@ function setMetric(id, cardId, value, unit = "") {
   }
 
   card.hidden = false;
-  field.textContent =
-    unit && !value.toLowerCase().includes(
+
+  let output = String(value);
+
+  if (
+    unit &&
+    !output.toLowerCase().includes(
       unit.trim().toLowerCase()
-    ) ? value + unit : value;
+    )
+  ) {
+    output += unit;
+  }
+
+  field.textContent = output;
 }
 
-/* Score */
+/* TECHNIQUE SCORE */
+
 const scoreValue = getValue(
   "score",
   "technique_score",
@@ -707,139 +885,226 @@ const scoreValue = getValue(
 const scoreNumber = Number.parseFloat(scoreValue);
 
 if (Number.isFinite(scoreNumber)) {
+
   const score = Math.max(
     0,
     Math.min(100, scoreNumber)
   );
 
-  document.getElementById("scoreRing")
-    .style.setProperty("--score", score);
+  $("scoreRing").style.setProperty(
+    "--score",
+    score
+  );
 
   setText("score", String(Math.round(score)));
+
+  let rating = "NEEDS WORK";
+
+  if (score >= 90) {
+    rating = "ELITE";
+  } else if (score >= 80) {
+    rating = "GREAT";
+  } else if (score >= 70) {
+    rating = "GOOD";
+  } else if (score >= 60) {
+    rating = "DEVELOPING";
+  }
+
+  setText("rating", rating);
 }
 
-/* Pose confidence */
+/* POSE VISIBILITY */
+
 const confidenceValue = getValue(
   "confidence",
   "release_confidence",
   "releaseConfidence"
 );
 
-const confidenceNumber =
-  Number.parseFloat(confidenceValue);
+const confidenceNumber = Number.parseFloat(
+  confidenceValue
+);
 
-if (
-  confidenceValue &&
-  Number.isFinite(confidenceNumber)
-) {
-  setText("confidence", String(confidenceNumber));
+if (Number.isFinite(confidenceNumber)) {
 
   setText(
-    "confidenceUnit",
-    confidenceValue.includes("%") ? "" : "%",
-    ""
+    "confidence",
+    String(confidenceNumber) + "%"
   );
+
 } else {
-  setText("confidence", confidenceValue);
+
+  $("confidenceRow").hidden = true;
+
 }
 
-/* Technique metrics */
-setMetric(
-  "releaseTime",
-  "cardReleaseTime",
-  getValue("releaseTime", "release_time_ms"),
-  " ms"
-);
-setMetric(
-  "elbow",
-  "cardElbow",
-  getValue("elbowAngle", "elbow_angle"),
-  "°"
-);
-setMetric(
-  "follow",
-  "cardFollow",
-  getValue("followThrough", "follow_through_score")
-);
+/* KEY METRICS */
+
 setMetric(
   "stability",
   "cardStability",
-  getValue("bodyStability", "stability_score")
+  getValue(
+    "bodyStability",
+    "body_stability",
+    "stability_score"
+  ),
+  "%"
 );
+
+setMetric(
+  "follow",
+  "cardFollow",
+  getValue(
+    "followThrough",
+    "follow_through_score"
+  ),
+  "%"
+);
+
+setMetric(
+  "elbowMovement",
+  "cardElbowMovement",
+  getValue(
+    "elbowMovement",
+    "elbow_movement",
+    "elbow_movement_pct",
+    "elbow_movement_percent"
+  ),
+  "%"
+);
+
 setMetric(
   "head",
   "cardHead",
   getValue(
     "headMovement",
+    "head_movement",
     "head_movement_flag",
     "head_movement_score"
   )
 );
+
+setMetric(
+  "elbow",
+  "cardElbow",
+  getValue(
+    "elbowAngle",
+    "elbow_angle"
+  ),
+  "°"
+);
+
 setMetric(
   "shoulder",
   "cardShoulder",
-  getValue("shoulderAngle", "shoulder_angle"),
+  getValue(
+    "shoulderAngle",
+    "shoulder_angle"
+  ),
   "°"
 );
+
+/* DETAILED BIOMECHANICS */
+
+setMetric(
+  "releaseTime",
+  "cardReleaseTime",
+  getValue(
+    "releaseTime",
+    "release_time_ms"
+  ),
+  " ms"
+);
+
 setMetric(
   "frame",
   "cardFrame",
-  getValue("releaseFrame", "release_frame")
+  getValue(
+    "releaseFrame",
+    "release_frame"
+  )
 );
+
 setMetric(
   "pose",
   "cardPose",
-  getValue("poseDetection", "pose_detected")
+  getValue(
+    "poseDetection",
+    "pose_detected"
+  )
 );
+
 setMetric(
   "frames",
   "cardFrames",
-  getValue("framesChecked", "frames_checked")
+  getValue(
+    "framesChecked",
+    "frames_checked"
+  )
 );
 
-/* Main issue */
-const mainIssue = getValue(
-  "mainIssue",
-  "main_issue"
+setMetric(
+  "wrist",
+  "cardWrist",
+  getValue(
+    "wristAngle",
+    "wrist_angle"
+  ),
+  "°"
 );
 
-if (mainIssue) {
-  document.getElementById("issueCard")
-    .style.display = "block";
+setMetric(
+  "consistency",
+  "cardConsistency",
+  getValue(
+    "consistency",
+    "consistencyScore",
+    "consistency_score"
+  ),
+  "%"
+);
 
-  setText("mainIssue", mainIssue);
+function hideEmptyMetrics(sectionId) {
+
+  const section = $(sectionId);
+
+  const visible = section.querySelectorAll(
+    ".metric:not([hidden])"
+  );
+
+  section.hidden = visible.length === 0;
 }
 
-/*
- Clean text formatting.
- Preserves paragraphs, bullet lists, numbered
- instructions and markdown-style bold text.
+hideEmptyMetrics("keyMetricsPanel");
+hideEmptyMetrics("biomechanicsSection");
 
- All values use textContent.
- No untrusted HTML is injected.
-*/
+/* SAFE COACHING TEXT FORMATTING */
+
 function renderCoachingText(target, raw) {
+
+  if (!target) return;
+
   target.replaceChildren();
-  target.classList.add("formatted");
 
   const text = String(raw || "")
     .replace(/\r\n?/g, "\n")
     .replace(/\\n/g, "\n")
     .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/([.!?])(?=[A-Z][a-z])/g, "$1 ")
     .trim();
 
   if (!text) return;
 
-  const lines = text.split("\n");
-  let currentList = null;
-  let currentType = "";
+  let activeList = null;
+  let activeType = "";
 
   function resetList() {
-    currentList = null;
-    currentType = "";
+    activeList = null;
+    activeType = "";
   }
 
-  function createFormatted(tag, value) {
+  function formattedElement(tag, value) {
+
     const element = document.createElement(tag);
 
     const parts = value.split(
@@ -847,26 +1112,36 @@ function renderCoachingText(target, raw) {
     );
 
     for (const part of parts) {
+
       if (
         part.startsWith("**") &&
         part.endsWith("**") &&
         part.length > 4
       ) {
-        const strong = document.createElement("strong");
+
+        const strong = document.createElement(
+          "strong"
+        );
+
         strong.textContent = part.slice(2, -2);
+
         element.append(strong);
+
       } else {
+
         element.append(
           document.createTextNode(part)
         );
+
       }
     }
 
     return element;
   }
 
-  for (const item of lines) {
-    const line = item.trim();
+  for (const rawLine of text.split("\n")) {
+
+    const line = rawLine.trim();
 
     if (!line) {
       resetList();
@@ -882,21 +1157,20 @@ function renderCoachingText(target, raw) {
     );
 
     if (numbered || bullet) {
+
       const type = numbered ? "ol" : "ul";
 
-      if (
-        !currentList ||
-        currentType !== type
-      ) {
-        currentList =
-          document.createElement(type);
+      if (!activeList || activeType !== type) {
 
-        target.append(currentList);
-        currentType = type;
+        activeList = document.createElement(type);
+
+        target.append(activeList);
+
+        activeType = type;
       }
 
-      currentList.append(
-        createFormatted(
+      activeList.append(
+        formattedElement(
           "li",
           numbered ? numbered[1] : bullet[1]
         )
@@ -912,101 +1186,186 @@ function renderCoachingText(target, raw) {
     );
 
     if (heading) {
-      const item = createFormatted(
-        "div",
-        heading[1]
-      );
 
-      item.className = "subheading";
-      target.append(item);
+      target.append(
+        formattedElement("h4", heading[1])
+      );
 
     } else if (
       line.endsWith(":") &&
       line.length < 65
     ) {
-      const item = createFormatted(
-        "div",
-        line
-      );
 
-      item.className = "subheading";
-      target.append(item);
+      target.append(
+        formattedElement("h4", line)
+      );
 
     } else {
+
       target.append(
-        createFormatted("p", line)
+        formattedElement("p", line)
       );
+
     }
   }
 }
 
-/* AI coach analysis */
+/* PRIMARY FINDING */
+
+const mainIssue = getValue(
+  "mainIssue",
+  "main_issue"
+);
+
 const advice = getValue(
   "coachAdvice",
   "coach_advice",
-  "ai_coach_advice"
+  "ai_coach_advice",
+  "aiAdvice"
 );
 
-if (advice) {
-  renderCoachingText(
-    document.getElementById("advice"),
-    advice
+if (mainIssue || advice) {
+
+  $("issueCard").hidden = false;
+
+  setText(
+    "mainIssue",
+    mainIssue,
+    "Coaching recommendation"
   );
+
+  if (advice) {
+
+    $("adviceCard").hidden = false;
+
+    renderCoachingText(
+      $("advice"),
+      advice
+    );
+  }
 }
 
-const coachFields = [
-  [
+/* RECOMMENDED TRAINING */
+
+const drill = getValue(
+  "final_training_drill",
+  "finalTrainingDrill",
+  "drill",
+  "recommended_drill",
+  "recommendedDrill"
+);
+
+const focus = getValue(
+  "final_training_focus",
+  "finalTrainingFocus",
+  "focus",
+  "practice_focus"
+);
+
+const level = getValue(
+  "level",
+  "difficulty",
+  "finalTrainingLevel",
+  "final_training_level",
+  "keith_level"
+);
+
+const duration = getValue(
+  "duration",
+  "finalTrainingDuration",
+  "final_training_duration",
+  "keith_duration",
+  "keithDuration"
+);
+
+if (drill || focus) {
+
+  $("trainingCard").hidden = false;
+
+  setText(
     "drill",
-    "cardDrill",
-    ["drill", "recommended_drill"]
-  ],
-  [
-    "focus",
-    "cardFocus",
-    ["focus", "practice_focus"]
-  ],
+    drill,
+    "Training focus"
+  );
+
+  const metadata = [
+    level,
+    duration
+  ].filter(Boolean).join(" · ");
+
+  if (metadata) {
+
+    $("trainingMeta").hidden = false;
+
+    setText("trainingMeta", metadata);
+  }
+
+  if (focus) {
+
+    $("focusCard").hidden = false;
+
+    renderCoachingText(
+      $("focus"),
+      focus
+    );
+  }
+}
+
+/* FULL-WIDTH AI COACHING REPORT */
+
+const coachFields = [
+
   [
     "why",
     "cardWhy",
-    ["why", "why_drill", "why_this_drill"]
+    [
+      "why",
+      "why_drill",
+      "why_this_drill"
+    ]
   ],
+
   [
     "improvement",
     "cardImprovement",
-    ["improvement", "improvement_potential"]
+    [
+      "improvement",
+      "improvement_potential"
+    ]
   ],
+
   [
     "summary",
     "cardSummary",
-    ["summary", "ai_summary"]
+    [
+      "summary",
+      "ai_summary"
+    ]
   ]
+
 ];
 
-coachFields.forEach(([id, cardId, keys]) => {
+let hasCoachReport = false;
+
+for (const [id, cardId, keys] of coachFields) {
+
   const value = getValue(...keys);
 
-  if (value) {
-    renderCoachingText(
-      document.getElementById(id),
-      value
-    );
-  } else {
-    document.getElementById(cardId)
-      .hidden = true;
-  }
-});
+  if (!value) continue;
 
-/*
- COACH KEITH METHODOLOGY
+  $(cardId).hidden = false;
 
- This section supports:
- - Keith-specific URL fields
- - Existing Final Training fields
- - Alternative camelCase field names
+  renderCoachingText($(id), value);
 
- No training instructions are fabricated.
-*/
+  hasCoachReport = true;
+}
+
+$("coachSection").hidden = !hasCoachReport;
+
+/* COACH KEITH METHODOLOGY */
+
 const keithFields = [
+
   [
     "Practice name",
     [
@@ -1016,9 +1375,12 @@ const keithFields = [
       "keithDrill",
       "practice_name",
       "final_training_drill",
-      "finalTrainingDrill"
+      "finalTrainingDrill",
+      "drill",
+      "recommended_drill"
     ]
   ],
+
   [
     "Objective",
     [
@@ -1027,74 +1389,104 @@ const keithFields = [
       "keith_purpose",
       "keithPurpose",
       "final_training_objective",
-      "finalTrainingObjective"
+      "finalTrainingObjective",
+      "objective"
     ]
   ],
+
   [
     "Focus",
     [
       "keith_focus",
       "keithFocus",
       "final_training_focus",
-      "finalTrainingFocus"
+      "finalTrainingFocus",
+      "focus"
     ]
   ],
+
   [
     "Why this practice",
     [
       "keith_why",
       "keithWhy",
       "final_training_why",
-      "finalTrainingWhy"
+      "finalTrainingWhy",
+      "why"
     ]
   ],
+
   [
-    "Execution · Step by Step",
+    "Execution · Step by step",
     [
       "keith_execution",
       "keithExecution",
       "keith_methodology",
       "keithMethodology",
       "final_training_execution",
-      "finalTrainingExecution"
+      "finalTrainingExecution",
+      "execution"
     ]
   ],
+
   [
     "Rules",
     [
       "keith_rules",
       "keithRules",
       "final_training_rules",
-      "finalTrainingRules"
+      "finalTrainingRules",
+      "rules"
     ]
   ],
+
+  [
+    "Difficulty",
+    [
+      "keith_level",
+      "keithLevel",
+      "final_training_level",
+      "finalTrainingLevel",
+      "difficulty",
+      "level"
+    ]
+  ],
+
   [
     "Duration",
     [
       "keith_duration",
       "keithDuration",
       "final_training_duration",
-      "finalTrainingDuration"
+      "finalTrainingDuration",
+      "duration"
     ]
   ],
+
   [
     "Rounds",
     [
       "keith_rounds",
       "keithRounds",
       "final_training_rounds",
-      "finalTrainingRounds"
+      "finalTrainingRounds",
+      "rounds"
     ]
   ],
+
   [
-    "Training target",
+    "Success target",
     [
       "keith_target",
       "keithTarget",
+      "keithtarget",
       "final_training_target",
-      "finalTrainingTarget"
+      "finalTrainingTarget",
+      "successTarget",
+      "target"
     ]
   ],
+
   [
     "What to track",
     [
@@ -1103,9 +1495,11 @@ const keithFields = [
       "keith_what_to_track",
       "keithWhatToTrack",
       "final_training_track",
-      "finalTrainingTrack"
+      "finalTrainingTrack",
+      "track"
     ]
   ],
+
   [
     "Improvement",
     [
@@ -1115,6 +1509,7 @@ const keithFields = [
       "finalTrainingImprovement"
     ]
   ],
+
   [
     "Coach notes",
     [
@@ -1125,23 +1520,26 @@ const keithFields = [
       "finalTrainingReminder"
     ]
   ],
+
   [
     "After training · Next action",
     [
       "keith_next_step",
       "keithNextStep",
       "final_training_after",
-      "finalTrainingAfter"
+      "finalTrainingAfter",
+      "nextAction"
     ]
   ]
+
 ];
 
-const keithContainer =
-  document.getElementById("keithSections");
+const keithContainer = $("keithSections");
 
 let hasKeith = false;
 
 for (const [title, keys] of keithFields) {
+
   const value = getValue(...keys);
 
   if (!value) continue;
@@ -1149,42 +1547,99 @@ for (const [title, keys] of keithFields) {
   hasKeith = true;
 
   const panel = document.createElement("details");
-  const summary = document.createElement("summary");
-  const body = document.createElement("div");
 
-  summary.textContent = title;
-  body.className = "content";
+  panel.className = "keith-item";
 
-  renderCoachingText(body, value);
+  const heading = document.createElement("summary");
 
-  panel.append(summary, body);
+  heading.textContent = title;
+
+  const content = document.createElement("div");
+
+  content.className = "content text-content";
+
+  renderCoachingText(content, value);
+
+  panel.append(heading, content);
+
   keithContainer.append(panel);
 }
 
-if (hasKeith) {
-  keithContainer.firstElementChild.open = true;
-} else {
-  document.getElementById("keithEmpty")
-    .hidden = false;
-}
+$("keithEmpty").hidden = hasKeith;
 
-/* Existing throw video */
+/* VIDEO REPLAY */
+
 const videoUrl = getValue(
   "video",
   "video_url",
   "videoUrl"
 );
 
-if (videoUrl) {
-  document.getElementById("video").src =
-    videoUrl;
-} else {
-  document.getElementById("video").hidden =
-    true;
+function validHttpUrl(value) {
 
-  document.getElementById("noVideo")
-    .style.display = "block";
+  try {
+
+    const url = new URL(value);
+
+    if (
+      url.protocol === "https:" ||
+      url.protocol === "http:"
+    ) {
+      return url.href;
+    }
+
+  } catch (error) {
+    return "";
+  }
+
+  return "";
 }
+
+const safeVideoUrl = validHttpUrl(videoUrl);
+
+if (safeVideoUrl) {
+
+  $("video").src = safeVideoUrl;
+
+  $("video").addEventListener("error", () => {
+
+    $("video").hidden = true;
+
+    $("noVideo").hidden = false;
+
+    setText(
+      "noVideo",
+      "The recorded video could not be loaded."
+    );
+  });
+
+} else {
+
+  $("video").hidden = true;
+
+  $("noVideo").hidden = false;
+
+}
+
+/* EXISTING TRAINING DESTINATION */
+
+const suppliedTrainingUrl = getValue(
+  "trainingUrl",
+  "training_url",
+  "aiTrainingUrl",
+  "ai_training_url"
+);
+
+const safeTrainingUrl = validHttpUrl(
+  suppliedTrainingUrl
+);
+
+if (safeTrainingUrl) {
+
+  $("trainingButton").href = safeTrainingUrl;
+
+}
+
 </script>
 
 </body>
