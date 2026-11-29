@@ -1489,8 +1489,9 @@ function finishPractice(){
   }
 
   stopSpeech();
-  populateResults();
-  showScreen(3);
+populateResults();
+put("resultNextAction", resolveNextAction());
+showScreen(3);
 }
 
 function populateResults(){
@@ -1530,7 +1531,24 @@ function populateResults(){
 
   createHistory("resultHistory");
 }
+function resolveNextAction(){
+  if(elbowBuilder){
+    if(totalDarts < elbowPlannedDarts){
+      return "Complete the remaining " +
+        (elbowPlannedDarts - totalDarts) +
+        " darts before evaluating your progress.";
+    }
 
+    if(elbowHits < 10){
+      return "Repeat Level Elbow Builder and focus on a stable elbow path.";
+    }
+
+    return "Success target achieved. Repeat AI Throw Analysis to evaluate your consistency.";
+  }
+
+  return getnextAction: resolveNextAction() ||
+    "Review your performance against the success target and repeat the recommended drill.";
+}
 /* SAVE TO GLIDE */
 
 
