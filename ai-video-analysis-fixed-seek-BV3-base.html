@@ -4,397 +4,517 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06111d">
-<title>DARTIQ CORE Vision</title>
+<title>DARTIQ CORE Vision V23</title>
 
 <style>
-:root {
-  --blue: #27b8ff;
-  --light: #80dcff;
-  --bg: #06111d;
-  --panel: #0d2033;
-  --border: #245779;
-  --muted: #a3b9cc;
-  --green: #38dfa0;
-  --red: #ff7373;
+:root{
+  --blue:#27b8ff;
+  --light:#80dcff;
+  --bg:#06111d;
+  --panel:#0d2033;
+  --border:#245779;
+  --muted:#a3b9cc;
+  --green:#38dfa0;
+  --red:#ff7373;
+  --gold:#ffca65;
 }
 
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:8px;
+  min-height:100dvh;
+  background:var(--bg);
+  color:#fff;
+  font-family:Arial,sans-serif;
 }
 
-body {
-  margin: 0;
-  padding: 8px;
-  min-height: 100dvh;
-  background: var(--bg);
-  color: white;
-  font-family: Arial, sans-serif;
+.app{
+  max-width:760px;
+  margin:auto;
+  padding:14px;
+  border:1px solid var(--blue);
+  border-radius:20px;
+  background:linear-gradient(150deg,#112237,#081421);
+  box-shadow:0 0 25px #27b8ff22;
 }
 
-.app {
-  max-width: 760px;
-  margin: auto;
-  padding: 14px;
-  border: 1px solid var(--blue);
-  border-radius: 20px;
-  background: linear-gradient(150deg,#112237,#081421);
-  box-shadow: 0 0 25px #27b8ff22;
+.brand{
+  text-align:center;
+  color:var(--blue);
+  font-size:32px;
+  font-weight:900;
+  letter-spacing:5px;
+  text-shadow:0 0 18px #27b8ff77;
 }
 
-.brand {
-  text-align: center;
-  color: var(--blue);
-  font-size: 32px;
-  font-weight: 900;
-  letter-spacing: 5px;
-  text-shadow: 0 0 18px #27b8ff77;
+.eyebrow{
+  text-align:center;
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--muted);
+  margin:6px 0 18px;
 }
 
-.eyebrow {
-  text-align: center;
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: var(--muted);
-  margin: 6px 0 18px;
+h1{
+  text-align:center;
+  font-size:24px;
+  margin:10px 0;
 }
 
-h1 {
-  text-align: center;
-  font-size: 24px;
-  margin: 10px 0;
+.subtitle{
+  color:var(--muted);
+  text-align:center;
+  font-size:13px;
+  line-height:1.5;
+  margin:0 0 18px;
 }
 
-.subtitle {
-  color: var(--muted);
-  text-align: center;
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 0 0 18px;
+.stage{
+  position:relative;
+  overflow:hidden;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:#000;
+  min-height:230px;
 }
 
-.stage {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  background: #000;
-  min-height: 230px;
+video{
+  display:block;
+  width:100%;
+  min-height:230px;
+  max-height:65dvh;
+  object-fit:contain;
+  background:#000;
 }
 
-video {
-  display: block;
-  width: 100%;
-  min-height: 230px;
-  max-height: 65dvh;
-  object-fit: contain;
-  background: #000;
+#overlay{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
 }
 
-#overlay {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+.badge{
+  position:absolute;
+  left:10px;
+  top:10px;
+  padding:7px 10px;
+  background:#06111ddd;
+  border:1px solid var(--border);
+  border-radius:8px;
+  font-size:10px;
+  letter-spacing:1px;
+  font-weight:800;
+  color:var(--light);
 }
 
-.badge {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  padding: 7px 10px;
-  background: #06111ddd;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 10px;
-  letter-spacing: 1px;
-  font-weight: 800;
-  color: var(--light);
+.badge.recording{
+  color:var(--red);
+  border-color:var(--red);
 }
 
-.badge.recording {
-  color: var(--red);
-  border-color: var(--red);
+#countdown{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#0007;
+  color:#fff;
+  font-size:90px;
+  font-weight:900;
+  text-shadow:0 0 25px var(--blue);
 }
 
-#countdown {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #0007;
-  color: white;
-  font-size: 90px;
-  font-weight: 900;
-  text-shadow: 0 0 25px var(--blue);
+.hint{
+  position:absolute;
+  bottom:8px;
+  left:8px;
+  right:8px;
+  padding:8px;
+  border-radius:8px;
+  background:#06111ddd;
+  text-align:center;
+  font-size:12px;
+  pointer-events:none;
 }
 
-.hint {
-  position: absolute;
-  bottom: 8px;
-  left: 8px;
-  right: 8px;
-  padding: 8px;
-  border-radius: 8px;
-  background: #06111ddd;
-  text-align: center;
-  font-size: 12px;
+.camera-controls{
+  display:flex;
+  gap:8px;
+  margin-top:8px;
 }
 
-.camera-controls {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
+.camera-controls button{
+  margin-top:0;
+  font-size:12px;
+  padding:13px 8px;
 }
 
-.camera-controls button {
-  margin-top: 0;
-  font-size: 12px;
-  padding: 13px 8px;
+.visit-counter{
+  margin-top:14px;
+  padding:16px;
+  background:#091a2b;
+  border:1px solid var(--border);
+  border-radius:14px;
+  text-align:center;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin: 12px 0;
+.visit-label{
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:2px;
 }
 
-.tile {
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--panel);
+#visitCount{
+  font-size:38px;
+  font-weight:900;
+  color:var(--light);
+  margin:8px 0;
 }
 
-.label {
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: .7px;
-  text-transform: uppercase;
+.dart-indicators{
+  display:flex;
+  justify-content:center;
+  gap:12px;
 }
 
-.value {
-  color: var(--light);
-  font-size: 15px;
-  font-weight: 800;
-  margin-top: 6px;
+.dart-indicator{
+  width:48px;
+  height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--border);
+  border-radius:50%;
+  color:var(--muted);
+  background:#102438;
+  font-weight:800;
+  font-size:18px;
 }
 
-button {
-  width: 100%;
-  padding: 16px;
-  margin-top: 10px;
-  border: 0;
-  border-radius: 12px;
-  background: linear-gradient(100deg,#087bc1,#14aaf0);
-  color: white;
-  font-size: 15px;
-  font-weight: 800;
-  cursor: pointer;
-  touch-action: manipulation;
+.dart-indicator.active{
+  border-color:var(--blue);
+  color:var(--light);
+  box-shadow:0 0 12px #27b8ff55;
 }
 
-button:disabled {
-  opacity: .4;
-  cursor: not-allowed;
+.dart-indicator.complete{
+  background:#123c32;
+  border-color:var(--green);
+  color:var(--green);
 }
 
-button.secondary {
-  background: #10263b;
-  border: 1px solid var(--border);
-  color: var(--light);
+#visitMessage{
+  margin-top:12px;
+  font-size:12px;
+  color:var(--muted);
 }
 
-button.active-camera {
-  background: #123e59;
-  border-color: var(--blue);
-  box-shadow: 0 0 10px #27b8ff33;
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin:12px 0;
 }
 
-button.danger {
-  background: #592331;
-  border: 1px solid #a84b5a;
+.tile{
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--panel);
 }
 
-.hidden {
-  display: none !important;
+.label{
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:.7px;
+  text-transform:uppercase;
 }
 
-.status {
-  padding: 12px 0;
-  text-align: center;
-  color: var(--light);
-  font-size: 13px;
-  line-height: 1.5;
-  font-weight: 700;
+.value{
+  color:var(--light);
+  font-size:15px;
+  font-weight:800;
+  margin-top:6px;
 }
 
-.status.error {
-  color: var(--red);
+button{
+  width:100%;
+  padding:16px;
+  margin-top:10px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(100deg,#087bc1,#14aaf0);
+  color:#fff;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+  touch-action:manipulation;
 }
 
-.status.success {
-  color: var(--green);
+button:disabled{
+  opacity:.4;
+  cursor:not-allowed;
 }
 
-.panel {
-  margin-top: 14px;
-  padding: 15px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+button.secondary{
+  background:#10263b;
+  border:1px solid var(--border);
+  color:var(--light);
 }
 
-.panel h2 {
-  font-size: 18px;
-  color: var(--light);
-  margin: 0 0 12px;
+button.active-camera{
+  background:#123e59;
+  border-color:var(--blue);
+  box-shadow:0 0 10px #27b8ff33;
 }
 
-.instructions {
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--muted);
+button.danger{
+  background:#592331;
+  border:1px solid #a84b5a;
 }
 
-.instructions strong {
-  color: var(--light);
+.hidden{display:none!important}
+
+.status{
+  padding:12px 0;
+  text-align:center;
+  color:var(--light);
+  font-size:13px;
+  line-height:1.5;
+  font-weight:700;
 }
 
-.progress-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  margin: 10px 0;
+.status.error{color:var(--red)}
+.status.success{color:var(--green)}
+
+.panel{
+  margin-top:14px;
+  padding:15px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
 }
 
-.progress-track {
-  height: 8px;
-  background: #19354d;
-  border-radius: 10px;
-  overflow: hidden;
+.panel h2{
+  font-size:18px;
+  color:var(--light);
+  margin:0 0 12px;
 }
 
-#progressBar {
-  height: 100%;
-  width: 0;
-  background: var(--blue);
-  transition: width .2s;
+.instructions{
+  font-size:12px;
+  line-height:1.7;
+  color:var(--muted);
 }
 
-#progressDetail {
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
+.instructions strong{color:var(--light)}
+
+.progress-header{
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+  margin:10px 0;
 }
 
-.score-area {
-  text-align: center;
-  padding: 16px 0;
+.progress-track{
+  height:8px;
+  background:#19354d;
+  border-radius:10px;
+  overflow:hidden;
 }
 
-.score-circle {
-  width: 130px;
-  height: 130px;
-  border: 4px solid var(--blue);
-  border-radius: 50%;
-  margin: auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  box-shadow: 0 0 20px #27b8ff33;
+#progressBar{
+  height:100%;
+  width:0;
+  background:var(--blue);
+  transition:width .2s;
 }
 
-#techniqueScore {
-  font-size: 40px;
-  color: var(--light);
-  font-weight: 900;
+#progressDetail{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
 }
 
-.score-caption {
-  color: var(--muted);
-  font-size: 10px;
+.score-area{
+  text-align:center;
+  padding:16px 0;
 }
 
-#grade {
-  color: var(--light);
-  font-weight: 800;
-  margin-top: 12px;
+.score-circle{
+  width:130px;
+  height:130px;
+  border:4px solid var(--blue);
+  border-radius:50%;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  box-shadow:0 0 20px #27b8ff33;
 }
 
-.metric {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid #ffffff15;
-  font-size: 13px;
+#techniqueScore{
+  font-size:40px;
+  color:var(--light);
+  font-weight:900;
 }
 
-.metric span:first-child {
-  color: #c4d6e4;
+.score-caption{
+  color:var(--muted);
+  font-size:10px;
 }
 
-.metric span:last-child {
-  color: var(--light);
-  font-weight: 800;
-  text-align: right;
+#grade{
+  color:var(--light);
+  font-weight:800;
+  margin-top:12px;
 }
 
-.coach {
-  margin-top: 12px;
-  padding: 13px;
-  background: #102a40;
-  border-left: 3px solid var(--blue);
-  border-radius: 9px;
+.consistency-box{
+  margin:12px 0;
+  padding:18px;
+  background:#102b40;
+  border:1px solid var(--blue);
+  border-radius:12px;
+  text-align:center;
 }
 
-.coach h3 {
-  margin: 0 0 8px;
-  color: var(--light);
-  font-size: 11px;
-  letter-spacing: .8px;
+#consistencyScore{
+  color:var(--light);
+  font-size:36px;
+  font-weight:900;
+  margin:8px 0;
 }
 
-.coach p {
-  margin: 0;
-  color: #d9eaf5;
-  font-size: 14px;
-  line-height: 1.6;
+#consistencyGrade{
+  font-size:12px;
+  font-weight:800;
+  color:var(--muted);
 }
 
-.notice {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.6;
-  margin-top: 14px;
+.metric{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid #ffffff15;
+  font-size:13px;
 }
 
-#saveStatus {
-  font-size: 12px;
-  line-height: 1.5;
-  margin-top: 12px;
-  text-align: center;
+.metric span:first-child{color:#c4d6e4}
+
+.metric span:last-child{
+  color:var(--light);
+  font-weight:800;
+  text-align:right;
 }
 
-#debug {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  color: #91acc1;
-  font-size: 10px;
-  line-height: 1.5;
+.throw-card{
+  margin:12px 0;
+  padding:12px;
+  border:1px solid var(--border);
+  background:#091b2c;
+  border-radius:12px;
 }
 
-footer {
-  text-align: center;
-  color: #58788f;
-  font-size: 10px;
-  letter-spacing: 1px;
-  padding: 20px 0 4px;
+.throw-card-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding-bottom:8px;
+  color:var(--light);
+  font-weight:800;
+}
+
+.throw-card-header span:last-child{
+  font-size:12px;
+  color:var(--green);
+}
+
+.throw-card button{
+  font-size:12px;
+  padding:10px;
+}
+
+.comparison{
+  width:100%;
+  border-collapse:collapse;
+  font-size:11px;
+  margin:12px 0;
+}
+
+.comparison th,
+.comparison td{
+  padding:10px 4px;
+  border-bottom:1px solid #ffffff18;
+  text-align:center;
+}
+
+.comparison th:first-child,
+.comparison td:first-child{
+  text-align:left;
+  color:var(--muted);
+}
+
+.comparison th{color:var(--light)}
+
+.coach{
+  margin-top:12px;
+  padding:13px;
+  background:#102a40;
+  border-left:3px solid var(--blue);
+  border-radius:9px;
+}
+
+.coach h3{
+  margin:0 0 8px;
+  color:var(--light);
+  font-size:11px;
+  letter-spacing:.8px;
+}
+
+.coach p{
+  margin:0;
+  color:#d9eaf5;
+  font-size:14px;
+  line-height:1.6;
+}
+
+.notice{
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  margin-top:14px;
+}
+
+#saveStatus{
+  font-size:12px;
+  line-height:1.5;
+  margin-top:12px;
+  text-align:center;
+}
+
+#debug{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  color:#91acc1;
+  font-size:10px;
+  line-height:1.5;
+}
+
+footer{
+  text-align:center;
+  color:#58788f;
+  font-size:10px;
+  letter-spacing:1px;
+  padding:20px 0 4px;
 }
 </style>
 </head>
@@ -403,278 +523,352 @@ footer {
 
 <main class="app">
 
-  <div class="brand">DARTIQ</div>
+<div class="brand">DARTIQ</div>
 
-  <div class="eyebrow">CORE VISION TECHNOLOGY</div>
+<div class="eyebrow">CORE VISION TECHNOLOGY</div>
 
-  <h1>AI Throw Analysis</h1>
+<h1>AI Throw Analysis</h1>
 
-  <p class="subtitle">
-    Record your throw. Understand your mechanics.
-    Build a more repeatable delivery.
-  </p>
+<p class="subtitle">
+  Three darts. One complete visit.
+  Understand your mechanics and throwing consistency.
+</p>
 
-  <div class="stage" id="stage">
+<div class="stage" id="stage">
 
-    <video
-      id="video"
-      autoplay
-      muted
-      playsinline
-      webkit-playsinline
-    ></video>
+  <video
+    id="video"
+    autoplay
+    muted
+    playsinline
+    webkit-playsinline
+  ></video>
 
-    <canvas id="overlay"></canvas>
+  <canvas id="overlay"></canvas>
 
-    <div class="badge" id="badge">
-      INITIALIZING
-    </div>
+  <div class="badge" id="badge">
+    INITIALIZING
+  </div>
 
-    <div id="countdown" class="hidden">5</div>
+  <div id="countdown" class="hidden">5</div>
 
-    <div class="hint" id="hint">
-      Starting smartphone camera...
-    </div>
+  <div class="hint" id="hint">
+    Starting smartphone camera...
+  </div>
+
+</div>
+
+<div class="camera-controls" id="cameraControls">
+
+  <button
+    id="rearCameraBtn"
+    class="secondary active-camera"
+    disabled
+  >
+    REAR CAMERA
+  </button>
+
+  <button
+    id="frontCameraBtn"
+    class="secondary"
+    disabled
+  >
+    FRONT CAMERA
+  </button>
+
+</div>
+
+<div class="visit-counter">
+
+  <div class="visit-label">THREE-DART VISIT</div>
+
+  <div id="visitCount">0 / 3</div>
+
+  <div class="dart-indicators">
+
+    <div id="dart1" class="dart-indicator">1</div>
+
+    <div id="dart2" class="dart-indicator">2</div>
+
+    <div id="dart3" class="dart-indicator">3</div>
 
   </div>
 
-  <div class="camera-controls" id="cameraControls">
+  <div id="visitMessage">
+    Ready to capture your complete visit.
+  </div>
 
-    <button
-      id="rearCameraBtn"
-      class="secondary active-camera"
-      disabled
-    >
-      REAR CAMERA
-    </button>
+</div>
 
-    <button
-      id="frontCameraBtn"
-      class="secondary"
-      disabled
-    >
-      FRONT CAMERA
-    </button>
+<div class="grid">
+
+  <div class="tile">
+    <div class="label">Camera</div>
+    <div class="value" id="cameraStatus">Starting</div>
+  </div>
+
+  <div class="tile">
+    <div class="label">Body tracking</div>
+    <div class="value" id="trackingStatus">Loading</div>
+  </div>
+
+  <div class="tile">
+    <div class="label">Recording</div>
+    <div class="value" id="recordingTime">0.0 s</div>
+  </div>
+
+  <div class="tile">
+    <div class="label">Throw detection</div>
+    <div class="value" id="throwStatus">Waiting</div>
+  </div>
+
+</div>
+
+<button id="cameraBtn" class="secondary hidden">
+  ENABLE CAMERA
+</button>
+
+<button id="retryEngineBtn" class="secondary hidden">
+  RETRY CORE VISION
+</button>
+
+<button id="recordBtn" disabled>
+  RECORD THREE DARTS
+</button>
+
+<button id="stopBtn" class="danger hidden">
+  STOP RECORDING
+</button>
+
+<button id="analyzeBtn" class="hidden">
+  GET AI THROW ANALYSIS
+</button>
+
+<button id="retakeBtn" class="secondary hidden">
+  RECORD ANOTHER VISIT
+</button>
+
+<div id="status" class="status">
+  Starting DARTIQ...
+</div>
+
+<div id="instructions" class="panel instructions">
+
+  <strong>Camera positioning</strong><br>
+
+  Position your smartphone beside you on a stable support.
+  Keep your throwing shoulder, elbow, wrist, head and hips visible.
+
+  <br><br>
+
+  Throw three darts at your normal pace.
+  CORE Vision will attempt to detect each throwing movement
+  and stop automatically after the third follow-through.
+
+</div>
+
+<section id="analysisPanel" class="panel hidden">
+
+  <h2>CORE Vision Analysis</h2>
+
+  <div class="progress-header">
+
+    <span id="progressTitle">Preparing</span>
+
+    <span id="progressPercent">0%</span>
 
   </div>
 
-  <div class="grid">
+  <div class="progress-track">
 
-    <div class="tile">
-      <div class="label">Camera</div>
-      <div class="value" id="cameraStatus">Starting</div>
-    </div>
-
-    <div class="tile">
-      <div class="label">Body tracking</div>
-      <div class="value" id="trackingStatus">Loading</div>
-    </div>
-
-    <div class="tile">
-      <div class="label">Recording</div>
-      <div class="value" id="recordingTime">0.0 s</div>
-    </div>
-
-    <div class="tile">
-      <div class="label">Throw detection</div>
-      <div class="value" id="throwStatus">Waiting</div>
-    </div>
+    <div id="progressBar"></div>
 
   </div>
 
-  <button id="cameraBtn" class="secondary hidden">
-    ENABLE CAMERA
-  </button>
+  <p id="progressDetail"></p>
 
-  <button id="retryEngineBtn" class="secondary hidden">
-    RETRY CORE VISION
-  </button>
+</section>
 
-  <button id="recordBtn" disabled>
-    RECORD THROW
-  </button>
+<section id="results" class="panel hidden">
 
-  <button id="stopBtn" class="danger hidden">
-    STOP RECORDING
-  </button>
+  <h2>Three-Dart Visit Analysis</h2>
 
-  <button id="analyzeBtn" class="hidden">
-    GET AI THROW ANALYSIS
-  </button>
+  <div class="score-area">
 
-  <button id="retakeBtn" class="secondary hidden">
-    RECORD ANOTHER THROW
-  </button>
+    <div class="score-circle">
 
-  <div id="status" class="status">
-    Starting DARTIQ...
-  </div>
+      <span id="techniqueScore">--</span>
 
-  <div id="instructions" class="panel instructions">
+      <span class="score-caption">
+        TECHNIQUE ESTIMATE
+      </span>
 
-    <strong>Camera positioning</strong><br>
+    </div>
 
-    Position your smartphone beside you on a stable support.
-    Keep your throwing shoulder, elbow, wrist, head and hips
-    visible. Throw one dart naturally and complete your
-    follow-through.
+    <div id="grade">UNRATED</div>
 
   </div>
 
-  <section id="analysisPanel" class="panel hidden">
+  <div class="consistency-box">
 
-    <h2>CORE Vision Analysis</h2>
-
-    <div class="progress-header">
-      <span id="progressTitle">Preparing</span>
-      <span id="progressPercent">0%</span>
+    <div class="visit-label">
+      THROW CONSISTENCY ESTIMATE
     </div>
 
-    <div class="progress-track">
-      <div id="progressBar"></div>
-    </div>
+    <div id="consistencyScore">--</div>
 
-    <p id="progressDetail"></p>
+    <div id="consistencyGrade">UNRATED</div>
 
-  </section>
+  </div>
 
-  <section id="results" class="panel hidden">
+  <div class="metric">
+    <span>Throws analyzed</span>
+    <span id="throwsAnalyzed">--</span>
+  </div>
 
-    <h2>Your Throw Analysis</h2>
+  <div class="metric">
+    <span>Throwing arm</span>
+    <span id="resultArm">--</span>
+  </div>
 
-    <div class="score-area">
+  <div class="metric">
+    <span>Detection quality</span>
+    <span id="quality">--</span>
+  </div>
 
-      <div class="score-circle">
-        <span id="techniqueScore">--</span>
-        <span class="score-caption">TECHNIQUE ESTIMATE</span>
-      </div>
+  <div class="metric">
+    <span>Frames analyzed</span>
+    <span id="framesChecked">--</span>
+  </div>
 
-      <div id="grade">UNRATED</div>
+  <div class="metric">
+    <span>Pose detected</span>
+    <span id="poseFrames">--</span>
+  </div>
 
-    </div>
+  <div class="metric">
+    <span>Average elbow angle</span>
+    <span id="elbowAngle">--</span>
+  </div>
 
-    <div class="metric">
-      <span>Throwing arm</span>
-      <span id="resultArm">--</span>
-    </div>
+  <div class="metric">
+    <span>Average elbow movement</span>
+    <span id="elbowMovement">--</span>
+  </div>
 
-    <div class="metric">
-      <span>Detection quality</span>
-      <span id="quality">--</span>
-    </div>
+  <div class="metric">
+    <span>Average shoulder movement</span>
+    <span id="shoulderMovement">--</span>
+  </div>
 
-    <div class="metric">
-      <span>Frames analyzed</span>
-      <span id="framesChecked">--</span>
-    </div>
+  <div class="metric">
+    <span>Average shoulder orientation</span>
+    <span id="shoulderAngle">--</span>
+  </div>
 
-    <div class="metric">
-      <span>Pose detected</span>
-      <span id="poseFrames">--</span>
-    </div>
+  <div class="metric">
+    <span>Average wrist angle</span>
+    <span id="wristAngle">--</span>
+  </div>
 
-    <div class="metric">
-      <span>Estimated release point</span>
-      <span id="releaseTime">--</span>
-    </div>
+  <div class="metric">
+    <span>Average delivery tempo</span>
+    <span id="tempo">--</span>
+  </div>
 
-    <div class="metric">
-      <span>Elbow angle</span>
-      <span id="elbowAngle">--</span>
-    </div>
+  <div class="metric">
+    <span>Average head movement</span>
+    <span id="headMovement">--</span>
+  </div>
 
-    <div class="metric">
-      <span>Elbow movement</span>
-      <span id="elbowMovement">--</span>
-    </div>
+  <div class="metric">
+    <span>Average body stability</span>
+    <span id="bodyStability">--</span>
+  </div>
 
-    <div class="metric">
-      <span>Shoulder movement</span>
-      <span id="shoulderMovement">--</span>
-    </div>
+  <div class="metric">
+    <span>Average follow-through</span>
+    <span id="followThrough">--</span>
+  </div>
 
-    <div class="metric">
-      <span>Shoulder orientation</span>
-      <span id="shoulderAngle">--</span>
-    </div>
+  <div class="metric">
+    <span>Arm landmark visibility</span>
+    <span id="confidence">--</span>
+  </div>
 
-    <div class="metric">
-      <span>Wrist angle</span>
-      <span id="wristAngle">--</span>
-    </div>
+  <h2 style="margin-top:24px">
+    Individual Throw Comparison
+  </h2>
 
-    <div class="metric">
-      <span>Delivery tempo</span>
-      <span id="tempo">--</span>
-    </div>
+  <div id="comparisonContainer"></div>
 
-    <div class="metric">
-      <span>Head movement</span>
-      <span id="headMovement">--</span>
-    </div>
+  <div id="individualThrows"></div>
 
-    <div class="metric">
-      <span>Body stability</span>
-      <span id="bodyStability">--</span>
-    </div>
+  <div class="coach">
 
-    <div class="metric">
-      <span>Follow-through</span>
-      <span id="followThrough">--</span>
-    </div>
+    <h3>MAIN ISSUE</h3>
 
-    <div class="metric">
-      <span>Arm landmark visibility</span>
-      <span id="confidence">--</span>
-    </div>
+    <p id="mainIssue">--</p>
 
-    <div class="coach">
-      <h3>MAIN ISSUE</h3>
-      <p id="mainIssue">--</p>
-    </div>
+  </div>
 
-    <div class="coach">
-      <h3>AI OBSERVATION</h3>
-      <p id="observation">--</p>
-    </div>
+  <div class="coach">
 
-    <div class="coach">
-      <h3>COACH ADVICE</h3>
-      <p id="advice">--</p>
-    </div>
+    <h3>AI OBSERVATION</h3>
 
-    <div class="coach">
-      <h3>RECOMMENDED PRACTICE</h3>
-      <p id="drill">--</p>
-    </div>
+    <p id="observation">--</p>
 
-    <div class="coach">
-      <h3>WHY THIS PRACTICE</h3>
-      <p id="whyDrill">--</p>
-    </div>
+  </div>
 
-    <div class="notice">
-      Release timing is estimated from visible arm movement.
-      Technique scores use provisional coaching thresholds.
-      One throw cannot establish throw-to-throw consistency.
-    </div>
+  <div class="coach">
 
-    <div id="saveStatus"></div>
+    <h3>COACH ADVICE</h3>
 
-    <button id="retrySaveBtn" class="secondary hidden">
-      RETRY SAVING
-    </button>
+    <p id="advice">--</p>
 
-  </section>
+  </div>
 
-  <details class="panel">
-    <summary>System diagnostics</summary>
-    <pre id="debug"></pre>
-  </details>
+  <div class="coach">
 
-  <footer>
-    DARTIQ · CORE VISION · AI THROW ANALYSIS
-  </footer>
+    <h3>RECOMMENDED PRACTICE</h3>
+
+    <p id="drill">--</p>
+
+  </div>
+
+  <div class="coach">
+
+    <h3>WHY THIS PRACTICE</h3>
+
+    <p id="whyDrill">--</p>
+
+  </div>
+
+  <div class="notice">
+    Throw detection uses estimated arm movement, not direct dart tracking.
+    Release timing and consistency scores are provisional estimates.
+    Three throws provide a limited sample of your overall technique.
+  </div>
+
+  <div id="saveStatus"></div>
+
+  <button id="retrySaveBtn" class="secondary hidden">
+    RETRY SAVING
+  </button>
+
+</section>
+
+<details class="panel">
+
+  <summary>System diagnostics</summary>
+
+  <pre id="debug"></pre>
+
+</details>
+
+<footer>
+  DARTIQ · CORE VISION V23 · THREE-DART ANALYSIS
+</footer>
 
 </main>
 
@@ -682,13 +876,11 @@ footer {
 "use strict";
 
 /* =====================================================
-   DARTIQ CORE VISION
-   VERSION 22
-   INTEGRATED FRONT AND REAR CAMERA CONTROL
-===================================================== */
-
-/* =====================================================
-   CONNECTIONS
+   DARTIQ CORE VISION V23
+   THREE-DART VISIT RECORDING
+   INDIVIDUAL THROW ANALYSIS
+   THROW CONSISTENCY
+   FRONT / REAR CAMERA
 ===================================================== */
 
 const SUPABASE_URL =
@@ -709,14 +901,16 @@ const MODEL_URL =
 
 const params = new URLSearchParams(location.search);
 
-function getParam(...keys) {
+function getParam(...keys){
 
-  for (const key of keys) {
+  for(const key of keys){
 
     const value = params.get(key);
 
-    if (value && value.trim()) {
+    if(value && value.trim()){
+
       return value.trim();
+
     }
 
   }
@@ -759,51 +953,69 @@ const playerName = getParam(
 
 const CONFIG = {
 
-  countdown: 5,
+  targetThrows:3,
 
-  maxRecordingMs: 12000,
+  countdown:5,
 
-  minRecordingMs: 1600,
+  maxRecordingMs:60000,
 
-  followThroughMs: 1000,
+  minRecordingMs:1600,
 
-  previewInterval: 180,
+  followThroughMs:1100,
 
-  recordingInterval: 60,
+  previewInterval:180,
 
-  maxWidth: 640,
+  recordingInterval:50,
 
-  visibility: 0.45,
+  maxWidth:640,
 
-  minFrames: 8,
+  visibility:0.45,
 
-  maxGap: 0.35,
+  minFrames:8,
 
-  motionThreshold: 0.45,
+  maxGap:0.35,
 
-  angleChange: 16,
+  motionThreshold:0.45,
 
-  extensionChange: 0.06
+  angleChange:20,
+
+  extensionChange:0.06,
+
+  minimumThrowGap:0.55,
+
+  minimumLoadedFrames:2,
+
+  loadedAngle:125,
+
+  rearmAngle:120,
+
+  loadedDuration:0.10,
+
+  maximumLoadedDuration:3.5,
+
+  candidateWindowBefore:1.4,
+
+  candidateWindowAfter:0.9
 
 };
 
 const TARGETS = {
 
-  elbowMin: 75,
+  elbowMin:75,
 
-  elbowMax: 125,
+  elbowMax:125,
 
-  tempoMin: 220,
+  tempoMin:220,
 
-  tempoMax: 650,
+  tempoMax:650,
 
-  elbowMovement: 0.12,
+  elbowMovement:0.12,
 
-  shoulderMovement: 0.08,
+  shoulderMovement:0.08,
 
-  headMovement: 0.08,
+  headMovement:0.08,
 
-  followThrough: 0.06
+  followThrough:0.06
 
 };
 
@@ -821,8 +1033,8 @@ const overlayCtx = overlay.getContext("2d");
 
 const work = document.createElement("canvas");
 
-const workCtx = work.getContext("2d", {
-  willReadFrequently: true
+const workCtx = work.getContext("2d",{
+  willReadFrequently:true
 });
 
 const recordBtn = $("recordBtn");
@@ -849,6 +1061,8 @@ let poseLandmarker = null;
 
 let supabaseClient = null;
 
+let databasePromise = null;
+
 let cameraReady = false;
 
 let modelReady = false;
@@ -866,8 +1080,8 @@ let actualCameraFacing = null;
 let cameraDeviceId = "";
 
 let knownCameraIds = {
-  user: "",
-  environment: ""
+  user:"",
+  environment:""
 };
 
 let phase = "STARTING";
@@ -886,9 +1100,15 @@ let recordingStart = 0;
 
 let recordingDuration = 0;
 
-let detectedAt = null;
+let recordingStopReason = "";
+
+let detectedThrows = [];
 
 let detectedArm = null;
+
+let lastThrowTime = -Infinity;
+
+let lastThrowDetectedAt = null;
 
 let timer = null;
 
@@ -914,27 +1134,41 @@ let saveState = null;
 
 let saving = false;
 
-let trackers = newTrackers();
-
-let recordingStopReason = "";
-
 let inferenceFailures = 0;
 
-let databasePromise = null;
+let trackers = newTrackers();
 
-function newTrackers() {
+function newTracker(){
 
   return {
 
-    left: {
-      history: [],
-      previous: null
-    },
+    state:"WAITING",
 
-    right: {
-      history: [],
-      previous: null
-    }
+    history:[],
+
+    previous:null,
+
+    loaded:null,
+
+    loadedSince:null,
+
+    loadedFrames:0,
+
+    lastDetection:-Infinity,
+
+    peakSpeed:0
+
+  };
+
+}
+
+function newTrackers(){
+
+  return {
+
+    left:newTracker(),
+
+    right:newTracker()
 
   };
 
@@ -944,39 +1178,41 @@ function newTrackers() {
    UTILITIES
 ===================================================== */
 
-function show(id) {
+function show(id){
 
   $(id).classList.remove("hidden");
 
 }
 
-function hide(id) {
+function hide(id){
 
   $(id).classList.add("hidden");
 
 }
 
-function text(id, value) {
+function text(id,value){
 
   $(id).textContent = value;
 
 }
 
-function status(message, type = "") {
+function status(message,type=""){
 
   $("status").textContent = message;
 
   $("status").className = "status";
 
-  if (type) {
+  if(type){
+
     $("status").classList.add(type);
+
   }
 
 }
 
-function badge(message, recording = false) {
+function badge(message,recording=false){
 
-  text("badge", message);
+  text("badge",message);
 
   $("badge").classList.toggle(
     "recording",
@@ -985,82 +1221,112 @@ function badge(message, recording = false) {
 
 }
 
-function log(message) {
+function log(message){
 
   const stamp = new Date().toLocaleTimeString();
 
   $("debug").textContent =
     `[${stamp}] ${message}\n` +
-    $("debug").textContent.slice(0, 5000);
+    $("debug").textContent.slice(0,7000);
 
 }
 
-function progress(percent, title, detail) {
+function progress(percent,title,detail){
 
   $("progressBar").style.width =
-    `${Math.max(0, Math.min(100, percent))}%`;
+    `${clamp(percent,0,100)}%`;
 
-  text("progressPercent", `${Math.round(percent)}%`);
+  text("progressPercent",`${Math.round(percent)}%`);
 
-  text("progressTitle", title);
+  text("progressTitle",title);
 
-  text("progressDetail", detail);
-
-}
-
-function sleep(ms) {
-
-  return new Promise(resolve => setTimeout(resolve, ms));
+  text("progressDetail",detail);
 
 }
 
-function clamp(n, min, max) {
+function sleep(ms){
 
-  return Math.max(min, Math.min(max, n));
+  return new Promise(resolve=>setTimeout(resolve,ms));
 
 }
 
-function mean(values) {
+function clamp(n,min,max){
 
-  return values.length
-    ? values.reduce((a, b) => a + b, 0) / values.length
+  return Math.max(min,Math.min(max,n));
+
+}
+
+function mean(values){
+
+  const usable = values.filter(Number.isFinite);
+
+  return usable.length
+
+    ? usable.reduce((a,b)=>a+b,0)/usable.length
+
     : null;
 
 }
 
-function median(values) {
+function median(values){
 
-  if (!values.length) return null;
+  const usable = values
+    .filter(Number.isFinite)
+    .sort((a,b)=>a-b);
 
-  const sorted = [...values].sort((a, b) => a - b);
+  if(!usable.length)return null;
 
-  const mid = Math.floor(sorted.length / 2);
+  const mid = Math.floor(usable.length/2);
 
-  return sorted.length % 2
-    ? sorted[mid]
-    : (sorted[mid - 1] + sorted[mid]) / 2;
+  return usable.length%2
 
-}
+    ? usable[mid]
 
-function rounded(n, digits = 0) {
-
-  if (!Number.isFinite(n)) return null;
-
-  const factor = 10 ** digits;
-
-  return Math.round(n * factor) / factor;
+    : (usable[mid-1]+usable[mid])/2;
 
 }
 
-function format(n, suffix = "") {
+function deviation(values){
+
+  const usable = values.filter(Number.isFinite);
+
+  if(usable.length<2)return null;
+
+  const average = mean(usable);
+
+  return Math.sqrt(
+
+    mean(
+
+      usable.map(value=>(value-average)**2)
+
+    )
+
+  );
+
+}
+
+function rounded(n,digits=0){
+
+  if(!Number.isFinite(n))return null;
+
+  const factor = 10**digits;
+
+  return Math.round(n*factor)/factor;
+
+}
+
+function format(n,suffix=""){
 
   return Number.isFinite(n)
+
     ? `${n}${suffix}`
+
     : "Not measured";
 
 }
 
-function timeout(promise, ms, message) {
+function timeout(promise,ms,message){
 
   let handle;
 
@@ -1068,21 +1334,21 @@ function timeout(promise, ms, message) {
 
     promise,
 
-    new Promise((_, reject) => {
+    new Promise((_,reject)=>{
 
-      handle = setTimeout(() => {
+      handle = setTimeout(()=>{
 
         reject(new Error(message));
 
-      }, ms);
+      },ms);
 
     })
 
-  ]).finally(() => clearTimeout(handle));
+  ]).finally(()=>clearTimeout(handle));
 
 }
 
-function createId() {
+function createId(){
 
   return globalThis.crypto?.randomUUID
 
@@ -1092,51 +1358,124 @@ function createId() {
 
 }
 
+function gradeFor(score){
+
+  if(!Number.isFinite(score))return "UNRATED";
+
+  if(score>=90)return "ELITE";
+
+  if(score>=80)return "GREAT";
+
+  if(score>=70)return "GOOD";
+
+  if(score>=60)return "DEVELOPING";
+
+  return "NEEDS WORK";
+
+}
+
 /* =====================================================
-   CAMERA BUTTON STATE
+   VISIT COUNTER
 ===================================================== */
 
-function updateCameraControls() {
+function updateVisitCounter(count,recording=false){
+
+  const completed = clamp(count,0,CONFIG.targetThrows);
+
+  text("visitCount",`${completed} / ${CONFIG.targetThrows}`);
+
+  for(let i=1;i<=CONFIG.targetThrows;i++){
+
+    const element = $(`dart${i}`);
+
+    element.classList.toggle(
+      "complete",
+      i<=completed
+    );
+
+    element.classList.toggle(
+      "active",
+      recording && i===completed+1
+    );
+
+    element.textContent = i<=completed ? "✓" : i;
+
+  }
+
+  if(completed===CONFIG.targetThrows){
+
+    text(
+      "visitMessage",
+      "Three throwing movements detected."
+    );
+
+  }else if(recording){
+
+    text(
+      "visitMessage",
+      `Waiting for dart ${completed+1}...`
+    );
+
+  }else if(completed===0){
+
+    text(
+      "visitMessage",
+      "Ready to capture your complete visit."
+    );
+
+  }else{
+
+    text(
+      "visitMessage",
+      `${completed} throwing movement${completed===1?"":"s"} detected.`
+    );
+
+  }
+
+}
+
+/* =====================================================
+   CAMERA CONTROLS
+===================================================== */
+
+function updateCameraControls(){
 
   const allowed =
     !cameraLoading &&
     !switchingCamera &&
-    (
-      phase === "PREVIEW" ||
-      phase === "STARTING"
-    );
+    ["PREVIEW","STARTING"].includes(phase);
 
   const facing = actualCameraFacing || cameraFacing;
 
   rearCameraBtn.disabled =
     !allowed ||
-    (cameraReady && facing === "environment");
+    (cameraReady && facing==="environment");
 
   frontCameraBtn.disabled =
     !allowed ||
-    (cameraReady && facing === "user");
+    (cameraReady && facing==="user");
 
   rearCameraBtn.classList.toggle(
     "active-camera",
-    cameraReady && facing === "environment"
+    cameraReady && facing==="environment"
   );
 
   frontCameraBtn.classList.toggle(
     "active-camera",
-    cameraReady && facing === "user"
+    cameraReady && facing==="user"
   );
 
   rearCameraBtn.textContent = "REAR CAMERA";
 
   frontCameraBtn.textContent = "FRONT CAMERA";
 
-  if (cameraLoading || switchingCamera) {
+  if(cameraLoading || switchingCamera){
 
-    if (cameraFacing === "environment") {
+    if(cameraFacing==="environment"){
 
       rearCameraBtn.textContent = "STARTING...";
 
-    } else {
+    }else{
 
       frontCameraBtn.textContent = "STARTING...";
 
@@ -1146,20 +1485,20 @@ function updateCameraControls() {
 
 }
 
-function updateReady() {
+function updateReady(){
 
   const ready =
     cameraReady &&
     modelReady &&
     !cameraLoading &&
     !switchingCamera &&
-    phase === "PREVIEW";
+    phase==="PREVIEW";
 
   recordBtn.disabled = !ready;
 
   updateCameraControls();
 
-  if (ready) {
+  if(ready){
 
     status(
       "Camera and CORE Vision ready.",
@@ -1168,7 +1507,7 @@ function updateReady() {
 
     badge("LIVE CAMERA");
 
-  } else if (cameraReady && modelLoading) {
+  }else if(cameraReady && modelLoading){
 
     status("Camera connected. Loading body tracking...");
 
@@ -1180,9 +1519,20 @@ function updateReady() {
    CAMERA CLEANUP
 ===================================================== */
 
-function stopCamera() {
+function clearOverlay(){
 
-  if (raf !== null) {
+  overlayCtx.clearRect(
+    0,
+    0,
+    overlay.width,
+    overlay.height
+  );
+
+}
+
+function stopCamera(){
+
+  if(raf!==null){
 
     cancelAnimationFrame(raf);
 
@@ -1196,13 +1546,9 @@ function stopCamera() {
 
   cameraReady = false;
 
-  if (oldStream) {
+  if(oldStream){
 
-    oldStream.getTracks().forEach(track => {
-
-      track.stop();
-
-    });
+    oldStream.getTracks().forEach(track=>track.stop());
 
   }
 
@@ -1214,9 +1560,9 @@ function stopCamera() {
 
 }
 
-function revokeRecording() {
+function revokeRecording(){
 
-  if (recordedUrl) {
+  if(recordedUrl){
 
     URL.revokeObjectURL(recordedUrl);
 
@@ -1227,39 +1573,35 @@ function revokeRecording() {
 }
 
 /* =====================================================
-   CAMERA REQUEST WITH TIMEOUT
+   CAMERA REQUEST
 ===================================================== */
 
-async function requestCamera(constraints) {
+async function requestCamera(constraints){
 
   const pending =
     navigator.mediaDevices.getUserMedia(constraints);
 
   let expired = false;
 
-  pending.then(value => {
+  pending.then(value=>{
 
-    if (expired) {
+    if(expired){
 
-      value.getTracks().forEach(track => track.stop());
+      value.getTracks().forEach(track=>track.stop());
 
     }
 
-  }).catch(() => {});
+  }).catch(()=>{});
 
-  try {
+  try{
 
     return await timeout(
-
       pending,
-
       20000,
-
       "Camera permission request timed out."
-
     );
 
-  } catch (error) {
+  }catch(error){
 
     expired = true;
 
@@ -1269,21 +1611,17 @@ async function requestCamera(constraints) {
 
 }
 
-/* =====================================================
-   CAMERA DEVICE DISCOVERY
-===================================================== */
+function inferFacingFromLabel(label){
 
-function inferFacingFromLabel(label) {
+  const value = String(label||"").toLowerCase();
 
-  const value = String(label || "").toLowerCase();
-
-  if (/front|selfie|user|facetime|voorcamera/.test(value)) {
+  if(/front|selfie|user|facetime|voorcamera/.test(value)){
 
     return "user";
 
   }
 
-  if (/back|rear|environment|achtercamera/.test(value)) {
+  if(/back|rear|environment|achtercamera/.test(value)){
 
     return "environment";
 
@@ -1293,15 +1631,15 @@ function inferFacingFromLabel(label) {
 
 }
 
-async function discoverCameras() {
+async function discoverCameras(){
 
-  if (!navigator.mediaDevices?.enumerateDevices) {
+  if(!navigator.mediaDevices?.enumerateDevices){
 
     return [];
 
   }
 
-  try {
+  try{
 
     const devices = await timeout(
 
@@ -1314,14 +1652,16 @@ async function discoverCameras() {
     );
 
     const cameras = devices.filter(
-      device => device.kind === "videoinput"
+
+      device=>device.kind==="videoinput"
+
     );
 
-    for (const camera of cameras) {
+    for(const camera of cameras){
 
       const facing = inferFacingFromLabel(camera.label);
 
-      if (facing && !knownCameraIds[facing]) {
+      if(facing && !knownCameraIds[facing]){
 
         knownCameraIds[facing] = camera.deviceId;
 
@@ -1333,7 +1673,7 @@ async function discoverCameras() {
 
     return cameras;
 
-  } catch (error) {
+  }catch(error){
 
     log(`Camera discovery: ${error.message}`);
 
@@ -1343,36 +1683,32 @@ async function discoverCameras() {
 
 }
 
-/* =====================================================
-   CAMERA ACQUISITION
-===================================================== */
-
-async function acquireCamera(facing, strict = false) {
+async function acquireCamera(facing,strict=false){
 
   const base = {
 
-    width: { ideal: 1280 },
+    width:{ideal:1280},
 
-    height: { ideal: 720 },
+    height:{ideal:720},
 
-    frameRate: { ideal: 30 }
+    frameRate:{ideal:30}
 
   };
 
   const attempts = [];
 
-  if (knownCameraIds[facing]) {
+  if(knownCameraIds[facing]){
 
     attempts.push({
 
-      audio: false,
+      audio:false,
 
-      video: {
+      video:{
 
         ...base,
 
-        deviceId: {
-          exact: knownCameraIds[facing]
+        deviceId:{
+          exact:knownCameraIds[facing]
         }
 
       }
@@ -1383,15 +1719,13 @@ async function acquireCamera(facing, strict = false) {
 
   attempts.push({
 
-    audio: false,
+    audio:false,
 
-    video: {
+    video:{
 
       ...base,
 
-      facingMode: {
-        exact: facing
-      }
+      facingMode:{exact:facing}
 
     }
 
@@ -1399,27 +1733,25 @@ async function acquireCamera(facing, strict = false) {
 
   attempts.push({
 
-    audio: false,
+    audio:false,
 
-    video: {
+    video:{
 
       ...base,
 
-      facingMode: {
-        ideal: facing
-      }
+      facingMode:{ideal:facing}
 
     }
 
   });
 
-  if (!strict) {
+  if(!strict){
 
     attempts.push({
 
-      audio: false,
+      audio:false,
 
-      video: true
+      video:true
 
     });
 
@@ -1427,17 +1759,17 @@ async function acquireCamera(facing, strict = false) {
 
   let lastError = null;
 
-  for (const constraints of attempts) {
+  for(const constraints of attempts){
 
-    try {
+    try{
 
       const candidate = await requestCamera(constraints);
 
       const track = candidate.getVideoTracks()[0];
 
-      if (!track) {
+      if(!track){
 
-        candidate.getTracks().forEach(t => t.stop());
+        candidate.getTracks().forEach(t=>t.stop());
 
         throw new Error("No video track returned.");
 
@@ -1449,9 +1781,9 @@ async function acquireCamera(facing, strict = false) {
         settings.facingMode ||
         inferFacingFromLabel(track.label);
 
-      if (strict && actual && actual !== facing) {
+      if(strict && actual && actual!==facing){
 
-        candidate.getTracks().forEach(t => t.stop());
+        candidate.getTracks().forEach(t=>t.stop());
 
         lastError = new Error(
           "The browser returned the wrong camera."
@@ -1463,17 +1795,21 @@ async function acquireCamera(facing, strict = false) {
 
       return candidate;
 
-    } catch (error) {
+    }catch(error){
 
       lastError = error;
 
       log(`Camera attempt: ${error.message}`);
 
-      if (
-        error.name === "NotAllowedError" ||
-        error.name === "SecurityError" ||
+      if(
+
+        error.name==="NotAllowedError" ||
+
+        error.name==="SecurityError" ||
+
         /timed out/i.test(error.message)
-      ) {
+
+      ){
 
         throw error;
 
@@ -1483,7 +1819,8 @@ async function acquireCamera(facing, strict = false) {
 
   }
 
-  throw lastError || new Error("Requested camera unavailable.");
+  throw lastError ||
+    new Error("Requested camera unavailable.");
 
 }
 
@@ -1492,11 +1829,11 @@ async function acquireCamera(facing, strict = false) {
 ===================================================== */
 
 async function startCamera(
-  requestedFacing = cameraFacing,
-  strict = false
-) {
+  requestedFacing=cameraFacing,
+  strict=false
+){
 
-  if (cameraLoading) return false;
+  if(cameraLoading)return false;
 
   cameraLoading = true;
 
@@ -1510,22 +1847,27 @@ async function startCamera(
 
   updateCameraControls();
 
-  text("cameraStatus", "Starting");
+  text("cameraStatus","Starting");
 
   badge("STARTING CAMERA");
 
   text(
+
     "hint",
-    requestedFacing === "user"
+
+    requestedFacing==="user"
+
       ? "Starting front camera..."
+
       : "Starting rear camera..."
+
   );
 
   log(`Starting camera: ${requestedFacing}`);
 
-  try {
+  try{
 
-    if (!navigator.mediaDevices?.getUserMedia) {
+    if(!navigator.mediaDevices?.getUserMedia){
 
       throw new Error(
         "Camera unavailable. Open DARTIQ in a supported HTTPS browser."
@@ -1533,7 +1875,7 @@ async function startCamera(
 
     }
 
-    if (typeof MediaRecorder === "undefined") {
+    if(typeof MediaRecorder==="undefined"){
 
       throw new Error(
         "This browser does not support video recording."
@@ -1583,11 +1925,11 @@ async function startCamera(
 
     cameraDeviceId = settings.deviceId || "";
 
-    if (actualCameraFacing) {
+    if(actualCameraFacing){
 
       cameraFacing = actualCameraFacing;
 
-      if (cameraDeviceId) {
+      if(cameraDeviceId){
 
         knownCameraIds[actualCameraFacing] = cameraDeviceId;
 
@@ -1609,9 +1951,9 @@ async function startCamera(
 
     const started = performance.now();
 
-    while (!video.videoWidth || !video.videoHeight) {
+    while(!video.videoWidth || !video.videoHeight){
 
-      if (performance.now() - started > 8000) {
+      if(performance.now()-started>8000){
 
         throw new Error("Camera produced no video frames.");
 
@@ -1623,17 +1965,17 @@ async function startCamera(
 
     const scale = Math.min(
       1,
-      CONFIG.maxWidth / video.videoWidth
+      CONFIG.maxWidth/video.videoWidth
     );
 
     width = Math.max(
       1,
-      Math.round(video.videoWidth * scale)
+      Math.round(video.videoWidth*scale)
     );
 
     height = Math.max(
       1,
-      Math.round(video.videoHeight * scale)
+      Math.round(video.videoHeight*scale)
     );
 
     work.width = width;
@@ -1656,11 +1998,11 @@ async function startCamera(
 
       "cameraStatus",
 
-      actualCameraFacing === "user"
+      actualCameraFacing==="user"
 
         ? "Front camera"
 
-        : actualCameraFacing === "environment"
+        : actualCameraFacing==="environment"
 
           ? "Rear camera"
 
@@ -1679,17 +2021,17 @@ async function startCamera(
       `Camera connected: ${video.videoWidth}x${video.videoHeight}`
     );
 
-    track.addEventListener("ended", () => {
+    track.addEventListener("ended",()=>{
 
-      if (stream !== activeStream) return;
+      if(stream!==activeStream)return;
 
       cameraReady = false;
 
-      if (phase === "RECORDING") {
+      if(phase==="RECORDING"){
 
         stopRecording("Camera disconnected");
 
-      } else {
+      }else{
 
         countdownToken++;
 
@@ -1703,19 +2045,19 @@ async function startCamera(
 
       }
 
-      text("cameraStatus", "Disconnected");
+      text("cameraStatus","Disconnected");
 
       updateCameraControls();
 
     });
 
-    discoverCameras().catch(() => {});
+    discoverCameras().catch(()=>{});
 
     startLoop();
 
     return true;
 
-  } catch (error) {
+  }catch(error){
 
     stopCamera();
 
@@ -1723,16 +2065,13 @@ async function startCamera(
 
     phase = "STARTING";
 
-    text("cameraStatus", "Unavailable");
+    text("cameraStatus","Unavailable");
 
     badge("CAMERA REQUIRED");
 
-    text("hint", "Camera could not start.");
+    text("hint","Camera could not start.");
 
-    status(
-      `Camera error: ${error.message}`,
-      "error"
-    );
+    status(`Camera error: ${error.message}`,"error");
 
     log(`Camera error: ${error.name}: ${error.message}`);
 
@@ -1740,7 +2079,7 @@ async function startCamera(
 
     return false;
 
-  } finally {
+  }finally{
 
     cameraLoading = false;
 
@@ -1751,16 +2090,20 @@ async function startCamera(
 }
 
 /* =====================================================
-   FRONT AND REAR CAMERA SWITCHING
+   FRONT / REAR CAMERA SWITCHING
 ===================================================== */
 
-async function switchCamera(targetFacing) {
+async function switchCamera(targetFacing){
 
-  if (
+  if(
+
     cameraLoading ||
+
     switchingCamera ||
-    !["PREVIEW", "STARTING"].includes(phase)
-  ) {
+
+    !["PREVIEW","STARTING"].includes(phase)
+
+  ){
 
     return;
 
@@ -1773,10 +2116,7 @@ async function switchCamera(targetFacing) {
 
   const hadCamera = cameraReady;
 
-  if (
-    hadCamera &&
-    actualCameraFacing === targetFacing
-  ) {
+  if(hadCamera && actualCameraFacing===targetFacing){
 
     return;
 
@@ -1790,7 +2130,7 @@ async function switchCamera(targetFacing) {
 
   status(
 
-    targetFacing === "user"
+    targetFacing==="user"
 
       ? "Switching to front camera..."
 
@@ -1798,16 +2138,24 @@ async function switchCamera(targetFacing) {
 
   );
 
-  try {
+  try{
 
     const started = await startCamera(
       targetFacing,
       hadCamera
     );
 
-    if (!started) {
+    if(!started){
 
       throw new Error("Selected camera unavailable.");
+
+    }
+
+    if(actualCameraFacing && actualCameraFacing!==targetFacing){
+
+      throw new Error(
+        "The browser returned a different camera than requested."
+      );
 
     }
 
@@ -1819,37 +2167,23 @@ async function switchCamera(targetFacing) {
 
       cameraDeviceId &&
 
-      previousDeviceId === cameraDeviceId
+      previousDeviceId===cameraDeviceId
 
     );
 
-    if (
-      actualCameraFacing &&
-      actualCameraFacing !== targetFacing
-    ) {
-
-      throw new Error(
-        "The browser returned a different camera than requested."
-      );
-
-    }
-
-    if (
-      sameDevice &&
-      targetFacing !== previousFacing
-    ) {
+    if(sameDevice && targetFacing!==previousFacing){
 
       const cameras = await discoverCameras();
 
-      const alternate = cameras.find(device =>
+      const alternate = cameras.find(device=>
 
-        device.deviceId !== previousDeviceId &&
+        device.deviceId!==previousDeviceId &&
 
-        inferFacingFromLabel(device.label) === targetFacing
+        inferFacingFromLabel(device.label)===targetFacing
 
       );
 
-      if (!alternate) {
+      if(!alternate){
 
         throw new Error(
           "The browser did not expose a different camera."
@@ -1864,10 +2198,18 @@ async function switchCamera(targetFacing) {
         true
       );
 
-      if (
+      if(
+
         !retry ||
-        cameraDeviceId === previousDeviceId
-      ) {
+
+        cameraDeviceId===previousDeviceId ||
+
+        (
+          actualCameraFacing &&
+          actualCameraFacing!==targetFacing
+        )
+
+      ){
 
         throw new Error("Camera switch could not be confirmed.");
 
@@ -1877,13 +2219,13 @@ async function switchCamera(targetFacing) {
 
     log(`Camera selected: ${targetFacing}`);
 
-  } catch (error) {
+  }catch(error){
 
     log(`Camera switch failed: ${error.message}`);
 
-    if (hadCamera) {
+    if(hadCamera){
 
-      await startCamera(previousFacing, false);
+      await startCamera(previousFacing,false);
 
     }
 
@@ -1892,20 +2234,13 @@ async function switchCamera(targetFacing) {
     updateReady();
 
     status(
-
-      cameraReady
-
-        ? `Camera switch unavailable: ${error.message}`
-
-        : `Camera error: ${error.message}`,
-
+      `Camera switch unavailable: ${error.message}`,
       "error"
-
     );
 
     return;
 
-  } finally {
+  }finally{
 
     switchingCamera = false;
 
@@ -1921,29 +2256,19 @@ async function switchCamera(targetFacing) {
    MEDIAPIPE INITIALIZATION
 ===================================================== */
 
-async function loadVision() {
+async function loadVision(){
 
-  if (modelLoading || modelReady) return;
+  if(modelLoading || modelReady)return;
 
   modelLoading = true;
 
   hide("retryEngineBtn");
 
-  text("trackingStatus", "Loading");
+  text("trackingStatus","Loading");
 
   log("CORE Vision initialization started.");
 
   const sources = [
-
-    {
-
-      module:
-        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/+esm",
-
-      wasm:
-        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
-
-    },
 
     {
 
@@ -1953,17 +2278,27 @@ async function loadVision() {
       wasm:
         "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
 
+    },
+
+    {
+
+      module:
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/+esm",
+
+      wasm:
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm"
+
     }
 
   ];
 
   let lastError = null;
 
-  try {
+  try{
 
-    for (const source of sources) {
+    for(const source of sources){
 
-      try {
+      try{
 
         const module = await timeout(
 
@@ -1979,7 +2314,7 @@ async function loadVision() {
 
         const PoseLandmarker = module.PoseLandmarker;
 
-        if (!FilesetResolver || !PoseLandmarker) {
+        if(!FilesetResolver || !PoseLandmarker){
 
           throw new Error("MediaPipe exports unavailable.");
 
@@ -1995,58 +2330,59 @@ async function loadVision() {
 
         );
 
-        for (const delegate of ["GPU", "CPU"]) {
+        for(const delegate of ["GPU","CPU"]){
 
-          try {
+          try{
 
-            text("trackingStatus", `Loading ${delegate}`);
+            text("trackingStatus",`Loading ${delegate}`);
 
             log(`Initializing pose model with ${delegate}.`);
 
-            const pending =
-              PoseLandmarker.createFromOptions(
+            const pending = PoseLandmarker.createFromOptions(
 
-                vision,
+              vision,
 
-                {
+              {
 
-                  baseOptions: {
+                baseOptions:{
 
-                    modelAssetPath: MODEL_URL,
+                  modelAssetPath:MODEL_URL,
 
-                    delegate
+                  delegate
 
-                  },
+                },
 
-                  runningMode: "VIDEO",
+                runningMode:"VIDEO",
 
-                  numPoses: 1,
+                numPoses:1,
 
-                  minPoseDetectionConfidence: 0.45,
+                minPoseDetectionConfidence:0.45,
 
-                  minPosePresenceConfidence: 0.45,
+                minPosePresenceConfidence:0.45,
 
-                  minTrackingConfidence: 0.45
-
-                }
-
-              );
-
-            let expired = false;
-
-            pending.then(instance => {
-
-              if (expired) {
-
-                try {
-                  instance.close();
-                } catch (error) {}
+                minTrackingConfidence:0.45
 
               }
 
-            }).catch(() => {});
+            );
 
-            try {
+            let expired = false;
+
+            pending.then(instance=>{
+
+              if(expired){
+
+                try{
+
+                  instance.close();
+
+                }catch(error){}
+
+              }
+
+            }).catch(()=>{});
+
+            try{
 
               poseLandmarker = await timeout(
 
@@ -2058,7 +2394,7 @@ async function loadVision() {
 
               );
 
-            } catch (error) {
+            }catch(error){
 
               expired = true;
 
@@ -2070,13 +2406,13 @@ async function loadVision() {
 
             inferenceFailures = 0;
 
-            text("trackingStatus", "Ready");
+            text("trackingStatus","Ready");
 
             log(`CORE Vision ready using ${delegate}.`);
 
             return;
 
-          } catch (error) {
+          }catch(error){
 
             lastError = error;
 
@@ -2086,7 +2422,7 @@ async function loadVision() {
 
         }
 
-      } catch (error) {
+      }catch(error){
 
         lastError = error;
 
@@ -2096,26 +2432,22 @@ async function loadVision() {
 
     }
 
-    throw lastError || new Error(
-      "No compatible pose engine could be loaded."
-    );
+    throw lastError ||
+      new Error("No compatible pose engine could be loaded.");
 
-  } catch (error) {
+  }catch(error){
 
     modelReady = false;
 
-    text("trackingStatus", "Unavailable");
+    text("trackingStatus","Unavailable");
 
-    status(
-      `CORE Vision error: ${error.message}`,
-      "error"
-    );
+    status(`CORE Vision error: ${error.message}`,"error");
 
     show("retryEngineBtn");
 
     log(`CORE Vision failed: ${error.message}`);
 
-  } finally {
+  }finally{
 
     modelLoading = false;
 
@@ -2129,21 +2461,21 @@ async function loadVision() {
    SUPABASE INITIALIZATION
 ===================================================== */
 
-function loadDatabase() {
+function loadDatabase(){
 
-  if (supabaseClient) {
+  if(supabaseClient){
 
     return Promise.resolve(supabaseClient);
 
   }
 
-  if (databasePromise) {
+  if(databasePromise){
 
     return databasePromise;
 
   }
 
-  databasePromise = (async () => {
+  databasePromise = (async()=>{
 
     const sources = [
 
@@ -2153,29 +2485,29 @@ function loadDatabase() {
 
     ];
 
-    for (const source of sources) {
+    for(const source of sources){
 
-      try {
+      try{
 
-        if (!window.supabase?.createClient) {
+        if(!window.supabase?.createClient){
 
-          await new Promise((resolve, reject) => {
+          await new Promise((resolve,reject)=>{
 
             const script = document.createElement("script");
 
-            const handle = setTimeout(() => {
+            const handle = setTimeout(()=>{
 
               script.remove();
 
               reject(new Error("Supabase script timeout"));
 
-            }, 15000);
+            },15000);
 
             script.src = source;
 
             script.async = true;
 
-            script.onload = () => {
+            script.onload = ()=>{
 
               clearTimeout(handle);
 
@@ -2183,7 +2515,7 @@ function loadDatabase() {
 
             };
 
-            script.onerror = () => {
+            script.onerror = ()=>{
 
               clearTimeout(handle);
 
@@ -2199,7 +2531,7 @@ function loadDatabase() {
 
         }
 
-        if (!window.supabase?.createClient) {
+        if(!window.supabase?.createClient){
 
           throw new Error("Supabase client unavailable");
 
@@ -2217,7 +2549,7 @@ function loadDatabase() {
 
         return supabaseClient;
 
-      } catch (error) {
+      }catch(error){
 
         log(`Database loader: ${error.message}`);
 
@@ -2227,7 +2559,7 @@ function loadDatabase() {
 
     throw new Error("Could not load Supabase.");
 
-  })().finally(() => {
+  })().finally(()=>{
 
     databasePromise = null;
 
@@ -2241,7 +2573,7 @@ function loadDatabase() {
    LANDMARK GEOMETRY
 ===================================================== */
 
-function valid(point, min = CONFIG.visibility) {
+function valid(point,min=CONFIG.visibility){
 
   return Boolean(
 
@@ -2251,27 +2583,27 @@ function valid(point, min = CONFIG.visibility) {
 
     Number.isFinite(point.y) &&
 
-    (point.visibility ?? 0) >= min
+    (point.visibility??0)>=min
 
   );
 
 }
 
-function midpoint(a, b) {
+function midpoint(a,b){
 
-  if (!a || !b) return null;
+  if(!a || !b)return null;
 
   return {
 
-    x: (a.x + b.x) / 2,
+    x:(a.x+b.x)/2,
 
-    y: (a.y + b.y) / 2,
+    y:(a.y+b.y)/2,
 
-    visibility: Math.min(
+    visibility:Math.min(
 
-      a.visibility ?? 0,
+      a.visibility??0,
 
-      b.visibility ?? 0
+      b.visibility??0
 
     )
 
@@ -2279,42 +2611,42 @@ function midpoint(a, b) {
 
 }
 
-function distance(a, b) {
+function distance(a,b){
 
-  if (!a || !b) return null;
+  if(!a || !b)return null;
 
   return Math.hypot(
 
-    (a.x - b.x) * width,
+    (a.x-b.x)*width,
 
-    (a.y - b.y) * height
+    (a.y-b.y)*height
 
   );
 
 }
 
-function angle(a, b, c) {
+function angle(a,b,c){
 
-  if (!a || !b || !c) return null;
+  if(!a || !b || !c)return null;
 
-  const x1 = (a.x - b.x) * width;
+  const x1 = (a.x-b.x)*width;
 
-  const y1 = (a.y - b.y) * height;
+  const y1 = (a.y-b.y)*height;
 
-  const x2 = (c.x - b.x) * width;
+  const x2 = (c.x-b.x)*width;
 
-  const y2 = (c.y - b.y) * height;
+  const y2 = (c.y-b.y)*height;
 
   const divisor =
-    Math.hypot(x1, y1) * Math.hypot(x2, y2);
+    Math.hypot(x1,y1)*Math.hypot(x2,y2);
 
-  if (divisor < 0.001) return null;
+  if(divisor<0.001)return null;
 
   return Math.acos(
 
     clamp(
 
-      (x1 * x2 + y1 * y2) / divisor,
+      (x1*x2+y1*y2)/divisor,
 
       -1,
 
@@ -2322,85 +2654,85 @@ function angle(a, b, c) {
 
     )
 
-  ) * 180 / Math.PI;
+  )*180/Math.PI;
 
 }
 
-function direction(a, b) {
+function direction(a,b){
 
-  if (!a || !b) return null;
+  if(!a || !b)return null;
 
   return Math.atan2(
 
-    (b.y - a.y) * height,
+    (b.y-a.y)*height,
 
-    (b.x - a.x) * width
+    (b.x-a.x)*width
 
-  ) * 180 / Math.PI;
+  )*180/Math.PI;
 
 }
 
-function relative(a, b, scale) {
+function relative(a,b,scale){
 
-  if (!a || !b || !scale) return null;
+  if(!a || !b || !scale)return null;
 
   return {
 
-    x: (a.x - b.x) * width / scale,
+    x:(a.x-b.x)*width/scale,
 
-    y: (a.y - b.y) * height / scale
+    y:(a.y-b.y)*height/scale
 
   };
 
 }
 
-function range(points) {
+function range(points){
 
   const usable = points.filter(
 
-    p => p &&
+    p=>p &&
 
-      Number.isFinite(p.x) &&
+    Number.isFinite(p.x) &&
 
-      Number.isFinite(p.y)
+    Number.isFinite(p.y)
 
   );
 
-  if (usable.length < 3) return null;
+  if(usable.length<3)return null;
 
-  const xs = usable.map(p => p.x);
+  const xs = usable.map(p=>p.x);
 
-  const ys = usable.map(p => p.y);
+  const ys = usable.map(p=>p.y);
 
   return Math.hypot(
 
-    Math.max(...xs) - Math.min(...xs),
+    Math.max(...xs)-Math.min(...xs),
 
-    Math.max(...ys) - Math.min(...ys)
+    Math.max(...ys)-Math.min(...ys)
 
   );
 
 }
 
-function armOf(frame, side) {
+function armOf(frame,side){
 
   const p = frame.landmarks;
 
-  if (side === "left") {
+  if(side==="left"){
 
     return {
 
-      shoulder: p[11],
+      shoulder:p[11],
 
-      elbow: p[13],
+      elbow:p[13],
 
-      wrist: p[15],
+      wrist:p[15],
 
-      pinky: p[17],
+      pinky:p[17],
 
-      index: p[19],
+      index:p[19],
 
-      hip: p[23]
+      hip:p[23]
 
     };
 
@@ -2408,23 +2740,23 @@ function armOf(frame, side) {
 
   return {
 
-    shoulder: p[12],
+    shoulder:p[12],
 
-    elbow: p[14],
+    elbow:p[14],
 
-    wrist: p[16],
+    wrist:p[16],
 
-    pinky: p[18],
+    pinky:p[18],
 
-    index: p[20],
+    index:p[20],
 
-    hip: p[24]
+    hip:p[24]
 
   };
 
 }
 
-function validArm(arm) {
+function validArm(arm){
 
   return valid(arm.shoulder) &&
 
@@ -2434,39 +2766,33 @@ function validArm(arm) {
 
 }
 
-function torsoScale(frame) {
+function torsoScale(frame){
 
   const p = frame.landmarks;
 
-  const shoulder = midpoint(p[11], p[12]);
+  const shoulder = midpoint(p[11],p[12]);
 
-  const hip = midpoint(p[23], p[24]);
+  const hip = midpoint(p[23],p[24]);
 
-  if (valid(shoulder, .35) && valid(hip, .35)) {
+  if(valid(shoulder,.35) && valid(hip,.35)){
 
-    const d = distance(shoulder, hip);
+    const d = distance(shoulder,hip);
 
-    if (d > 10) return d;
+    if(d>10)return d;
 
   }
 
   const scales = [];
 
-  for (const side of ["left", "right"]) {
+  for(const side of ["left","right"]){
 
-    const arm = armOf(frame, side);
+    const arm = armOf(frame,side);
 
-    if (
+    if(valid(arm.shoulder,.35) && valid(arm.hip,.35)){
 
-      valid(arm.shoulder, .35) &&
+      const d = distance(arm.shoulder,arm.hip);
 
-      valid(arm.hip, .35)
-
-    ) {
-
-      const d = distance(arm.shoulder, arm.hip);
-
-      if (d > 10) scales.push(d);
+      if(d>10)scales.push(d);
 
     }
 
@@ -2476,23 +2802,23 @@ function torsoScale(frame) {
 
 }
 
-function makeFrame(landmarks, time, number) {
+function makeFrame(landmarks,time,number){
 
   return {
 
-    frame: number,
+    frame:number,
 
-    time_seconds: time,
+    time_seconds:time,
 
-    landmarks: landmarks.map(p => ({
+    landmarks:landmarks.map(p=>({
 
-      x: p.x,
+      x:p.x,
 
-      y: p.y,
+      y:p.y,
 
-      z: p.z,
+      z:p.z,
 
-      visibility: p.visibility ?? 0
+      visibility:p.visibility??0
 
     }))
 
@@ -2506,61 +2832,48 @@ function makeFrame(landmarks, time, number) {
 
 const connections = [
 
-  [11, 12],
+  [11,12],
 
-  [11, 13],
+  [11,13],
 
-  [13, 15],
+  [13,15],
 
-  [12, 14],
+  [12,14],
 
-  [14, 16],
+  [14,16],
 
-  [11, 23],
+  [11,23],
 
-  [12, 24],
+  [12,24],
 
-  [23, 24],
+  [23,24],
 
-  [15, 19],
+  [15,19],
 
-  [16, 20]
+  [16,20]
 
 ];
 
-function clearOverlay() {
-
-  overlayCtx.clearRect(
-
-    0,
-
-    0,
-
-    overlay.width,
-
-    overlay.height
-
-  );
-
-}
-
-function drawPose(points, side = null) {
+function drawPose(points,side=null){
 
   const rect = video.getBoundingClientRect();
 
   const dpr = Math.min(
-    window.devicePixelRatio || 1,
+    window.devicePixelRatio||1,
     2
   );
 
-  const targetWidth = Math.round(rect.width * dpr);
+  const targetWidth = Math.round(rect.width*dpr);
 
-  const targetHeight = Math.round(rect.height * dpr);
+  const targetHeight = Math.round(rect.height*dpr);
 
-  if (
-    overlay.width !== targetWidth ||
-    overlay.height !== targetHeight
-  ) {
+  if(
+
+    overlay.width!==targetWidth ||
+
+    overlay.height!==targetHeight
+
+  ){
 
     overlay.width = targetWidth;
 
@@ -2570,42 +2883,39 @@ function drawPose(points, side = null) {
 
   clearOverlay();
 
-  if (!points || !video.videoWidth) return;
+  if(!points || !video.videoWidth)return;
 
   const scale = Math.min(
 
-    overlay.width / video.videoWidth,
+    overlay.width/video.videoWidth,
 
-    overlay.height / video.videoHeight
+    overlay.height/video.videoHeight
 
   );
 
-  const w = video.videoWidth * scale;
+  const w = video.videoWidth*scale;
 
-  const h = video.videoHeight * scale;
+  const h = video.videoHeight*scale;
 
-  const ox = (overlay.width - w) / 2;
+  const ox = (overlay.width-w)/2;
 
-  const oy = (overlay.height - h) / 2;
+  const oy = (overlay.height-h)/2;
 
-  const project = p => ({
+  const project = p=>({
 
-    x: ox + p.x * w,
+    x:ox+p.x*w,
 
-    y: oy + p.y * h
+    y:oy+p.y*h
 
   });
 
-  overlayCtx.lineWidth = 2 * dpr;
+  overlayCtx.lineWidth = 2*dpr;
 
   overlayCtx.lineCap = "round";
 
-  for (const [a, b] of connections) {
+  for(const [a,b] of connections){
 
-    if (
-      !valid(points[a], .4) ||
-      !valid(points[b], .4)
-    ) {
+    if(!valid(points[a],.4) || !valid(points[b],.4)){
 
       continue;
 
@@ -2615,34 +2925,34 @@ function drawPose(points, side = null) {
 
     const end = project(points[b]);
 
-    const active = side === "left"
+    const active = side==="left"
 
-      ? [11, 13, 15, 19].includes(a) &&
-        [11, 13, 15, 19].includes(b)
+      ? [11,13,15,19].includes(a) &&
+        [11,13,15,19].includes(b)
 
-      : side === "right"
+      : side==="right"
 
-        ? [12, 14, 16, 20].includes(a) &&
-          [12, 14, 16, 20].includes(b)
+        ? [12,14,16,20].includes(a) &&
+          [12,14,16,20].includes(b)
 
         : false;
 
     overlayCtx.strokeStyle =
-      active ? "#38dfa0" : "#27b8ff";
+      active?"#38dfa0":"#27b8ff";
 
     overlayCtx.beginPath();
 
-    overlayCtx.moveTo(start.x, start.y);
+    overlayCtx.moveTo(start.x,start.y);
 
-    overlayCtx.lineTo(end.x, end.y);
+    overlayCtx.lineTo(end.x,end.y);
 
     overlayCtx.stroke();
 
   }
 
-  for (const i of [0, 11, 12, 13, 14, 15, 16, 23, 24]) {
+  for(const i of [0,11,12,13,14,15,16,23,24]){
 
-    if (!valid(points[i], .4)) continue;
+    if(!valid(points[i],.4))continue;
 
     const p = project(points[i]);
 
@@ -2651,17 +2961,11 @@ function drawPose(points, side = null) {
     overlayCtx.beginPath();
 
     overlayCtx.arc(
-
       p.x,
-
       p.y,
-
-      3 * dpr,
-
+      3*dpr,
       0,
-
-      Math.PI * 2
-
+      Math.PI*2
     );
 
     overlayCtx.fill();
@@ -2674,83 +2978,79 @@ function drawPose(points, side = null) {
    LIVE POSE TRACKING
 ===================================================== */
 
-function inferPose() {
+function inferPose(){
 
-  if (!poseLandmarker || video.readyState < 2) {
+  if(!poseLandmarker || video.readyState<2){
 
     return null;
 
   }
 
   workCtx.drawImage(
-
     video,
-
     0,
-
     0,
-
     width,
-
     height
-
   );
 
   const timestamp = Math.max(
 
     performance.now(),
 
-    lastModelTime + 1
+    lastModelTime+1
 
   );
 
   lastModelTime = timestamp;
 
-  const detection =
-    poseLandmarker.detectForVideo(
+  const detection = poseLandmarker.detectForVideo(
 
-      work,
+    work,
 
-      timestamp
+    timestamp
 
-    );
+  );
 
   return detection.landmarks?.[0] || null;
 
 }
 
-function startLoop() {
+function startLoop(){
 
-  if (raf !== null) {
+  if(raf!==null){
 
     cancelAnimationFrame(raf);
 
   }
 
-  function loop(now) {
+  function loop(now){
 
     raf = requestAnimationFrame(loop);
 
-    if (
+    if(
+
       !cameraReady ||
+
       !modelReady ||
+
       cameraLoading ||
+
       switchingCamera
-    ) {
+
+    ){
 
       return;
 
     }
 
-    if (
-      !["PREVIEW", "COUNTDOWN", "RECORDING"].includes(phase)
-    ) {
+    if(!["PREVIEW","COUNTDOWN","RECORDING"].includes(phase)){
 
       return;
 
     }
 
-    const recording = phase === "RECORDING";
+    const recording = phase==="RECORDING";
 
     const interval = recording
 
@@ -2758,33 +3058,33 @@ function startLoop() {
 
       : CONFIG.previewInterval;
 
-    if (now - lastInference < interval) return;
+    if(now-lastInference<interval)return;
 
-    if (video.currentTime === lastVideoTime) return;
+    if(video.currentTime===lastVideoTime)return;
 
     lastVideoTime = video.currentTime;
 
     lastInference = now;
 
-    try {
+    try{
 
       const time = recording
 
-        ? (performance.now() - recordingStart) / 1000
+        ? (performance.now()-recordingStart)/1000
 
         : 0;
 
-      if (recording) framesChecked++;
+      if(recording)framesChecked++;
 
       const points = inferPose();
 
       inferenceFailures = 0;
 
-      if (!points) {
+      if(!points){
 
         clearOverlay();
 
-        text("trackingStatus", "Searching");
+        text("trackingStatus","Searching");
 
         return;
 
@@ -2802,25 +3102,25 @@ function startLoop() {
 
       const visible =
 
-        validArm(armOf(frame, "left")) ||
+        validArm(armOf(frame,"left")) ||
 
-        validArm(armOf(frame, "right"));
+        validArm(armOf(frame,"right"));
 
       text(
 
         "trackingStatus",
 
-        visible ? "Arm detected" : "Adjust position"
+        visible?"Arm detected":"Adjust position"
 
       );
 
-      drawPose(points, detectedArm);
+      drawPose(points,detectedArm);
 
-      if (recording) {
+      if(recording){
 
         liveFrames.push(frame);
 
-        if (visible) {
+        if(visible){
 
           monitorThrow(frame);
 
@@ -2828,34 +3128,36 @@ function startLoop() {
 
       }
 
-    } catch (error) {
+    }catch(error){
 
       inferenceFailures++;
 
       log(`Pose frame skipped: ${error.message}`);
 
-      if (
-        inferenceFailures >= 8 &&
-        phase === "PREVIEW"
-      ) {
+      if(inferenceFailures>=8 && phase==="PREVIEW"){
 
         modelReady = false;
 
-        try {
+        try{
+
           poseLandmarker?.close();
-        } catch (error) {}
+
+        }catch(error){}
 
         poseLandmarker = null;
 
-        text("trackingStatus", "Restart required");
+        text("trackingStatus","Restart required");
 
         show("retryEngineBtn");
 
         updateReady();
 
         status(
+
           "Body tracking interrupted. Retry CORE Vision.",
+
           "error"
+
         );
 
       }
@@ -2869,22 +3171,287 @@ function startLoop() {
 }
 
 /* =====================================================
-   AUTOMATIC THROW DETECTION
+   THREE-DART THROW DETECTION STATE MACHINE
+
+   WAITING:
+   Wait for the arm to reach a loaded position.
+
+   LOADED:
+   Confirm forward extension and wrist acceleration.
+
+   FOLLOW_THROUGH:
+   Prevent the same throwing movement being counted twice.
+
+   REARM:
+   Require the arm to return to a loaded position before
+   another throwing movement can be detected.
 ===================================================== */
 
-function monitorThrow(frame) {
+function updateArmTracker(tracker,current){
 
-  if (detectedAt !== null) return;
+  const previous = tracker.previous;
+
+  tracker.previous = current;
+
+  tracker.history.push(current);
+
+  tracker.history = tracker.history.filter(
+
+    sample=>current.time-sample.time<=3.5
+
+  );
+
+  if(!previous){
+
+    return null;
+
+  }
+
+  const dt = current.time-previous.time;
+
+  if(dt<=0 || dt>CONFIG.maxGap){
+
+    tracker.state = "WAITING";
+
+    tracker.loaded = null;
+
+    tracker.loadedFrames = 0;
+
+    tracker.loadedSince = null;
+
+    return null;
+
+  }
+
+  const speed = Math.hypot(
+
+    current.wrist.x-previous.wrist.x,
+
+    current.wrist.y-previous.wrist.y
+
+  )/dt;
+
+  const angleVelocity =
+
+    (current.angle-previous.angle)/dt;
+
+  current.speed = speed;
+
+  current.angleVelocity = angleVelocity;
+
+  if(tracker.state==="FOLLOW_THROUGH"){
+
+    if(
+
+      current.time-tracker.lastDetection>=
+        CONFIG.minimumThrowGap &&
+
+      current.angle<=CONFIG.rearmAngle
+
+    ){
+
+      tracker.state = "WAITING";
+
+      tracker.loaded = null;
+
+      tracker.loadedFrames = 0;
+
+      tracker.loadedSince = null;
+
+      tracker.peakSpeed = 0;
+
+    }else{
+
+      return null;
+
+    }
+
+  }
+
+  if(tracker.state==="WAITING"){
+
+    if(current.angle<=CONFIG.loadedAngle){
+
+      if(tracker.loadedSince===null){
+
+        tracker.loadedSince = current.time;
+
+      }
+
+      tracker.loadedFrames++;
+
+      if(
+
+        !tracker.loaded ||
+
+        current.angle<tracker.loaded.angle
+
+      ){
+
+        tracker.loaded = current;
+
+      }
+
+      if(
+
+        tracker.loadedFrames>=CONFIG.minimumLoadedFrames &&
+
+        current.time-tracker.loadedSince>=
+          CONFIG.loadedDuration
+
+      ){
+
+        tracker.state = "LOADED";
+
+      }
+
+    }else{
+
+      tracker.loaded = null;
+
+      tracker.loadedSince = null;
+
+      tracker.loadedFrames = 0;
+
+    }
+
+    return null;
+
+  }
+
+  if(tracker.state==="LOADED"){
+
+    if(
+
+      !tracker.loaded ||
+
+      current.time-tracker.loaded.time>
+        CONFIG.maximumLoadedDuration
+
+    ){
+
+      tracker.state = "WAITING";
+
+      tracker.loaded = null;
+
+      tracker.loadedSince = null;
+
+      tracker.loadedFrames = 0;
+
+      return null;
+
+    }
+
+    if(current.angle<tracker.loaded.angle){
+
+      tracker.loaded = current;
+
+    }
+
+    if(
+
+      current.angle<=CONFIG.loadedAngle &&
+
+      speed<CONFIG.motionThreshold*.5 &&
+
+      current.time-tracker.loaded.time>1
+
+    ){
+
+      tracker.loaded = current;
+
+    }
+
+    tracker.peakSpeed = Math.max(
+      tracker.peakSpeed,
+      speed
+    );
+
+    const angleChange =
+
+      current.angle-tracker.loaded.angle;
+
+    const extensionChange =
+
+      current.extension-tracker.loaded.extension;
+
+    const forwardMovement =
+
+      angleChange>=CONFIG.angleChange &&
+
+      extensionChange>=CONFIG.extensionChange &&
+
+      speed>=CONFIG.motionThreshold &&
+
+      angleVelocity>25;
+
+    if(forwardMovement){
+
+      const event = {
+
+        time:current.time,
+
+        loadedTime:tracker.loaded.time,
+
+        angle:current.angle,
+
+        speed,
+
+        angleChange,
+
+        extensionChange,
+
+        frame:current.frame
+
+      };
+
+      tracker.state = "FOLLOW_THROUGH";
+
+      tracker.lastDetection = current.time;
+
+      tracker.loaded = null;
+
+      tracker.loadedFrames = 0;
+
+      tracker.loadedSince = null;
+
+      tracker.peakSpeed = 0;
+
+      return event;
+
+    }
+
+  }
+
+  return null;
+
+}
+
+function monitorThrow(frame){
+
+  if(detectedThrows.length>=CONFIG.targetThrows){
+
+    return;
+
+  }
 
   const scale = torsoScale(frame);
 
-  if (!scale) return;
+  if(!scale)return;
 
-  for (const side of ["left", "right"]) {
+  const candidates = [];
 
-    const arm = armOf(frame, side);
+  const sides = detectedArm
 
-    if (!validArm(arm)) continue;
+    ? [detectedArm]
+
+    : ["left","right"];
+
+  for(const side of sides){
+
+    const arm = armOf(frame,side);
+
+    if(!validArm(arm))continue;
 
     const elbow = angle(
 
@@ -2896,10 +3463,11 @@ function monitorThrow(frame) {
 
     );
 
-    if (!Number.isFinite(elbow)) continue;
+    if(!Number.isFinite(elbow))continue;
 
     const extension =
-      distance(arm.shoulder, arm.wrist) / scale;
+
+      distance(arm.shoulder,arm.wrist)/scale;
 
     const wrist = relative(
 
@@ -2911,102 +3479,164 @@ function monitorThrow(frame) {
 
     );
 
-    const tracker = trackers[side];
-
     const current = {
 
-      time: frame.time_seconds,
+      time:frame.time_seconds,
 
-      angle: elbow,
+      angle:elbow,
 
       extension,
 
-      wrist
+      wrist,
+
+      frame
 
     };
 
-    tracker.history.push(current);
+    const event = updateArmTracker(
 
-    tracker.history = tracker.history.filter(
+      trackers[side],
 
-      sample => current.time - sample.time <= 1.2
-
-    );
-
-    const previous = tracker.previous;
-
-    tracker.previous = current;
-
-    if (!previous || tracker.history.length < 3) {
-
-      continue;
-
-    }
-
-    const dt = current.time - previous.time;
-
-    if (dt <= 0 || dt > CONFIG.maxGap) continue;
-
-    const loaded = tracker.history.reduce(
-
-      (best, item) => item.angle < best.angle
-
-        ? item
-
-        : best
+      current
 
     );
 
-    const speed = Math.hypot(
+    if(event){
 
-      wrist.x - previous.wrist.x,
+      candidates.push({
 
-      wrist.y - previous.wrist.y
+        ...event,
 
-    ) / dt;
+        side,
 
-    const angleChange = elbow - loaded.angle;
+        visibility:mean([
 
-    const extensionChange =
-      extension - loaded.extension;
+          arm.shoulder.visibility,
 
-    if (
+          arm.elbow.visibility,
 
-      loaded.angle < 135 &&
+          arm.wrist.visibility
 
-      angleChange >= CONFIG.angleChange &&
+        ])
 
-      extensionChange >= CONFIG.extensionChange &&
-
-      speed >= CONFIG.motionThreshold &&
-
-      elbow > previous.angle &&
-
-      current.time >= 0.35
-
-    ) {
-
-      detectedAt = performance.now();
-
-      detectedArm = side;
-
-      text("throwStatus", "Detected");
-
-      text(
-
-        "hint",
-
-        "Throw detected. Capturing follow-through..."
-
-      );
-
-      badge("FOLLOW-THROUGH", true);
-
-      log(`Throw detected: ${side} arm.`);
-
-      return;
+      });
 
     }
+
+  }
+
+  if(!candidates.length)return;
+
+  candidates.sort((a,b)=>
+
+    b.speed*b.visibility-a.speed*a.visibility
+
+  );
+
+  const event = candidates[0];
+
+  if(
+
+    event.time-lastThrowTime<
+      CONFIG.minimumThrowGap
+
+  ){
+
+    return;
+
+  }
+
+  if(!detectedArm){
+
+    detectedArm = event.side;
+
+  }
+
+  if(event.side!==detectedArm){
+
+    return;
+
+  }
+
+  registerThrow(event);
+
+}
+
+function registerThrow(event){
+
+  if(detectedThrows.length>=CONFIG.targetThrows){
+
+    return;
+
+  }
+
+  const number = detectedThrows.length+1;
+
+  detectedThrows.push({
+
+    number,
+
+    side:event.side,
+
+    time:event.time,
+
+    loadedTime:event.loadedTime,
+
+    speed:event.speed,
+
+    angle:event.angle,
+
+    frame:event.frame
+
+  });
+
+  lastThrowTime = event.time;
+
+  lastThrowDetectedAt = performance.now();
+
+  updateVisitCounter(
+    detectedThrows.length,
+    true
+  );
+
+  text(
+    "throwStatus",
+    `${detectedThrows.length} / 3 detected`
+  );
+
+  log(
+
+    `Dart ${number} detected at ${event.time.toFixed(2)}s (${event.side} arm).`
+
+  );
+
+  if(number<CONFIG.targetThrows){
+
+    badge(`DART ${number} DETECTED`,true);
+
+    text(
+      "hint",
+      `Dart ${number} detected. Continue with dart ${number+1}.`
+    );
+
+    status(
+      `Dart ${number} captured. Keep throwing naturally.`,
+      "success"
+    );
+
+  }else{
+
+    badge("FINAL FOLLOW-THROUGH",true);
+
+    text(
+      "hint",
+      "Third dart detected. Capturing final follow-through..."
+    );
+
+    status(
+      "Three darts detected. Finishing recording.",
+      "success"
+    );
 
   }
 
@@ -3016,11 +3646,11 @@ function monitorThrow(frame) {
    COUNTDOWN
 ===================================================== */
 
-async function beginCountdown() {
+async function beginCountdown(){
 
-  if (
+  if(
 
-    phase !== "PREVIEW" ||
+    phase!=="PREVIEW" ||
 
     !cameraReady ||
 
@@ -3030,7 +3660,7 @@ async function beginCountdown() {
 
     switchingCamera
 
-  ) {
+  ){
 
     return;
 
@@ -3042,31 +3672,33 @@ async function beginCountdown() {
 
   updateCameraControls();
 
+  updateVisitCounter(0,false);
+
   const token = ++countdownToken;
 
   show("countdown");
 
   badge("GET READY");
 
-  text("throwStatus", "Preparing");
+  text("throwStatus","Preparing");
 
-  for (let i = CONFIG.countdown; i > 0; i--) {
+  for(let i=CONFIG.countdown;i>0;i--){
 
-    if (token !== countdownToken) return;
+    if(token!==countdownToken)return;
 
-    text("countdown", i);
+    text("countdown",i);
 
     await sleep(1000);
 
   }
 
-  if (token !== countdownToken) return;
+  if(token!==countdownToken)return;
 
   hide("countdown");
 
-  if (!cameraReady || !modelReady) {
+  if(!cameraReady || !modelReady){
 
-    phase = cameraReady ? "PREVIEW" : "STARTING";
+    phase = cameraReady?"PREVIEW":"STARTING";
 
     updateReady();
 
@@ -3082,7 +3714,7 @@ async function beginCountdown() {
    RECORDING CONFIGURATION
 ===================================================== */
 
-function recorderOptions() {
+function recorderOptions(){
 
   const types = [
 
@@ -3094,9 +3726,9 @@ function recorderOptions() {
 
   ];
 
-  const supported = types.find(type =>
+  const supported = types.find(type=>
 
-    typeof MediaRecorder.isTypeSupported === "function" &&
+    typeof MediaRecorder.isTypeSupported==="function" &&
 
     MediaRecorder.isTypeSupported(type)
 
@@ -3104,11 +3736,11 @@ function recorderOptions() {
 
   const options = {
 
-    videoBitsPerSecond: 2500000
+    videoBitsPerSecond:2500000
 
   };
 
-  if (supported) {
+  if(supported){
 
     options.mimeType = supported;
 
@@ -3119,12 +3751,12 @@ function recorderOptions() {
 }
 
 /* =====================================================
-   START RECORDING
+   START THREE-DART RECORDING
 ===================================================== */
 
-function startRecording() {
+function startRecording(){
 
-  if (!stream || !cameraReady) {
+  if(!stream || !cameraReady){
 
     phase = "STARTING";
 
@@ -3144,9 +3776,15 @@ function startRecording() {
 
   framesChecked = 0;
 
-  detectedAt = null;
+  detectedThrows = [];
 
   detectedArm = null;
+
+  lastThrowTime = -Infinity;
+
+  lastThrowDetectedAt = null;
+
+  recordingStopReason = "";
 
   result = null;
 
@@ -3162,9 +3800,11 @@ function startRecording() {
 
   hide("retrySaveBtn");
 
-  try {
+  updateVisitCounter(0,true);
 
-    try {
+  try{
+
+    try{
 
       recorder = new MediaRecorder(
 
@@ -3174,15 +3814,15 @@ function startRecording() {
 
       );
 
-    } catch (error) {
+    }catch(error){
 
       recorder = new MediaRecorder(stream);
 
     }
 
-    recorder.ondataavailable = event => {
+    recorder.ondataavailable = event=>{
 
-      if (event.data?.size) {
+      if(event.data?.size){
 
         recordingChunks.push(event.data);
 
@@ -3190,15 +3830,15 @@ function startRecording() {
 
     };
 
-    recorder.onerror = event => {
+    recorder.onerror = event=>{
 
       log(
 
-        `Recorder error: ${event.error?.message || "Unknown"}`
+        `Recorder error: ${event.error?.message||"Unknown"}`
 
       );
 
-      if (phase === "RECORDING") {
+      if(phase==="RECORDING"){
 
         stopRecording("Recording error");
 
@@ -3206,14 +3846,15 @@ function startRecording() {
 
     };
 
-    recorder.onstop = () => {
+    recorder.onstop = ()=>{
 
-      if (phase === "RECORDING") {
+      if(phase==="RECORDING"){
 
         phase = "FINALIZING";
 
         recordingDuration =
-          (performance.now() - recordingStart) / 1000;
+
+          (performance.now()-recordingStart)/1000;
 
       }
 
@@ -3227,6 +3868,10 @@ function startRecording() {
 
     phase = "RECORDING";
 
+    lastInference = 0;
+
+    lastVideoTime = -1;
+
     updateCameraControls();
 
     hide("recordBtn");
@@ -3237,59 +3882,77 @@ function startRecording() {
 
     show("stopBtn");
 
-    badge("RECORDING", true);
+    badge("RECORDING 3 DARTS",true);
 
-    text("throwStatus", "Waiting for throw");
+    text("throwStatus","Waiting for dart 1");
 
     text(
 
       "hint",
 
-      "Throw one dart and finish your follow-through."
+      "Throw three darts at your natural pace."
 
     );
 
-    status("Recording your throw...");
+    status("Recording your complete visit...");
 
     clearInterval(timer);
 
-    timer = setInterval(() => {
+    timer = setInterval(()=>{
 
-      if (phase !== "RECORDING") return;
+      if(phase!=="RECORDING")return;
 
       const now = performance.now();
 
-      const elapsed = now - recordingStart;
+      const elapsed = now-recordingStart;
 
       text(
 
         "recordingTime",
 
-        `${(elapsed / 1000).toFixed(1)} s`
+        `${(elapsed/1000).toFixed(1)} s`
 
       );
 
-      if (
+      /*
+       * AUTOMATIC STOP ONLY AFTER THREE DETECTED THROWS.
+       */
 
-        detectedAt !== null &&
+      if(
 
-        elapsed >= CONFIG.minRecordingMs &&
+        detectedThrows.length>=CONFIG.targetThrows &&
 
-        now - detectedAt >= CONFIG.followThroughMs
+        lastThrowDetectedAt!==null &&
 
-      ) {
+        elapsed>=CONFIG.minRecordingMs &&
 
-        stopRecording("Throw captured");
+        now-lastThrowDetectedAt>=CONFIG.followThroughMs
 
-      } else if (elapsed >= CONFIG.maxRecordingMs) {
+      ){
 
-        stopRecording("Recording time limit reached");
+        stopRecording("Three-dart visit captured");
+
+        return;
 
       }
 
-    }, 100);
+      /*
+       * SAFETY TIME LIMIT.
+       */
 
-  } catch (error) {
+      if(elapsed>=CONFIG.maxRecordingMs){
+
+        stopRecording(
+
+          `Recording limit reached with ${detectedThrows.length}/3 live detections`
+
+        );
+
+      }
+
+    },100);
+
+  }catch(error){
 
     phase = "PREVIEW";
 
@@ -3301,13 +3964,7 @@ function startRecording() {
 
     updateReady();
 
-    status(
-
-      `Recording failed: ${error.message}`,
-
-      "error"
-
-    );
+    status(`Recording failed: ${error.message}`,"error");
 
   }
 
@@ -3317,16 +3974,17 @@ function startRecording() {
    STOP RECORDING
 ===================================================== */
 
-function stopRecording(reason) {
+function stopRecording(reason){
 
-  if (phase !== "RECORDING") return;
+  if(phase!=="RECORDING")return;
 
   phase = "FINALIZING";
 
   recordingStopReason = reason;
 
   recordingDuration =
-    (performance.now() - recordingStart) / 1000;
+
+    (performance.now()-recordingStart)/1000;
 
   clearInterval(timer);
 
@@ -3336,19 +3994,19 @@ function stopRecording(reason) {
 
   badge("PROCESSING VIDEO");
 
-  status("Preparing recorded throw...");
+  status("Preparing your recorded visit...");
 
   updateCameraControls();
 
   log(reason);
 
-  if (recorder && recorder.state !== "inactive") {
+  if(recorder && recorder.state!=="inactive"){
 
-    try {
+    try{
 
       recorder.stop();
 
-    } catch (error) {
+    }catch(error){
 
       log(`Recorder stop failed: ${error.message}`);
 
@@ -3356,21 +4014,21 @@ function stopRecording(reason) {
 
     }
 
-  } else {
+  }else{
 
     finalizeRecording();
 
   }
 
-  setTimeout(() => {
+  setTimeout(()=>{
 
-    if (phase === "FINALIZING") {
+    if(phase==="FINALIZING"){
 
       finalizeRecording();
 
     }
 
-  }, 5000);
+  },5000);
 
 }
 
@@ -3378,9 +4036,9 @@ function stopRecording(reason) {
    FINALIZE RECORDING
 ===================================================== */
 
-function finalizeRecording() {
+function finalizeRecording(){
 
-  if (phase !== "FINALIZING") return;
+  if(phase!=="FINALIZING")return;
 
   clearInterval(timer);
 
@@ -3396,7 +4054,7 @@ function finalizeRecording() {
 
     recordingChunks,
 
-    { type }
+    {type}
 
   );
 
@@ -3410,7 +4068,7 @@ function finalizeRecording() {
 
   hide("recordBtn");
 
-  if (!recordedBlob.size) {
+  if(!recordedBlob.size){
 
     phase = "ERROR";
 
@@ -3444,23 +4102,21 @@ function finalizeRecording() {
 
   phase = "RECORDED";
 
-  text("cameraStatus", "Recorded");
+  text("cameraStatus","Recorded");
 
   text(
 
     "throwStatus",
 
-    detectedAt !== null
-
-      ? "Detected"
-
-      : "Review required"
+    `${detectedThrows.length} / 3 detected`
 
   );
 
-  badge("THROW RECORDED");
+  updateVisitCounter(detectedThrows.length,false);
 
-  text("hint", "Review your recorded throw.");
+  badge("VISIT RECORDED");
+
+  text("hint","Review your recorded visit.");
 
   show("analyzeBtn");
 
@@ -3472,19 +4128,23 @@ function finalizeRecording() {
 
   status(
 
-    detectedAt !== null
+    detectedThrows.length===CONFIG.targetThrows
 
-      ? "Throw captured. Get your AI analysis."
+      ? "Three-dart visit captured. Get your AI analysis."
 
-      : `${recordingStopReason}. Analysis will check the captured movement.`,
+      : `${recordingStopReason}. Analysis will review the recorded movements.`,
 
-    detectedAt !== null ? "success" : ""
+    detectedThrows.length===CONFIG.targetThrows
+
+      ? "success"
+
+      : ""
 
   );
 
   log(
 
-    `Video captured: ${recordedBlob.size} bytes, ${liveFrames.length} pose frames.`
+    `Video captured: ${recordedBlob.size} bytes, ${liveFrames.length} pose frames, ${detectedThrows.length} live detections.`
 
   );
 
@@ -3494,19 +4154,19 @@ function finalizeRecording() {
    ARM SEQUENCE
 ===================================================== */
 
-function buildSequence(frames, side) {
+function buildSequence(frames,side){
 
   const sequence = [];
 
-  for (const frame of frames) {
+  for(const frame of frames){
 
-    const arm = armOf(frame, side);
+    const arm = armOf(frame,side);
 
-    if (!validArm(arm)) continue;
+    if(!validArm(arm))continue;
 
     const scale = torsoScale(frame);
 
-    if (!scale) continue;
+    if(!scale)continue;
 
     const elbow = angle(
 
@@ -3518,7 +4178,7 @@ function buildSequence(frames, side) {
 
     );
 
-    if (!Number.isFinite(elbow)) continue;
+    if(!Number.isFinite(elbow))continue;
 
     sequence.push({
 
@@ -3528,17 +4188,19 @@ function buildSequence(frames, side) {
 
       scale,
 
-      time: frame.time_seconds,
+      time:frame.time_seconds,
 
-      angle: elbow,
+      angle:elbow,
 
       extension:
-        distance(arm.shoulder, arm.wrist) / scale,
+
+        distance(arm.shoulder,arm.wrist)/scale,
 
       wrist:
-        relative(arm.wrist, arm.shoulder, scale),
 
-      visibility: mean([
+        relative(arm.wrist,arm.shoulder,scale),
+
+      visibility:mean([
 
         arm.shoulder.visibility,
 
@@ -3560,45 +4222,57 @@ function buildSequence(frames, side) {
    THROW CANDIDATE IDENTIFICATION
 ===================================================== */
 
-function findCandidate(sequence, side) {
+function findCandidates(sequence,side){
 
-  if (sequence.length < CONFIG.minFrames) return null;
+  if(sequence.length<CONFIG.minFrames){
+
+    return [];
+
+  }
 
   const candidates = [];
 
-  for (let i = 2; i < sequence.length - 2; i++) {
+  for(let i=2;i<sequence.length-2;i++){
 
     const current = sequence[i];
 
-    const previous = sequence[i - 1];
+    const previous = sequence[i-1];
 
-    const dt = current.time - previous.time;
+    const dt = current.time-previous.time;
 
-    if (dt <= 0 || dt > CONFIG.maxGap) continue;
+    if(dt<=0 || dt>CONFIG.maxGap)continue;
 
     const speed = Math.hypot(
 
-      current.wrist.x - previous.wrist.x,
+      current.wrist.x-previous.wrist.x,
 
-      current.wrist.y - previous.wrist.y
+      current.wrist.y-previous.wrist.y
 
-    ) / dt;
+    )/dt;
 
-    if (speed < CONFIG.motionThreshold) continue;
+    if(speed<CONFIG.motionThreshold)continue;
 
-    if (current.angle <= previous.angle) continue;
+    if(current.angle<=previous.angle)continue;
 
-    const before = sequence.slice(0, i).filter(
+    const before = [];
 
-      item => current.time - item.time <= 1
+    for(let j=i-1;j>=0;j--){
 
-    );
+      if(current.time-sequence[j].time>1.4){
 
-    if (before.length < 2) continue;
+        break;
+
+      }
+
+      before.unshift(sequence[j]);
+
+    }
+
+    if(before.length<2)continue;
 
     const loaded = before.reduce(
 
-      (best, item) => item.angle < best.angle
+      (best,item)=>item.angle<best.angle
 
         ? item
 
@@ -3606,19 +4280,27 @@ function findCandidate(sequence, side) {
 
     );
 
-    const after = sequence.slice(i + 1).filter(
+    const after = [];
 
-      item => item.time - current.time <= 0.8
+    for(let j=i+1;j<sequence.length;j++){
 
-    );
+      if(sequence[j].time-current.time>.8){
 
-    if (after.length < 2) continue;
+        break;
+
+      }
+
+      after.push(sequence[j]);
+
+    }
+
+    if(after.length<2)continue;
 
     const futureAngle = Math.max(
 
       current.angle,
 
-      ...after.map(item => item.angle)
+      ...after.map(item=>item.angle)
 
     );
 
@@ -3626,25 +4308,25 @@ function findCandidate(sequence, side) {
 
       current.extension,
 
-      ...after.map(item => item.extension)
+      ...after.map(item=>item.extension)
 
     );
 
-    const totalAngle =
-      futureAngle - loaded.angle;
+    const totalAngle = futureAngle-loaded.angle;
 
     const totalExtension =
-      futureExtension - loaded.extension;
 
-    if (
+      futureExtension-loaded.extension;
 
-      loaded.angle > 140 ||
+    if(
 
-      totalAngle < 20 ||
+      loaded.angle>140 ||
 
-      totalExtension < 0.06
+      totalAngle<20 ||
 
-    ) {
+      totalExtension<.06
+
+    ){
 
       continue;
 
@@ -3656,9 +4338,9 @@ function findCandidate(sequence, side) {
 
       current.visibility *
 
-      (1 + totalAngle / 90) *
+      (1+totalAngle/90) *
 
-      (side === detectedArm ? 1.15 : 1);
+      (side===detectedArm?1.15:1);
 
     candidates.push({
 
@@ -3666,7 +4348,7 @@ function findCandidate(sequence, side) {
 
       sequence,
 
-      peak: current,
+      peak:current,
 
       loaded,
 
@@ -3674,7 +4356,7 @@ function findCandidate(sequence, side) {
 
       score,
 
-      index: i,
+      index:i,
 
       speed
 
@@ -3682,9 +4364,131 @@ function findCandidate(sequence, side) {
 
   }
 
-  candidates.sort((a, b) => b.score - a.score);
+  return candidates;
 
-  return candidates[0] || null;
+}
+
+/* =====================================================
+   DISTINCT THROW SEPARATION
+===================================================== */
+
+function selectDistinctCandidates(candidates){
+
+  const selected = [];
+
+  const ranked = [...candidates].sort(
+
+    (a,b)=>b.score-a.score
+
+  );
+
+  for(const candidate of ranked){
+
+    const overlaps = selected.some(existing=>{
+
+      const gap = Math.abs(
+
+        existing.peak.time-candidate.peak.time
+
+      );
+
+      if(gap<CONFIG.minimumThrowGap){
+
+        return true;
+
+      }
+
+      const earlier =
+
+        existing.peak.time<candidate.peak.time
+
+          ? existing
+
+          : candidate;
+
+      const later =
+
+        earlier===existing
+
+          ? candidate
+
+          : existing;
+
+      return later.loaded.time<=earlier.peak.time;
+
+    });
+
+    if(overlaps)continue;
+
+    selected.push(candidate);
+
+    if(selected.length>=CONFIG.targetThrows){
+
+      break;
+
+    }
+
+  }
+
+  return selected.sort(
+
+    (a,b)=>a.peak.time-b.peak.time
+
+  );
+
+}
+
+/* =====================================================
+   FIND CANDIDATES USING LIVE THROW EVENTS
+===================================================== */
+
+function matchLiveEvents(candidates,events){
+
+  const matched = [];
+
+  for(const event of events){
+
+    const available = candidates.filter(candidate=>
+
+      candidate.side===event.side &&
+
+      Math.abs(candidate.peak.time-event.time)<=.65 &&
+
+      !matched.some(existing=>
+
+        Math.abs(
+
+          existing.peak.time-candidate.peak.time
+
+        )<CONFIG.minimumThrowGap
+
+      )
+
+    );
+
+    available.sort((a,b)=>{
+
+      const scoreA =
+
+        a.score/(1+Math.abs(a.peak.time-event.time)*3);
+
+      const scoreB =
+
+        b.score/(1+Math.abs(b.peak.time-event.time)*3);
+
+      return scoreB-scoreA;
+
+    });
+
+    if(available.length){
+
+      matched.push(available[0]);
+
+    }
+
+  }
+
+  return matched;
 
 }
 
@@ -3692,15 +4496,15 @@ function findCandidate(sequence, side) {
    SCORING
 ===================================================== */
 
-function penaltyScore(value, target, multiplier) {
+function penaltyScore(value,target,multiplier){
 
-  if (!Number.isFinite(value)) return null;
+  if(!Number.isFinite(value))return null;
 
   return rounded(
 
     clamp(
 
-      100 - Math.max(0, value - target) * multiplier,
+      100-Math.max(0,value-target)*multiplier,
 
       0,
 
@@ -3713,28 +4517,12 @@ function penaltyScore(value, target, multiplier) {
 }
 
 /* =====================================================
-   BIOMECHANICAL ANALYSIS
+   INDIVIDUAL THROW BIOMECHANICS
 ===================================================== */
 
-function analyzeSequence(frames) {
+function analyzeCandidate(candidate){
 
-  const candidates = ["left", "right"]
-
-    .map(side => findCandidate(
-
-      buildSequence(frames, side),
-
-      side
-
-    ))
-
-    .filter(Boolean)
-
-    .sort((a, b) => b.score - a.score);
-
-  if (!candidates.length) return null;
-
-  const candidate = candidates[0];
+  if(!candidate)return null;
 
   const peak = candidate.peak;
 
@@ -3742,35 +4530,27 @@ function analyzeSequence(frames) {
 
   let onset = candidate.loaded;
 
-  for (
-
-    let i = candidate.index - 1;
-
-    i > 0;
-
-    i--
-
-  ) {
+  for(let i=candidate.index-1;i>0;i--){
 
     const current = sequence[i];
 
-    if (current.time < candidate.loaded.time) break;
+    if(current.time<candidate.loaded.time)break;
 
-    const previous = sequence[i - 1];
+    const previous = sequence[i-1];
 
-    const dt = current.time - previous.time;
+    const dt = current.time-previous.time;
 
-    if (dt <= 0 || dt > CONFIG.maxGap) break;
+    if(dt<=0 || dt>CONFIG.maxGap)break;
 
     const speed = Math.hypot(
 
-      current.wrist.x - previous.wrist.x,
+      current.wrist.x-previous.wrist.x,
 
-      current.wrist.y - previous.wrist.y
+      current.wrist.y-previous.wrist.y
 
-    ) / dt;
+    )/dt;
 
-    if (speed < candidate.speed * .18) {
+    if(speed<candidate.speed*.18){
 
       onset = current;
 
@@ -3780,11 +4560,11 @@ function analyzeSequence(frames) {
 
   }
 
-  const motion = sequence.filter(item =>
+  const motion = sequence.filter(item=>
 
-    item.time >= onset.time &&
+    item.time>=onset.time &&
 
-    item.time <= peak.time + .65
+    item.time<=peak.time+.45
 
   );
 
@@ -3792,7 +4572,7 @@ function analyzeSequence(frames) {
 
   const scale = median(
 
-    motion.map(item => item.scale)
+    motion.map(item=>item.scale)
 
   ) || peak.scale;
 
@@ -3804,45 +4584,45 @@ function analyzeSequence(frames) {
 
   const hipPositions = [];
 
-  for (const item of motion) {
+  for(const item of motion){
 
     const p = item.frame.landmarks;
 
     const arm = item.arm;
 
-    const hip = midpoint(p[23], p[24]);
+    const hip = midpoint(p[23],p[24]);
 
-    const shoulder = midpoint(p[11], p[12]);
+    const shoulder = midpoint(p[11],p[12]);
 
     elbowOffsets.push(
 
-      relative(arm.elbow, arm.shoulder, scale)
+      relative(arm.elbow,arm.shoulder,scale)
 
     );
 
-    if (valid(hip, .35)) {
+    if(valid(hip,.35)){
 
       shoulderOffsets.push(
 
-        relative(arm.shoulder, hip, scale)
+        relative(arm.shoulder,hip,scale)
 
       );
 
       hipPositions.push({
 
-        x: hip.x * width / scale,
+        x:hip.x*width/scale,
 
-        y: hip.y * height / scale
+        y:hip.y*height/scale
 
       });
 
     }
 
-    if (valid(p[0], .4) && valid(shoulder, .35)) {
+    if(valid(p[0],.4) && valid(shoulder,.35)){
 
       headOffsets.push(
 
-        relative(p[0], shoulder, scale)
+        relative(p[0],shoulder,scale)
 
       );
 
@@ -3874,13 +4654,13 @@ function analyzeSequence(frames) {
 
   let wristAngle = null;
 
-  if (
+  if(
 
-    valid(peak.arm.index, .4) &&
+    valid(peak.arm.index,.4) &&
 
-    valid(peak.arm.pinky, .4)
+    valid(peak.arm.pinky,.4)
 
-  ) {
+  ){
 
     wristAngle = rounded(
 
@@ -3906,25 +4686,25 @@ function analyzeSequence(frames) {
 
   const tempoMs = rounded(
 
-    (peak.time - onset.time) * 1000
+    (peak.time-onset.time)*1000
 
   );
 
-  const extensionChange = post.length >= 3
+  const extensionChange = post.length>=3
 
     ? Math.max(
 
         peak.extension,
 
-        ...post.map(item => item.extension)
+        ...post.map(item=>item.extension)
 
-      ) - candidate.loaded.extension
+      )-candidate.loaded.extension
 
     : null;
 
   const followThroughScore =
 
-    extensionChange === null
+    extensionChange===null
 
       ? null
 
@@ -3932,7 +4712,7 @@ function analyzeSequence(frames) {
 
           clamp(
 
-            extensionChange / TARGETS.followThrough * 100,
+            extensionChange/TARGETS.followThrough*100,
 
             0,
 
@@ -3944,13 +4724,21 @@ function analyzeSequence(frames) {
 
   const bodyStabilityScore =
 
-    bodyMovement === null
+    bodyMovement===null
 
       ? null
 
       : rounded(
 
-          clamp(100 - bodyMovement * 150, 0, 100)
+          clamp(
+
+            100-bodyMovement*150,
+
+            0,
+
+            100
+
+          )
 
         );
 
@@ -3988,15 +4776,23 @@ function analyzeSequence(frames) {
 
     0,
 
-    TARGETS.elbowMin - elbowAngle,
+    TARGETS.elbowMin-elbowAngle,
 
-    elbowAngle - TARGETS.elbowMax
+    elbowAngle-TARGETS.elbowMax
 
   );
 
   const angleScore = rounded(
 
-    clamp(100 - angleDeviation * 2, 0, 100)
+    clamp(
+
+      100-angleDeviation*2,
+
+      0,
+
+      100
+
+    )
 
   );
 
@@ -4004,53 +4800,61 @@ function analyzeSequence(frames) {
 
     0,
 
-    TARGETS.tempoMin - tempoMs,
+    TARGETS.tempoMin-tempoMs,
 
-    tempoMs - TARGETS.tempoMax
+    tempoMs-TARGETS.tempoMax
 
   );
 
   const tempoScore = rounded(
 
-    clamp(100 - tempoDeviation * .15, 0, 100)
+    clamp(
+
+      100-tempoDeviation*.15,
+
+      0,
+
+      100
+
+    )
 
   );
 
   const parts = [
 
-    [angleScore, .15],
+    [angleScore,.15],
 
-    [tempoScore, .15],
+    [tempoScore,.15],
 
-    [elbowMovementScore, .20],
+    [elbowMovementScore,.20],
 
-    [shoulderMovementScore, .10],
+    [shoulderMovementScore,.10],
 
-    [headStabilityScore, .10],
+    [headStabilityScore,.10],
 
-    [bodyStabilityScore, .15],
+    [bodyStabilityScore,.15],
 
-    [followThroughScore, .15]
+    [followThroughScore,.15]
 
-  ].filter(part => Number.isFinite(part[0]));
+  ].filter(part=>Number.isFinite(part[0]));
 
   const techniqueScore =
 
-    parts.length >= 5 && post.length >= 3
+    parts.length>=5 && post.length>=3
 
       ? rounded(
 
           parts.reduce(
 
-            (sum, p) => sum + p[0] * p[1],
+            (sum,p)=>sum+p[0]*p[1],
 
             0
 
-          ) /
+          )/
 
           parts.reduce(
 
-            (sum, p) => sum + p[1],
+            (sum,p)=>sum+p[1],
 
             0
 
@@ -4064,19 +4868,19 @@ function analyzeSequence(frames) {
 
     mean(
 
-      motion.map(item => item.visibility)
+      motion.map(item=>item.visibility)
 
-    ) * 100
+    )*100
 
   );
 
   return {
 
-    arm: candidate.side,
+    arm:candidate.side,
 
-    releaseFrame: peak.frame,
+    releaseFrame:peak.frame,
 
-    releaseTimeMs: rounded(peak.time * 1000),
+    releaseTimeMs:rounded(peak.time*1000),
 
     elbowAngle,
 
@@ -4084,27 +4888,33 @@ function analyzeSequence(frames) {
 
     wristAngle,
 
-    elbowMovement: elbowMovement === null
+    elbowMovement:
 
-      ? null
+      elbowMovement===null
 
-      : rounded(elbowMovement * 100, 1),
+        ? null
 
-    shoulderMovement: shoulderMovement === null
+        : rounded(elbowMovement*100,1),
 
-      ? null
+    shoulderMovement:
 
-      : rounded(shoulderMovement * 100, 1),
+      shoulderMovement===null
 
-    headMovement: headMovement === null
+        ? null
 
-      ? null
+        : rounded(shoulderMovement*100,1),
 
-      : rounded(headMovement * 100, 1),
+    headMovement:
+
+      headMovement===null
+
+        ? null
+
+        : rounded(headMovement*100,1),
 
     tempoMs,
 
-    extensionAtRelease: peak.extension,
+    extensionAtRelease:peak.extension,
 
     extensionChange,
 
@@ -4126,7 +4936,465 @@ function analyzeSequence(frames) {
 
     confidence,
 
-    samples: sequence.length
+    samples:motion.length
+
+  };
+
+}
+
+/* =====================================================
+   THREE-DART VISIT ANALYSIS
+===================================================== */
+
+function analyzeVisit(frames){
+
+  if(!frames.length)return [];
+
+  const sides = detectedArm
+
+    ? [detectedArm]
+
+    : ["left","right"];
+
+  const armResults = [];
+
+  for(const side of sides){
+
+    const sequence = buildSequence(frames,side);
+
+    const candidates = findCandidates(sequence,side);
+
+    if(!candidates.length)continue;
+
+    let selected = matchLiveEvents(
+
+      candidates,
+
+      detectedThrows
+
+    );
+
+    const remaining = candidates.filter(candidate=>
+
+      !selected.some(existing=>
+
+        Math.abs(
+
+          existing.peak.time-candidate.peak.time
+
+        )<CONFIG.minimumThrowGap
+
+      )
+
+    );
+
+    if(selected.length<CONFIG.targetThrows){
+
+      const additional = selectDistinctCandidates(remaining);
+
+      for(const candidate of additional){
+
+        if(selected.length>=CONFIG.targetThrows){
+
+          break;
+
+        }
+
+        const overlaps = selected.some(existing=>{
+
+          const gap = Math.abs(
+
+            existing.peak.time-candidate.peak.time
+
+          );
+
+          if(gap<CONFIG.minimumThrowGap)return true;
+
+          const earlier =
+
+            existing.peak.time<candidate.peak.time
+
+              ? existing
+
+              : candidate;
+
+          const later =
+
+            earlier===existing
+
+              ? candidate
+
+              : existing;
+
+          return later.loaded.time<=earlier.peak.time;
+
+        });
+
+        if(!overlaps){
+
+          selected.push(candidate);
+
+        }
+
+      }
+
+    }
+
+    selected.sort(
+
+      (a,b)=>a.peak.time-b.peak.time
+
+    );
+
+    const movements = selected
+
+      .slice(0,CONFIG.targetThrows)
+
+      .map(analyzeCandidate)
+
+      .filter(Boolean);
+
+    armResults.push({
+
+      side,
+
+      movements,
+
+      score:
+
+        selected.reduce((sum,item)=>sum+item.score,0)
+
+    });
+
+  }
+
+  armResults.sort((a,b)=>
+
+    b.movements.length-a.movements.length ||
+
+    b.score-a.score
+
+  );
+
+  const movements = armResults[0]?.movements || [];
+
+  return movements.map((movement,index)=>({
+
+    ...movement,
+
+    number:index+1
+
+  }));
+
+}
+
+/* =====================================================
+   THROW CONSISTENCY
+===================================================== */
+
+function calculateConsistency(throws){
+
+  if(throws.length!==CONFIG.targetThrows){
+
+    return {
+
+      score:null,
+
+      metrics:[],
+
+      weakest:null
+
+    };
+
+  }
+
+  const definitions = [
+
+    {
+
+      key:"elbowAngle",
+
+      label:"Elbow angle",
+
+      tolerance:15,
+
+      weight:.20,
+
+      unit:"°"
+
+    },
+
+    {
+
+      key:"tempoMs",
+
+      label:"Delivery tempo",
+
+      tolerance:120,
+
+      weight:.20,
+
+      unit:" ms"
+
+    },
+
+    {
+
+      key:"elbowMovement",
+
+      label:"Elbow movement",
+
+      tolerance:8,
+
+      weight:.15,
+
+      unit:"% torso"
+
+    },
+
+    {
+
+      key:"wristAngle",
+
+      label:"Wrist angle",
+
+      tolerance:18,
+
+      weight:.10,
+
+      unit:"°"
+
+    },
+
+    {
+
+      key:"shoulderMovement",
+
+      label:"Shoulder movement",
+
+      tolerance:6,
+
+      weight:.10,
+
+      unit:"% torso"
+
+    },
+
+    {
+
+      key:"bodyStabilityScore",
+
+      label:"Body stability",
+
+      tolerance:15,
+
+      weight:.10,
+
+      unit:" points"
+
+    },
+
+    {
+
+      key:"followThroughScore",
+
+      label:"Follow-through",
+
+      tolerance:15,
+
+      weight:.15,
+
+      unit:" points"
+
+    }
+
+  ];
+
+  const metrics = [];
+
+  for(const definition of definitions){
+
+    const values = throws.map(
+
+      item=>item[definition.key]
+
+    );
+
+    if(!values.every(Number.isFinite))continue;
+
+    const spread =
+
+      Math.max(...values)-Math.min(...values);
+
+    const sd = deviation(values);
+
+    const score = rounded(
+
+      clamp(
+
+        100-(spread/definition.tolerance)*30,
+
+        0,
+
+        100
+
+      )
+
+    );
+
+    metrics.push({
+
+      ...definition,
+
+      values,
+
+      spread:rounded(spread,1),
+
+      deviation:rounded(sd,1),
+
+      score
+
+    });
+
+  }
+
+  if(metrics.length<4){
+
+    return {
+
+      score:null,
+
+      metrics,
+
+      weakest:null
+
+    };
+
+  }
+
+  const totalWeight = metrics.reduce(
+
+    (sum,item)=>sum+item.weight,
+
+    0
+
+  );
+
+  const score = rounded(
+
+    metrics.reduce(
+
+      (sum,item)=>sum+item.score*item.weight,
+
+      0
+
+    )/totalWeight
+
+  );
+
+  const weakest = [...metrics].sort(
+
+    (a,b)=>a.score-b.score
+
+  )[0];
+
+  return {
+
+    score,
+
+    metrics,
+
+    weakest
+
+  };
+
+}
+
+/* =====================================================
+   COMBINED VISIT METRICS
+===================================================== */
+
+function aggregateThrows(throws){
+
+  if(!throws.length)return null;
+
+  const average = (key,digits=0)=>
+
+    rounded(
+
+      mean(
+
+        throws.map(item=>item[key])
+
+      ),
+
+      digits
+
+    );
+
+  const completeScores = throws.every(
+
+    item=>Number.isFinite(item.techniqueScore)
+
+  );
+
+  return {
+
+    arm:throws[0].arm,
+
+    releaseFrame:throws[0].releaseFrame,
+
+    releaseTimeMs:throws[0].releaseTimeMs,
+
+    elbowAngle:average("elbowAngle"),
+
+    shoulderAngle:average("shoulderAngle"),
+
+    wristAngle:average("wristAngle"),
+
+    elbowMovement:average("elbowMovement",1),
+
+    shoulderMovement:average("shoulderMovement",1),
+
+    headMovement:average("headMovement",1),
+
+    tempoMs:average("tempoMs"),
+
+    extensionAtRelease:average("extensionAtRelease",3),
+
+    extensionChange:average("extensionChange",3),
+
+    followThroughScore:average("followThroughScore"),
+
+    bodyStabilityScore:average("bodyStabilityScore"),
+
+    elbowMovementScore:average("elbowMovementScore"),
+
+    shoulderMovementScore:average("shoulderMovementScore"),
+
+    headStabilityScore:average("headStabilityScore"),
+
+    angleScore:average("angleScore"),
+
+    tempoScore:average("tempoScore"),
+
+    techniqueScore:
+
+      completeScores
+
+        ? average("techniqueScore")
+
+        : null,
+
+    confidence:average("confidence"),
+
+    samples:throws.reduce(
+
+      (sum,item)=>sum+item.samples,
+
+      0
+
+    )
 
   };
 
@@ -4136,19 +5404,13 @@ function analyzeSequence(frames) {
    RECORDED VIDEO FALLBACK
 ===================================================== */
 
-async function waitForVideo() {
+async function waitForVideo(){
 
   const started = performance.now();
 
-  while (performance.now() - started < 5000) {
+  while(performance.now()-started<5000){
 
-    if (
-
-      video.readyState >= 2 &&
-
-      video.videoWidth > 0
-
-    ) {
+    if(video.readyState>=2 && video.videoWidth>0){
 
       return true;
 
@@ -4162,15 +5424,15 @@ async function waitForVideo() {
 
 }
 
-async function seekVideo(target) {
+async function seekVideo(target){
 
   video.pause();
 
-  try {
+  try{
 
-    video.currentTime = Math.max(0, target);
+    video.currentTime = Math.max(0,target);
 
-  } catch (error) {
+  }catch(error){
 
     return false;
 
@@ -4178,23 +5440,23 @@ async function seekVideo(target) {
 
   const started = performance.now();
 
-  while (performance.now() - started < 1500) {
+  while(performance.now()-started<1500){
 
-    if (
+    if(
 
-      video.readyState >= 2 &&
+      video.readyState>=2 &&
 
       !video.seeking &&
 
-      Math.abs(video.currentTime - target) < .1
+      Math.abs(video.currentTime-target)<.12
 
-    ) {
+    ){
 
       return true;
 
     }
 
-    await sleep(30);
+    await sleep(25);
 
   }
 
@@ -4202,17 +5464,17 @@ async function seekVideo(target) {
 
 }
 
-async function scanRecordedVideo() {
+async function scanRecordedVideo(){
 
-  if (!await waitForVideo()) return null;
+  if(!await waitForVideo())return null;
 
   const duration = Number.isFinite(video.duration)
 
-    ? Math.min(video.duration, recordingDuration)
+    ? Math.min(video.duration,recordingDuration)
 
     : recordingDuration;
 
-  if (!Number.isFinite(duration) || duration < .3) {
+  if(!Number.isFinite(duration) || duration<.3){
 
     return null;
 
@@ -4222,25 +5484,71 @@ async function scanRecordedVideo() {
 
     1,
 
-    CONFIG.maxWidth / video.videoWidth
+    CONFIG.maxWidth/video.videoWidth
 
   );
 
-  width = Math.round(video.videoWidth * scale);
+  width = Math.round(video.videoWidth*scale);
 
-  height = Math.round(video.videoHeight * scale);
+  height = Math.round(video.videoHeight*scale);
 
   work.width = width;
 
   work.height = height;
 
-  const count = Math.min(
+  const targets = [];
 
-    100,
+  if(detectedThrows.length===CONFIG.targetThrows){
 
-    Math.max(20, Math.ceil(duration * 15))
+    for(const event of detectedThrows){
 
-  );
+      const start = Math.max(
+
+        0,
+
+        event.time-CONFIG.candidateWindowBefore
+
+      );
+
+      const end = Math.min(
+
+        duration-.06,
+
+        event.time+CONFIG.candidateWindowAfter
+
+      );
+
+      for(let time=start;time<=end;time+=1/15){
+
+        targets.push(time);
+
+      }
+
+    }
+
+  }else{
+
+    const step = Math.max(
+
+      1/15,
+
+      duration/600
+
+    );
+
+    for(let time=0;time<duration-.06;time+=step){
+
+      targets.push(time);
+
+    }
+
+  }
+
+  const uniqueTargets = [...new Set(
+
+    targets.map(value=>rounded(value,3))
+
+  )].sort((a,b)=>a-b);
 
   const frames = [];
 
@@ -4248,27 +5556,35 @@ async function scanRecordedVideo() {
 
   let failures = 0;
 
-  for (let i = 0; i < count; i++) {
+  const scanStarted = performance.now();
 
-    const target =
+  for(let i=0;i<uniqueTargets.length;i++){
 
-      Math.max(0, duration - .08) * i / (count - 1);
+    if(performance.now()-scanStarted>90000){
+
+      log("Recorded video scan reached processing time limit.");
+
+      break;
+
+    }
+
+    const target = uniqueTargets[i];
 
     progress(
 
-      15 + i / count * 45,
+      15+i/uniqueTargets.length*45,
 
-      "Reviewing video",
+      "Reviewing recorded visit",
 
-      `Checking frame ${i + 1} of ${count}`
+      `Checking frame ${i+1} of ${uniqueTargets.length}`
 
     );
 
-    if (!await seekVideo(target)) {
+    if(!await seekVideo(target)){
 
       failures++;
 
-      if (failures >= 4) break;
+      if(failures>=4)break;
 
       continue;
 
@@ -4276,13 +5592,13 @@ async function scanRecordedVideo() {
 
     failures = 0;
 
-    try {
+    try{
 
       checked++;
 
       const points = inferPose();
 
-      if (points) {
+      if(points){
 
         frames.push(
 
@@ -4292,7 +5608,7 @@ async function scanRecordedVideo() {
 
             video.currentTime,
 
-            i + 1
+            i+1
 
           )
 
@@ -4300,7 +5616,7 @@ async function scanRecordedVideo() {
 
       }
 
-    } catch (error) {
+    }catch(error){
 
       log(`Recorded frame skipped: ${error.message}`);
 
@@ -4324,28 +5640,31 @@ async function scanRecordedVideo() {
    COACHING ENGINE
 ===================================================== */
 
-function coaching(m) {
+function coaching(m,throws,consistency){
 
-  if (!m) {
+  if(!m){
 
     return {
 
-      mainIssue: "Insufficient movement data",
+      mainIssue:"Insufficient movement data",
 
       observation:
-        "CORE Vision could not identify a reliable throwing movement.",
+
+        "CORE Vision could not identify reliable throwing movements.",
 
       advice:
-        "Record another throw from the side with your shoulder, elbow, wrist and hips clearly visible.",
 
-      drill: "Video Setup Check",
+        "Record another visit from the side with your shoulder, elbow, wrist and hips clearly visible.",
+
+      drill:"Video Setup Check",
 
       why:
+
         "Clear body landmarks are required for reliable movement measurements.",
 
-      focus: "Video quality",
+      focus:"Video quality",
 
-      potential: "Unrated"
+      potential:"Unrated"
 
     };
 
@@ -4353,9 +5672,9 @@ function coaching(m) {
 
   const issues = [];
 
-  function add(score, issue) {
+  function add(score,issue){
 
-    if (Number.isFinite(score) && score < 80) {
+    if(Number.isFinite(score) && score<80){
 
       issues.push({
 
@@ -4369,174 +5688,287 @@ function coaching(m) {
 
   }
 
-  add(m.elbowMovementScore, {
+  add(m.elbowMovementScore,{
 
-    mainIssue: "Elbow Movement",
+    mainIssue:"Elbow Movement",
 
     observation:
-      `Your elbow movement covered approximately ${m.elbowMovement}% of your measured torso length.`,
+
+      `Average elbow movement was approximately ${m.elbowMovement}% of measured torso length.`,
 
     advice:
+
       "Focus on a comfortable and repeatable elbow path during the forward action.",
 
-    drill: "Level Elbow Builder",
+    drill:"Level Elbow Builder",
 
     why:
+
       "Develops awareness of elbow movement and repeatable mechanics.",
 
-    focus: "Elbow stability"
+    focus:"Elbow stability"
 
   });
 
-  add(m.shoulderMovementScore, {
+  add(m.shoulderMovementScore,{
 
-    mainIssue: "Shoulder Movement",
+    mainIssue:"Shoulder Movement",
 
     observation:
-      `Your shoulder movement was approximately ${m.shoulderMovement}% of torso length.`,
+
+      `Average shoulder movement was approximately ${m.shoulderMovement}% of torso length.`,
 
     advice:
+
       "Relax your shoulder and avoid unnecessary movement during delivery.",
 
-    drill: "Body Stability",
+    drill:"Body Stability",
 
     why:
+
       "Encourages a more stable upper-body position.",
 
-    focus: "Shoulder stability"
+    focus:"Shoulder stability"
 
   });
 
-  add(m.headStabilityScore, {
+  add(m.headStabilityScore,{
 
-    mainIssue: "Head Movement",
+    mainIssue:"Head Movement",
 
     observation:
-      `Your head movement was approximately ${m.headMovement}% of torso length relative to your shoulders.`,
+
+      `Average head movement was approximately ${m.headMovement}% of torso length relative to your shoulders.`,
 
     advice:
+
       "Maintain a comfortable head position and steady visual aiming reference.",
 
-    drill: "Body Stability",
+    drill:"Body Stability",
 
     why:
+
       "Helps reduce unnecessary movement around the aiming reference.",
 
-    focus: "Head stability"
+    focus:"Head stability"
 
   });
 
-  add(m.bodyStabilityScore, {
+  add(m.bodyStabilityScore,{
 
-    mainIssue: "Body Stability",
+    mainIssue:"Body Stability",
 
     observation:
-      `Your provisional body stability score was ${m.bodyStabilityScore}/100.`,
+
+      `Average provisional body stability score was ${m.bodyStabilityScore}/100.`,
 
     advice:
+
       "Maintain balanced pressure through your stance during delivery.",
 
-    drill: "Body Stability",
+    drill:"Body Stability",
 
     why:
+
       "Encourages a balanced and repeatable throwing foundation.",
 
-    focus: "Stance stability"
+    focus:"Stance stability"
 
   });
 
-  add(m.followThroughScore, {
+  add(m.followThroughScore,{
 
-    mainIssue: "Follow Through",
+    mainIssue:"Follow Through",
 
     observation:
-      `Your provisional follow-through score was ${m.followThroughScore}/100.`,
+
+      `Average provisional follow-through score was ${m.followThroughScore}/100.`,
 
     advice:
+
       "Allow your throwing arm to finish naturally toward the target.",
 
-    drill: "Full Extension Lane",
+    drill:"Full Extension Lane",
 
     why:
+
       "Encourages a controlled and repeatable finish.",
 
-    focus: "Follow-through"
+    focus:"Follow-through"
 
   });
 
-  add(m.tempoScore, {
+  add(m.tempoScore,{
 
-    mainIssue: "Release Timing",
+    mainIssue:"Release Timing",
 
     observation:
-      `Your estimated forward-arm movement duration was ${m.tempoMs} ms.`,
+
+      `Average estimated forward-arm movement duration was ${m.tempoMs} ms.`,
 
     advice:
+
       "Focus on smooth acceleration and repeatable rhythm rather than forcing a specific speed.",
 
-    drill: "Release Timing",
+    drill:"Release Timing",
 
     why:
+
       "Develops awareness of delivery rhythm.",
 
-    focus: "Delivery tempo"
+    focus:"Delivery tempo"
 
   });
 
-  add(m.angleScore, {
+  add(m.angleScore,{
 
-    mainIssue: "Elbow Angle",
+    mainIssue:"Elbow Angle",
 
     observation:
-      `Your elbow angle at the estimated movement peak was ${m.elbowAngle} degrees.`,
+
+      `Average elbow angle at the estimated movement peak was ${m.elbowAngle} degrees.`,
 
     advice:
-      "Compare your arm position across several throws and prioritize comfortable, repeatable mechanics.",
 
-    drill: "Level Elbow Builder",
+      "Prioritize comfortable and repeatable mechanics across all three darts.",
+
+    drill:"Level Elbow Builder",
 
     why:
+
       "Helps establish a repeatable arm position.",
 
-    focus: "Arm mechanics"
+    focus:"Arm mechanics"
 
   });
 
-  issues.sort((a, b) => a.score - b.score);
+  if(
 
-  if (issues.length) {
+    Number.isFinite(consistency.score) &&
 
-    return {
+    consistency.weakest
+
+  ){
+
+    const weakest = consistency.weakest;
+
+    const practiceMap = {
+
+      elbowAngle:"Level Elbow Builder",
+
+      elbowMovement:"Level Elbow Builder",
+
+      tempoMs:"Release Timing",
+
+      wristAngle:"Consistency Builder",
+
+      shoulderMovement:"Body Stability",
+
+      bodyStabilityScore:"Body Stability",
+
+      followThroughScore:"Full Extension Lane"
+
+    };
+
+    add(consistency.score,{
+
+      mainIssue:"Inconsistent Throw Mechanics",
+
+      observation:
+
+        `Your three throws showed the greatest measured variation in ${weakest.label.toLowerCase()}. The observed range was ${weakest.spread}${weakest.unit}.`,
+
+      advice:
+
+        `Focus on repeating your ${weakest.label.toLowerCase()} across all three darts without forcing your natural action.`,
+
+      drill:
+
+        practiceMap[weakest.key] ||
+
+        "Consistency Builder",
+
+      why:
+
+        "Targets repeatability across consecutive throwing movements.",
+
+      focus:weakest.label
+
+    });
+
+  }
+
+  issues.sort((a,b)=>a.score-b.score);
+
+  let selected;
+
+  if(issues.length){
+
+    selected = {
 
       ...issues[0],
 
       potential:
-        issues[0].score < 50 ? "High" : "Medium"
+
+        issues[0].score<50
+
+          ? "High"
+
+          : "Medium"
+
+    };
+
+  }else{
+
+    selected = {
+
+      mainIssue:"No major issue in measured cues",
+
+      observation:
+
+        `Average elbow angle: ${m.elbowAngle} degrees. Average estimated delivery tempo: ${m.tempoMs} ms.`,
+
+      advice:
+
+        "Maintain your natural throwing mechanics and compare additional visits before making changes.",
+
+      drill:"Consistency Builder",
+
+      why:
+
+        "Repeated measurements help establish mechanical repeatability.",
+
+      focus:"Repeatability",
+
+      potential:"Low"
 
     };
 
   }
 
-  return {
+  selected.observation =
 
-    mainIssue: "No major issue in measured cues",
+    `${throws.length} of 3 throwing movements analyzed. `+
 
-    observation:
-      `Measured elbow angle: ${m.elbowAngle} degrees. Estimated delivery tempo: ${m.tempoMs} ms.`,
+    selected.observation;
 
-    advice:
-      "Maintain your natural throwing mechanics and compare several throws before making changes.",
+  if(Number.isFinite(consistency.score)){
 
-    drill: "Consistency Builder",
+    selected.observation +=
 
-    why:
-      "Repeated measurements help establish mechanical repeatability.",
+      ` Provisional throw consistency: ${consistency.score}/100.`;
 
-    focus: "Repeatability",
+  }
 
-    potential: "Low"
+  if(throws.length<CONFIG.targetThrows){
 
-  };
+    selected.advice +=
+
+      " Record another complete visit to obtain a three-throw comparison.";
+
+  }
+
+  return selected;
 
 }
 
@@ -4544,17 +5976,17 @@ function coaching(m) {
    ANALYSIS WORKFLOW
 ===================================================== */
 
-async function runAnalysis() {
+async function runAnalysis(){
 
-  if (
+  if(
 
-    phase !== "RECORDED" ||
+    phase!=="RECORDED" ||
 
     !recordedBlob ||
 
     !modelReady
 
-  ) {
+  ){
 
     return;
 
@@ -4576,7 +6008,7 @@ async function runAnalysis() {
 
   badge("AI ANALYSIS");
 
-  status("Analyzing your throw...");
+  status("Analyzing your three-dart visit...");
 
   progress(
 
@@ -4588,7 +6020,7 @@ async function runAnalysis() {
 
   );
 
-  try {
+  try{
 
     await sleep(30);
 
@@ -4596,9 +6028,21 @@ async function runAnalysis() {
 
     let checked = framesChecked;
 
-    let movement = analyzeSequence(frames);
+    let throws = analyzeVisit(frames);
 
-    if (!movement) {
+    const liveRated = throws.filter(
+
+      item=>Number.isFinite(item.techniqueScore)
+
+    ).length;
+
+    if(
+
+      throws.length<CONFIG.targetThrows ||
+
+      liveRated<CONFIG.targetThrows
+
+    ){
 
       progress(
 
@@ -4606,30 +6050,45 @@ async function runAnalysis() {
 
         "Reviewing recorded video",
 
-        "Checking additional frames for usable movement."
+        "Checking additional frames for throwing movements."
 
       );
 
       const fallback = await scanRecordedVideo();
 
-      if (fallback) {
+      if(fallback){
 
-        const fallbackMovement =
-          analyzeSequence(fallback.frames);
+        const fallbackThrows = analyzeVisit(
 
-        if (
+          fallback.frames
 
-          fallbackMovement ||
+        );
 
-          fallback.frames.length > frames.length
+        const fallbackRated = fallbackThrows.filter(
 
-        ) {
+          item=>Number.isFinite(item.techniqueScore)
+
+        ).length;
+
+        if(
+
+          fallbackThrows.length>throws.length ||
+
+          (
+
+            fallbackThrows.length===throws.length &&
+
+            fallbackRated>liveRated
+
+          )
+
+        ){
 
           frames = fallback.frames;
 
           checked = fallback.checked;
 
-          movement = fallbackMovement;
+          throws = fallbackThrows;
 
         }
 
@@ -4639,21 +6098,33 @@ async function runAnalysis() {
 
     progress(
 
-      70,
+      65,
 
-      "Calculating mechanics",
+      "Analyzing individual throws",
 
-      "Measuring arm movement, stability and follow-through."
+      `${throws.length} throwing movements identified.`
 
     );
 
     await sleep(30);
 
-    const detectionPercentage = checked > 0
+    const movement = aggregateThrows(throws);
+
+    const consistency = calculateConsistency(throws);
+
+    const detectionPercentage = checked>0
 
       ? rounded(
 
-          clamp(frames.length / checked * 100, 0, 100)
+          clamp(
+
+            frames.length/checked*100,
+
+            0,
+
+            100
+
+          )
 
         )
 
@@ -4661,77 +6132,85 @@ async function runAnalysis() {
 
     let quality = "Insufficient";
 
-    if (
+    if(
 
-      movement &&
+      throws.length===CONFIG.targetThrows &&
 
-      detectionPercentage >= 80 &&
+      detectionPercentage>=80 &&
 
-      movement.confidence >= 80
+      movement?.confidence>=80
 
-    ) {
+    ){
 
       quality = "Excellent";
 
-    } else if (movement && detectionPercentage >= 60) {
+    }else if(
+
+      throws.length===CONFIG.targetThrows &&
+
+      detectionPercentage>=60
+
+    ){
 
       quality = "Good";
 
-    } else if (frames.length) {
+    }else if(throws.length){
 
       quality = "Limited";
 
     }
 
+    progress(
+
+      78,
+
+      "Comparing mechanics",
+
+      "Comparing elbow movement, delivery tempo, stability and follow-through."
+
+    );
+
     result = {
+
+      throws,
 
       movement,
 
-      framesChecked: checked,
+      consistency,
 
-      framesWithPose: frames.length,
+      framesChecked:checked,
+
+      framesWithPose:frames.length,
 
       detectionPercentage,
 
       quality,
 
-      techniqueScore: movement?.techniqueScore ?? null,
+      techniqueScore:
 
-      coaching: coaching(movement)
+        movement?.techniqueScore??null,
+
+      coaching:
+
+        coaching(movement,throws,consistency)
 
     };
 
-    progress(
+    displayResults(result);
 
-      82,
+    updateVisitCounter(throws.length,false);
 
-      "Preparing feedback",
+    text(
 
-      "Generating coaching observations."
+      "visitMessage",
+
+      `${throws.length} of 3 throwing movements analyzed.`
 
     );
 
-    displayResults(result);
+    if(throws.length){
 
-    if (movement) {
-
-      const readable = await seekVideo(
-
-        movement.releaseFrame.time_seconds
-
-      );
-
-      if (readable) {
-
-        drawPose(
-
-          movement.releaseFrame.landmarks,
-
-          movement.arm
-
-        );
-
-      }
+      await reviewThrow(0);
 
     }
 
@@ -4747,7 +6226,7 @@ async function runAnalysis() {
 
       "hint",
 
-      movement
+      throws.length
 
         ? "Estimated arm-movement peak"
 
@@ -4757,19 +6236,23 @@ async function runAnalysis() {
 
     status(
 
-      movement
+      throws.length===CONFIG.targetThrows
 
-        ? "Throw analysis complete."
+        ? "Three-dart visit analysis complete."
 
-        : "Insufficient movement data. Record another throw.",
+        : `Partial analysis: ${throws.length}/3 movements identified.`,
 
-      movement ? "success" : "error"
+      throws.length===CONFIG.targetThrows
+
+        ? "success"
+
+        : "error"
 
     );
 
     await saveAnalysis();
 
-  } catch (error) {
+  }catch(error){
 
     phase = "RECORDED";
 
@@ -4789,7 +6272,7 @@ async function runAnalysis() {
 
     log(`Analysis failed: ${error.message}`);
 
-  } finally {
+  }finally{
 
     retakeBtn.disabled = false;
 
@@ -4800,10 +6283,290 @@ async function runAnalysis() {
 }
 
 /* =====================================================
+   INDIVIDUAL THROW REVIEW
+===================================================== */
+
+async function reviewThrow(index){
+
+  const movement = result?.throws?.[index];
+
+  if(!movement)return;
+
+  const target = movement.releaseFrame.time_seconds;
+
+  const readable = await seekVideo(target);
+
+  if(readable){
+
+    drawPose(
+
+      movement.releaseFrame.landmarks,
+
+      movement.arm
+
+    );
+
+    text(
+
+      "hint",
+
+      `Throw ${movement.number}: estimated movement peak`
+
+    );
+
+  }else{
+
+    clearOverlay();
+
+    text("hint","Video frame could not be accessed.");
+
+  }
+
+}
+
+/* =====================================================
+   COMPARISON TABLE
+===================================================== */
+
+function renderComparison(throws){
+
+  const container = $("comparisonContainer");
+
+  container.replaceChildren();
+
+  if(!throws.length){
+
+    container.textContent = "No reliable throwing movements identified.";
+
+    return;
+
+  }
+
+  const table = document.createElement("table");
+
+  table.className = "comparison";
+
+  const header = document.createElement("tr");
+
+  for(const label of ["Metric","Dart 1","Dart 2","Dart 3"]){
+
+    const cell = document.createElement("th");
+
+    cell.textContent = label;
+
+    header.appendChild(cell);
+
+  }
+
+  table.appendChild(header);
+
+  const metrics = [
+
+    ["Technique","techniqueScore",""],
+
+    ["Elbow angle","elbowAngle","°"],
+
+    ["Wrist angle","wristAngle","°"],
+
+    ["Tempo","tempoMs","ms"],
+
+    ["Elbow move","elbowMovement","%"],
+
+    ["Shoulder move","shoulderMovement","%"],
+
+    ["Head move","headMovement","%"],
+
+    ["Stability","bodyStabilityScore",""],
+
+    ["Follow-through","followThroughScore",""]
+
+  ];
+
+  for(const [label,key,suffix] of metrics){
+
+    const row = document.createElement("tr");
+
+    const name = document.createElement("td");
+
+    name.textContent = label;
+
+    row.appendChild(name);
+
+    for(let i=0;i<CONFIG.targetThrows;i++){
+
+      const cell = document.createElement("td");
+
+      const value = throws[i]?.[key];
+
+      cell.textContent = Number.isFinite(value)
+
+        ? `${value}${suffix}`
+
+        : "—";
+
+      row.appendChild(cell);
+
+    }
+
+    table.appendChild(row);
+
+  }
+
+  container.appendChild(table);
+
+}
+
+/* =====================================================
+   INDIVIDUAL THROW CARDS
+===================================================== */
+
+function renderThrowCards(throws){
+
+  const container = $("individualThrows");
+
+  container.replaceChildren();
+
+  for(const movement of throws){
+
+    const card = document.createElement("div");
+
+    card.className = "throw-card";
+
+    const header = document.createElement("div");
+
+    header.className = "throw-card-header";
+
+    const title = document.createElement("span");
+
+    title.textContent = `DART ${movement.number}`;
+
+    const score = document.createElement("span");
+
+    score.textContent = Number.isFinite(
+
+      movement.techniqueScore
+
+    )
+
+      ? `${movement.techniqueScore}/100`
+
+      : "UNRATED";
+
+    header.append(title,score);
+
+    card.appendChild(header);
+
+    const metrics = [
+
+      [
+
+        "Estimated movement peak",
+
+        `${(movement.releaseTimeMs/1000).toFixed(2)} s`
+
+      ],
+
+      ["Elbow angle",format(movement.elbowAngle,"°")],
+
+      ["Wrist angle",format(movement.wristAngle,"°")],
+
+      ["Delivery tempo",format(movement.tempoMs," ms")],
+
+      [
+
+        "Elbow movement",
+
+        format(movement.elbowMovement,"% torso")
+
+      ],
+
+      [
+
+        "Shoulder movement",
+
+        format(movement.shoulderMovement,"% torso")
+
+      ],
+
+      [
+
+        "Head movement",
+
+        format(movement.headMovement,"% torso")
+
+      ],
+
+      [
+
+        "Body stability",
+
+        format(movement.bodyStabilityScore,"/100")
+
+      ],
+
+      [
+
+        "Follow-through",
+
+        format(movement.followThroughScore,"/100")
+
+      ]
+
+    ];
+
+    for(const [label,value] of metrics){
+
+      const row = document.createElement("div");
+
+      row.className = "metric";
+
+      const left = document.createElement("span");
+
+      const right = document.createElement("span");
+
+      left.textContent = label;
+
+      right.textContent = value;
+
+      row.append(left,right);
+
+      card.appendChild(row);
+
+    }
+
+    const button = document.createElement("button");
+
+    button.className = "secondary";
+
+    button.textContent = `REVIEW DART ${movement.number}`;
+
+    button.addEventListener("click",async()=>{
+
+      await reviewThrow(movement.number-1);
+
+      $("stage").scrollIntoView({
+
+        behavior:"smooth",
+
+        block:"center"
+
+      });
+
+    });
+
+    card.appendChild(button);
+
+    container.appendChild(card);
+
+  }
+
+}
+
+/* =====================================================
    DISPLAY RESULTS
 ===================================================== */
 
-function displayResults(r) {
+function displayResults(r){
 
   const m = r.movement;
 
@@ -4815,25 +6578,41 @@ function displayResults(r) {
 
     "techniqueScore",
 
-    Number.isFinite(score) ? score : "--"
+    Number.isFinite(score)?score:"--"
+
+  );
+
+  text("grade",gradeFor(score));
+
+  text(
+
+    "consistencyScore",
+
+    Number.isFinite(r.consistency.score)
+
+      ? `${r.consistency.score}/100`
+
+      : "--"
 
   );
 
   text(
 
-    "grade",
+    "consistencyGrade",
 
-    !Number.isFinite(score) ? "UNRATED" :
+    Number.isFinite(r.consistency.score)
 
-    score >= 90 ? "ELITE" :
+      ? gradeFor(r.consistency.score)
 
-    score >= 80 ? "GREAT" :
+      : "INSUFFICIENT COMPARISON DATA"
 
-    score >= 70 ? "GOOD" :
+  );
 
-    score >= 60 ? "DEVELOPING" :
+  text(
 
-    "NEEDS WORK"
+    "throwsAnalyzed",
+
+    `${r.throws.length} / 3`
 
   );
 
@@ -4843,7 +6622,7 @@ function displayResults(r) {
 
     m
 
-      ? m.arm.charAt(0).toUpperCase() + m.arm.slice(1)
+      ? m.arm.charAt(0).toUpperCase()+m.arm.slice(1)
 
       : "Not detected"
 
@@ -4857,29 +6636,17 @@ function displayResults(r) {
 
   );
 
-  text("framesChecked", r.framesChecked);
+  text("framesChecked",r.framesChecked);
 
-  text("poseFrames", r.framesWithPose);
+  text("poseFrames",r.framesWithPose);
 
-  text(
-
-    "releaseTime",
-
-    m
-
-      ? `${(m.releaseTimeMs / 1000).toFixed(2)} s (est.)`
-
-      : "Not detected"
-
-  );
-
-  text("elbowAngle", format(m?.elbowAngle, "°"));
+  text("elbowAngle",format(m?.elbowAngle,"°"));
 
   text(
 
     "elbowMovement",
 
-    format(m?.elbowMovement, "% torso")
+    format(m?.elbowMovement,"% torso")
 
   );
 
@@ -4887,7 +6654,7 @@ function displayResults(r) {
 
     "shoulderMovement",
 
-    format(m?.shoulderMovement, "% torso")
+    format(m?.shoulderMovement,"% torso")
 
   );
 
@@ -4895,19 +6662,19 @@ function displayResults(r) {
 
     "shoulderAngle",
 
-    format(m?.shoulderAngle, "°")
+    format(m?.shoulderAngle,"°")
 
   );
 
-  text("wristAngle", format(m?.wristAngle, "°"));
+  text("wristAngle",format(m?.wristAngle,"°"));
 
-  text("tempo", format(m?.tempoMs, " ms"));
+  text("tempo",format(m?.tempoMs," ms"));
 
   text(
 
     "headMovement",
 
-    format(m?.headMovement, "% torso")
+    format(m?.headMovement,"% torso")
 
   );
 
@@ -4915,7 +6682,7 @@ function displayResults(r) {
 
     "bodyStability",
 
-    format(m?.bodyStabilityScore, "/100")
+    format(m?.bodyStabilityScore,"/100")
 
   );
 
@@ -4923,7 +6690,7 @@ function displayResults(r) {
 
     "followThrough",
 
-    format(m?.followThroughScore, "/100")
+    format(m?.followThroughScore,"/100")
 
   );
 
@@ -4931,152 +6698,212 @@ function displayResults(r) {
 
     "confidence",
 
-    format(m?.confidence, "%")
+    format(m?.confidence,"%")
 
   );
 
-  text("mainIssue", c.mainIssue);
+  text("mainIssue",c.mainIssue);
 
-  text("observation", c.observation);
+  text("observation",c.observation);
 
-  text("advice", c.advice);
+  text("advice",c.advice);
 
-  text("drill", c.drill);
+  text("drill",c.drill);
 
-  text("whyDrill", c.why);
+  text("whyDrill",c.why);
+
+  renderComparison(r.throws);
+
+  renderThrowCards(r.throws);
 
 }
 
 /* =====================================================
    DATABASE PAYLOAD
+
+   Preserves existing video_analysis columns.
+
+   Individual throw measurements are included in ai_summary.
+   throw_consistency stores the three-throw comparison score.
 ===================================================== */
 
-function buildRow(r, videoUrl) {
+function buildRow(r,videoUrl){
 
   const m = r.movement;
 
   const c = r.coaching;
 
-  const success = Boolean(m);
+  const success = Boolean(
 
-  const summary = m
+    m && r.throws.length===CONFIG.targetThrows
 
-    ? [
+  );
 
-        `Throwing arm: ${m.arm}.`,
+  const partial = r.throws.length>0 && !success;
 
-        `Estimated movement peak: ${m.releaseTimeMs} ms.`,
+  const summary = [
 
-        `Elbow angle: ${m.elbowAngle} degrees.`,
+    `DARTIQ CORE Vision V23.`,
 
-        `Elbow movement: ${m.elbowMovement ?? "unmeasured"}% torso.`,
+    `Throws analyzed: ${r.throws.length}/3.`,
 
-        `Shoulder movement: ${m.shoulderMovement ?? "unmeasured"}% torso.`,
+    `Throwing arm: ${m?.arm||"unknown"}.`,
 
-        `Delivery tempo: ${m.tempoMs} ms.`,
+    `Technique estimate: ${r.techniqueScore??"unrated"}.`,
 
-        `Arm landmark visibility: ${m.confidence}%.`,
+    `Throw consistency estimate: ${r.consistency.score??"unrated"}.`,
 
-        "Release timing is a movement estimate."
+    ...r.throws.map(item=>[
 
-      ].join(" ")
+      `Dart ${item.number}:`,
 
-    : "Video captured but reliable throwing movement could not be measured.";
+      `peak ${item.releaseTimeMs} ms,`,
+
+      `elbow ${item.elbowAngle} degrees,`,
+
+      `wrist ${item.wristAngle??"unmeasured"} degrees,`,
+
+      `tempo ${item.tempoMs} ms,`,
+
+      `elbow movement ${item.elbowMovement??"unmeasured"}% torso,`,
+
+      `shoulder movement ${item.shoulderMovement??"unmeasured"}% torso,`,
+
+      `head movement ${item.headMovement??"unmeasured"}% torso,`,
+
+      `body stability ${item.bodyStabilityScore??"unrated"},`,
+
+      `follow-through ${item.followThroughScore??"unrated"},`,
+
+      `technique ${item.techniqueScore??"unrated"}.`
+
+    ].join(" ")),
+
+    "Release timing and consistency are provisional movement estimates."
+
+  ].join(" ");
 
   return {
 
-    Player_Email: playerEmail || null,
+    Player_Email:playerEmail||null,
 
-    video_url: videoUrl,
+    video_url:videoUrl,
 
-    session_id: sessionId || null,
+    session_id:sessionId||null,
 
-    throw_id: throwId,
+    throw_id:throwId,
 
     processing_status:
-      success ? "COMPLETED" : "FAILED",
 
-    analysis_success: success,
+      success?"COMPLETED":"FAILED",
+
+    analysis_success:success,
 
     failure_reason:
-      success ? null : "Insufficient movement data",
 
-    ai_observation: c.observation,
+      success
 
-    coach_advice: c.advice,
+        ? null
 
-    recommended_drill: c.drill,
+        : partial
 
-    why_this_drill: c.why,
+          ? `Partial analysis: ${r.throws.length}/3 movements`
 
-    practice_focus: c.focus,
+          : "Insufficient movement data",
 
-    improvement_potential: c.potential,
+    ai_observation:c.observation,
 
-    elbow_angle: m?.elbowAngle ?? null,
+    coach_advice:c.advice,
+
+    recommended_drill:c.drill,
+
+    why_this_drill:c.why,
+
+    practice_focus:c.focus,
+
+    improvement_potential:c.potential,
+
+    elbow_angle:m?.elbowAngle??null,
 
     head_movement_score:
-      m?.headStabilityScore ?? null,
+
+      m?.headStabilityScore??null,
 
     body_stability_score:
-      m?.bodyStabilityScore ?? null,
+
+      m?.bodyStabilityScore??null,
 
     follow_through_score:
-      m?.followThroughScore ?? null,
 
-    ai_summary: summary,
+      m?.followThroughScore??null,
+
+    ai_summary:summary,
 
     release_time_ms:
-      m?.releaseTimeMs ?? null,
+
+      m?.releaseTimeMs??null,
 
     release_confidence:
+
       Number.isFinite(m?.confidence)
 
         ? `${m.confidence}%`
 
         : null,
 
-    technique_score: r.techniqueScore,
+    technique_score:r.techniqueScore,
 
-    main_issue: c.mainIssue,
+    main_issue:c.mainIssue,
 
-    confidence_score: r.detectionPercentage,
+    confidence_score:r.detectionPercentage,
 
     status:
+
       success
 
         ? "Pose detected"
 
-        : "Insufficient movement data",
+        : partial
 
-    analysis_complete: true,
+          ? "Partial visit analysis"
 
-    frames_checked: r.framesChecked,
+          : "Insufficient movement data",
 
-    pose_detected: r.framesWithPose,
+    analysis_complete:true,
 
-    detection_percentage: r.detectionPercentage,
+    frames_checked:r.framesChecked,
+
+    pose_detected:r.framesWithPose,
+
+    detection_percentage:r.detectionPercentage,
 
     release_frame:
-      m?.releaseFrame?.frame ?? null,
+
+      m?.releaseFrame?.frame??null,
 
     release_timing:
-      m?.releaseFrame?.time_seconds ?? null,
+
+      m?.releaseFrame?.time_seconds??null,
 
     wrist_angle:
-      m?.wristAngle ?? null,
+
+      m?.wristAngle??null,
 
     shoulder_angle:
-      m?.shoulderAngle ?? null,
+
+      m?.shoulderAngle??null,
 
     arm_extension:
-      m
 
-        ? rounded(m.extensionAtRelease * 1000)
+      Number.isFinite(m?.extensionAtRelease)
+
+        ? rounded(m.extensionAtRelease*1000)
 
         : null,
 
-    throw_consistency: null
+    throw_consistency:
+
+      r.consistency.score??null
 
   };
 
@@ -5086,13 +6913,13 @@ function buildRow(r, videoUrl) {
    GLIDE SYNCHRONIZATION
 ===================================================== */
 
-async function syncGlide(row, analysisId) {
+async function syncGlide(row,analysisId){
 
-  if (!glideRowId) {
+  if(!glideRowId){
 
     return {
 
-      skipped: true
+      skipped:true
 
     };
 
@@ -5102,11 +6929,11 @@ async function syncGlide(row, analysisId) {
 
     ...row,
 
-    row_id: glideRowId,
+    row_id:glideRowId,
 
-    player_email: playerEmail,
+    player_email:playerEmail,
 
-    analysis_id: analysisId || null
+    analysis_id:analysisId||null
 
   };
 
@@ -5116,13 +6943,13 @@ async function syncGlide(row, analysisId) {
 
   const handle = setTimeout(
 
-    () => controller.abort(),
+    ()=>controller.abort(),
 
     15000
 
   );
 
-  try {
+  try{
 
     const response = await fetch(
 
@@ -5130,23 +6957,23 @@ async function syncGlide(row, analysisId) {
 
       {
 
-        method: "POST",
+        method:"POST",
 
-        headers: {
+        headers:{
 
-          "Content-Type": "application/json"
+          "Content-Type":"application/json"
 
         },
 
-        body: JSON.stringify(payload),
+        body:JSON.stringify(payload),
 
-        signal: controller.signal
+        signal:controller.signal
 
       }
 
     );
 
-    if (!response.ok) {
+    if(!response.ok){
 
       throw new Error(
 
@@ -5160,11 +6987,11 @@ async function syncGlide(row, analysisId) {
 
     return {
 
-      skipped: false
+      skipped:false
 
     };
 
-  } finally {
+  }finally{
 
     clearTimeout(handle);
 
@@ -5173,12 +7000,12 @@ async function syncGlide(row, analysisId) {
 }
 
 /* =====================================================
-   SAVE ANALYSIS
+   SAVE VIDEO AND ANALYSIS
 ===================================================== */
 
-async function saveAnalysis() {
+async function saveAnalysis(){
 
-  if (saving || !result || !recordedBlob) return;
+  if(saving || !result || !recordedBlob)return;
 
   saving = true;
 
@@ -5191,7 +7018,8 @@ async function saveAnalysis() {
   saveStatus.style.color = "#80dcff";
 
   saveStatus.textContent =
-    "Saving video and analysis...";
+
+    "Saving video and three-dart analysis...";
 
   progress(
 
@@ -5203,31 +7031,53 @@ async function saveAnalysis() {
 
   );
 
-  try {
+  try{
+
+    if(!playerEmail){
+
+      progress(
+
+        100,
+
+        "Analysis complete",
+
+        "Player email was not supplied."
+
+      );
+
+      saveStatus.style.color = "#ffca65";
+
+      saveStatus.textContent =
+
+        "Analysis available. Open through your DARTIQ profile to save your visit.";
+
+      return;
+
+    }
 
     const client = await loadDatabase();
 
-    if (!saveState) {
+    if(!saveState){
 
       saveState = {
 
-        uploaded: false,
+        uploaded:false,
 
-        inserted: false,
+        inserted:false,
 
-        synced: false,
+        synced:false,
 
-        detailed: true,
+        detailed:true,
 
-        row: null,
+        row:null,
 
-        analysisId: null
+        analysisId:null
 
       };
 
     }
 
-    if (!saveState.uploaded) {
+    if(!saveState.uploaded){
 
       const extension =
 
@@ -5237,17 +7087,13 @@ async function saveAnalysis() {
 
           : "webm";
 
-      const folder = playerEmail
+      const folder = playerEmail.replace(
 
-        ? playerEmail.replace(
+        /[^a-zA-Z0-9@._-]/g,
 
-            /[^a-zA-Z0-9@._-]/g,
+        "_"
 
-            "_"
-
-          )
-
-        : "unknown-player";
+      );
 
       const path =
 
@@ -5265,29 +7111,31 @@ async function saveAnalysis() {
 
           {
 
-            cacheControl: "3600",
+            cacheControl:"3600",
 
-            upsert: false,
+            upsert:false,
 
             contentType:
+
               recordedBlob.type.split(";")[0] ||
+
               "video/webm"
 
           }
 
         );
 
-      if (upload.error) {
+      if(upload.error){
 
         const duplicate =
 
           /already exists|duplicate/i.test(
 
-            upload.error.message || ""
+            upload.error.message||""
 
           );
 
-        if (!duplicate) {
+        if(!duplicate){
 
           throw upload.error;
 
@@ -5301,7 +7149,7 @@ async function saveAnalysis() {
 
         .getPublicUrl(path);
 
-      if (!publicUrl.data?.publicUrl) {
+      if(!publicUrl.data?.publicUrl){
 
         throw new Error(
 
@@ -5321,11 +7169,11 @@ async function saveAnalysis() {
 
       saveState.uploaded = true;
 
-      log("Video uploaded.");
+      log("Three-dart visit video uploaded.");
 
     }
 
-    if (!saveState.inserted) {
+    if(!saveState.inserted){
 
       const existing = await client
 
@@ -5333,17 +7181,17 @@ async function saveAnalysis() {
 
         .select("*")
 
-        .eq("throw_id", throwId)
+        .eq("throw_id",throwId)
 
         .limit(1);
 
-      if (existing.error) {
+      if(existing.error){
 
         throw existing.error;
 
       }
 
-      if (existing.data?.length) {
+      if(existing.data?.length){
 
         saveState.analysisId =
 
@@ -5357,7 +7205,7 @@ async function saveAnalysis() {
 
         log("Existing analysis record recovered.");
 
-      } else {
+      }else{
 
         const insert = await client
 
@@ -5367,7 +7215,7 @@ async function saveAnalysis() {
 
           .select();
 
-        if (insert.error) {
+        if(insert.error){
 
           const schemaError = [
 
@@ -5377,7 +7225,7 @@ async function saveAnalysis() {
 
           ].includes(insert.error.code);
 
-          if (!schemaError) {
+          if(!schemaError){
 
             throw insert.error;
 
@@ -5387,27 +7235,27 @@ async function saveAnalysis() {
 
           const coreRow = {
 
-            Player_Email: row.Player_Email,
+            Player_Email:row.Player_Email,
 
-            video_url: row.video_url,
+            video_url:row.video_url,
 
-            session_id: row.session_id,
+            session_id:row.session_id,
 
-            throw_id: row.throw_id,
+            throw_id:row.throw_id,
 
-            processing_status: row.processing_status,
+            processing_status:row.processing_status,
 
-            analysis_success: row.analysis_success,
+            analysis_success:row.analysis_success,
 
-            failure_reason: row.failure_reason,
+            failure_reason:row.failure_reason,
 
-            technique_score: row.technique_score,
+            technique_score:row.technique_score,
 
-            main_issue: row.main_issue,
+            main_issue:row.main_issue,
 
-            confidence_score: row.confidence_score,
+            confidence_score:row.confidence_score,
 
-            status: row.status
+            status:row.status
 
           };
 
@@ -5419,7 +7267,7 @@ async function saveAnalysis() {
 
             .select();
 
-          if (fallback.error) {
+          if(fallback.error){
 
             throw fallback.error;
 
@@ -5435,7 +7283,7 @@ async function saveAnalysis() {
 
             null;
 
-        } else {
+        }else{
 
           saveState.analysisId =
 
@@ -5455,7 +7303,7 @@ async function saveAnalysis() {
 
     }
 
-    if (!saveState.synced) {
+    if(!saveState.synced){
 
       progress(
 
@@ -5491,30 +7339,33 @@ async function saveAnalysis() {
 
     );
 
-    if (!saveState.detailed) {
+    if(!saveState.detailed){
 
-      saveStatus.style.color = "#ffb547";
+      saveStatus.style.color = "#ffca65";
 
       saveStatus.textContent =
+
         "Core results saved. Some detailed database fields are unavailable.";
 
-    } else if (saveState.glideSkipped) {
+    }else if(saveState.glideSkipped){
 
-      saveStatus.style.color = "#ffb547";
+      saveStatus.style.color = "#ffca65";
 
       saveStatus.textContent =
+
         "Saved to Supabase. Glide row ID was not supplied.";
 
-    } else {
+    }else{
 
       saveStatus.style.color = "#38dfa0";
 
       saveStatus.textContent =
-        "Video and analysis saved successfully.";
+
+        "Visit video and analysis saved successfully.";
 
     }
 
-  } catch (error) {
+  }catch(error){
 
     progress(
 
@@ -5540,7 +7391,7 @@ async function saveAnalysis() {
 
     show("retrySaveBtn");
 
-  } finally {
+  }finally{
 
     saving = false;
 
@@ -5551,12 +7402,12 @@ async function saveAnalysis() {
 }
 
 /* =====================================================
-   RECORD ANOTHER THROW
+   RECORD ANOTHER VISIT
 ===================================================== */
 
-async function reset() {
+async function reset(){
 
-  if (saving || phase === "ANALYZING") return;
+  if(saving || phase==="ANALYZING")return;
 
   countdownToken++;
 
@@ -5596,13 +7447,19 @@ async function reset() {
 
   saveState = null;
 
-  detectedAt = null;
+  detectedThrows = [];
 
   detectedArm = null;
+
+  lastThrowTime = -Infinity;
+
+  lastThrowDetectedAt = null;
 
   trackers = newTrackers();
 
   throwId = null;
+
+  recordingDuration = 0;
 
   video.pause();
 
@@ -5610,13 +7467,15 @@ async function reset() {
 
   clearOverlay();
 
-  text("recordingTime", "0.0 s");
+  updateVisitCounter(0,false);
 
-  text("throwStatus", "Waiting");
+  text("recordingTime","0.0 s");
 
-  text("saveStatus", "");
+  text("throwStatus","Waiting");
 
-  progress(0, "Preparing", "");
+  text("saveStatus","");
+
+  progress(0,"Preparing","");
 
   await startCamera(cameraFacing);
 
@@ -5630,7 +7489,7 @@ rearCameraBtn.addEventListener(
 
   "click",
 
-  () => switchCamera("environment")
+  ()=>switchCamera("environment")
 
 );
 
@@ -5638,7 +7497,7 @@ frontCameraBtn.addEventListener(
 
   "click",
 
-  () => switchCamera("user")
+  ()=>switchCamera("user")
 
 );
 
@@ -5646,7 +7505,7 @@ $("cameraBtn").addEventListener(
 
   "click",
 
-  () => startCamera(cameraFacing)
+  ()=>startCamera(cameraFacing)
 
 );
 
@@ -5670,7 +7529,7 @@ stopBtn.addEventListener(
 
   "click",
 
-  () => stopRecording("Manually stopped")
+  ()=>stopRecording("Manually stopped")
 
 );
 
@@ -5698,13 +7557,9 @@ $("retrySaveBtn").addEventListener(
 
 );
 
-video.addEventListener("play", () => {
+video.addEventListener("play",()=>{
 
-  if (
-
-    ["RECORDED", "RESULTS"].includes(phase)
-
-  ) {
+  if(["RECORDED","RESULTS"].includes(phase)){
 
     clearOverlay();
 
@@ -5716,11 +7571,11 @@ document.addEventListener(
 
   "visibilitychange",
 
-  () => {
+  ()=>{
 
-    if (!document.hidden) return;
+    if(!document.hidden)return;
 
-    if (phase === "COUNTDOWN") {
+    if(phase==="COUNTDOWN"){
 
       countdownToken++;
 
@@ -5732,7 +7587,7 @@ document.addEventListener(
 
     }
 
-    if (phase === "RECORDING") {
+    if(phase==="RECORDING"){
 
       stopRecording(
 
@@ -5746,11 +7601,11 @@ document.addEventListener(
 
 );
 
-window.addEventListener("error", event => {
+window.addEventListener("error",event=>{
 
   log(
 
-    `JavaScript error: ${event.message || "Unknown error"}`
+    `JavaScript error: ${event.message||"Unknown error"}`
 
   );
 
@@ -5760,11 +7615,11 @@ window.addEventListener(
 
   "unhandledrejection",
 
-  event => {
+  event=>{
 
     log(
 
-      `Unhandled error: ${event.reason?.message || event.reason}`
+      `Unhandled error: ${event.reason?.message||event.reason}`
 
     );
 
@@ -5772,25 +7627,19 @@ window.addEventListener(
 
 );
 
-window.addEventListener("pagehide", () => {
+window.addEventListener("pagehide",()=>{
 
   countdownToken++;
 
   clearInterval(timer);
 
-  if (
+  if(recorder && recorder.state!=="inactive"){
 
-    recorder &&
-
-    recorder.state !== "inactive"
-
-  ) {
-
-    try {
+    try{
 
       recorder.stop();
 
-    } catch (error) {}
+    }catch(error){}
 
   }
 
@@ -5798,13 +7647,13 @@ window.addEventListener("pagehide", () => {
 
   revokeRecording();
 
-  if (poseLandmarker) {
+  if(poseLandmarker){
 
-    try {
+    try{
 
       poseLandmarker.close();
 
-    } catch (error) {}
+    }catch(error){}
 
   }
 
@@ -5814,9 +7663,9 @@ window.addEventListener("pagehide", () => {
 
 });
 
-window.addEventListener("pageshow", event => {
+window.addEventListener("pageshow",event=>{
 
-  if (event.persisted) {
+  if(event.persisted){
 
     location.reload();
 
@@ -5828,11 +7677,15 @@ window.addEventListener("pageshow", event => {
    STARTUP
 ===================================================== */
 
-function initialize() {
+function initialize(){
 
-  log("DARTIQ CORE Vision V22 startup.");
+  log("DARTIQ CORE Vision V23 startup.");
+
+  log("Three-dart visit detection enabled.");
 
   status("Starting smartphone camera...");
+
+  updateVisitCounter(0,false);
 
   updateCameraControls();
 
@@ -5840,7 +7693,7 @@ function initialize() {
 
   loadVision();
 
-  loadDatabase().catch(error => {
+  loadDatabase().catch(error=>{
 
     log(
 
@@ -5852,7 +7705,7 @@ function initialize() {
 
 }
 
-if (document.readyState === "loading") {
+if(document.readyState==="loading"){
 
   document.addEventListener(
 
@@ -5860,11 +7713,11 @@ if (document.readyState === "loading") {
 
     initialize,
 
-    { once: true }
+    {once:true}
 
   );
 
-} else {
+}else{
 
   initialize();
 
