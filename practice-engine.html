@@ -729,12 +729,16 @@ const selectedKeithPractice = get(
   "practiceid"
 ).trim().toUpperCase();
 
+const requestedDrill=get("drill","recommendedDrill","practice");
 const drill =
+  (/^level\s+elbow\s+builder$/i.test(requestedDrill) ? "Level Elbow Builder" : "") ||
   keithPracticeNames[selectedKeithPractice] ||
-  get("drill", "practice") ||
+  requestedDrill ||
   "501 Focused Practice";
 const mainIssue=get("mainIssue","focus");
-const focus=get("focus","mainIssue");
+const focusRaw=get("focus");
+const focus=focusRaw && focusRaw!=="FOCUS" ? focusRaw : mainIssue;
+const elbowBuilder=/^level elbow builder$/i.test(drill.trim());
 const doubleTrouble=drill.toLowerCase().includes("double trouble");
 
 const saveWebhook =
@@ -948,7 +952,10 @@ function showScreen(number){
 
 let mode="dartboard";
 let input="";
-let remaining=doubleTrouble?27:501;
+const elbowRounds=Math.max(1,Math.min(100,Number.parseInt(get("rounds"),10)||6));
+const elbowPlannedDarts=elbowRounds*15+9;
+let elbowHits=0;
+let remaining=elbowBuilder?elbowPlannedDarts:doubleTrouble?27:501;
 let visit=1;
 let totalPoints=0;
 let totalDarts=0;
@@ -1564,7 +1571,7 @@ async function saveSession() {
  
 // DARTIQ XP SYSTEM V1
 
-const trainingAverage = average();
+const trainingAverage = elbowBuilder ? 0 : average();
 
 let xpEarned = 50; // Completed training
 
@@ -1611,15 +1618,16 @@ const actualPlayerName =
     coachAdvice: coaching.coachAdvice,
     successTarget: coaching.successTarget,
     nextAction: coaching.nextAction,
-    practiceType: "501",
+    practiceType: elbowBuilder ? "TARGET_HITS" : "501",
     status: "completed",
-    startingScore: 501,
+    startingScore: elbowBuilder ? elbowPlannedDarts : 501,
     remainingScore: remaining,
+    ...(elbowBuilder ? {targetHits: elbowHits, targetSegment: 20, plannedDarts: elbowPlannedDarts, hitPercentage: totalDarts ? Number((elbowHits/totalDarts*100).toFixed(2)) : 0} : {}),
     totalPoints,
     totalDarts,
-    average: Number(average().toFixed(2)),
-    first9Points: first9.first9Points,
-    first9Average: first9.first9Average,
+    average: elbowBuilder ? 0 : Number(average().toFixed(2)),
+    first9Points: elbowBuilder ? 0 : first9.first9Points,
+    first9Average: elbowBuilder ? 0 : first9.first9Average,
     totalVisits: visits.length,
     count100,
     count140,
@@ -2113,6 +2121,47 @@ async function confirmDoubleTrouble(){
   updateStats();
 }
 
+/* Level Elbow Builder: target accuracy, not 501. */
+if(elbowBuilder){
+  const baseSegment=segment;
+  segment=function(inner,outer,start,end,color,num,mult,label){
+    baseSegment(inner,outer,start,end,color,num,mult,label);
+    if(num===20){svg.lastElementChild.setAttribute("stroke","#39a9ff");svg.lastElementChild.setAttribute("stroke-width","2");}
+  };
+  $("modeTabs").classList.add("hidden");
+  $("checkoutSuggestion").previousElementSibling.textContent="TARGET";
+  $("boardVisitScore").previousElementSibling.textContent="CURRENT VISIT HITS";
+  const baseDisplay=updateDartDisplay;
+  updateDartDisplay=function(){baseDisplay();put("boardVisitScore",currentDarts.filter(d=>d.number===20).length);};
+  updateStats=function(){
+    put("labLeg",totalDarts>=elbowRounds*15?"PRESSURE VISITS":"ROUND "+(Math.floor(totalDarts/15)+1)+" / "+elbowRounds);
+    put("labTarget","LEVEL ELBOW BUILDER");put("visitNumber","VISIT "+Math.min(visit,elbowPlannedDarts/3));
+    put("remainingLabel","DARTS LEFT");put("remaining",remaining);
+    put("labLegsLabel","TARGET HITS");put("legsWon",elbowHits);put("checkoutSuggestion","20 SEGMENT");
+  };
+  confirmVisit=function(){
+    if(completed||saving)return;
+    if(currentDarts.length!==3){message("Record all three darts, including misses.");return;}
+    const darts=currentDarts.map(d=>({...d}));const hits=darts.filter(d=>d.number===20).length;
+    const raw=darts.reduce((sum,d)=>sum+d.score,0);const before=remaining;
+    elbowHits+=hits;totalDarts+=3;totalPoints+=raw;remaining=Math.max(0,elbowPlannedDarts-totalDarts);
+    visits.push({visitNumber:visit++,score:raw,targetHits:hits,target:20,dartsThrown:3,bust:false,remainingBefore:before,remainingAfter:remaining,darts,createdAt:new Date().toISOString()});
+    resetVisit();completed=remaining===0;updateStats();updateVisitHistory();
+    message(hits+" / 3 target hits. Hold your finish for two seconds.");
+    speakText(hits+" target hits. Hold your finish.");
+    if(completed){$("confirmButton").disabled=true;put("finishButton","VIEW PERFORMANCE RESULTS");put("finishMessage","Training complete. View your results.");}
+  };
+  createHistory=function(id){const root=$(id);root.replaceChildren();if(!visits.length){root.textContent="No visits recorded.";return;}for(const v of [...visits].reverse()){const row=document.createElement("div");row.className="history-row";row.textContent="Visit "+v.visitNumber+" • "+v.targetHits+" / 3 target hits";root.append(row);}};
+  populateResults=function(){
+    const values={resultAverage:["Target accuracy",totalDarts?(elbowHits/totalDarts*100).toFixed(1)+"%":"0%"],resultDarts:["Darts thrown",totalDarts],resultVisits:["Visits",visits.length],resultRemaining:["Darts left",remaining],resultPoints:["Target hits",elbowHits]};
+    for(const id of ["result100","result140","result180","resultCheckout","resultLegs"])$(id).closest(".result-tile").style.display="none";
+    for(const [id,[label,value]] of Object.entries(values)){put(id,value);$(id).closest(".result-tile").querySelector("small").textContent=label.toUpperCase();}
+    put("resultTitle","LEVEL ELBOW BUILDER");put("resultDescription","Target accuracy and release consistency practice.");put("resultStatus",finishedManually?"SESSION FINISHED":"TRAINING COMPLETE");put("resultStatusDescription","Routine quality is not measured by board scoring.");createHistory("resultHistory");
+  };
+  updateStats();drawBoard();updateVisitHistory();message("Aim at the 20 segment. Record each dart.");
+}
+
+
 /* INITIALIZATION */
 
 if(doubleTrouble){
@@ -2230,7 +2279,7 @@ function matchesKeithRange(value,range){
 
 function calculateKeithGrade(){
 
-  if(!completed || finishedManually){
+  if(elbowBuilder || !completed || finishedManually){
     return null;
   }
 
@@ -2428,7 +2477,7 @@ renderKeithGrading();
     practiceID === "KAG-ATC-001" ||
     /around the clock/i.test(drill);
 
-  if (!isAroundTheClock) return;
+  if (elbowBuilder || !isAroundTheClock) return;
 
   let target = 1;
   let cleared = 0;
@@ -2647,7 +2696,7 @@ renderKeithGrading();
     practiceID === "KAG-B27-001" ||
     /bob.?s\s*27/i.test(drill);
 
-  if (!isBobs27) return;
+  if (elbowBuilder || !isBobs27) return;
 
   let target = 1;
   let highestWedge = 0;
@@ -3041,7 +3090,7 @@ renderKeithGrading();
         drill.trim().toLowerCase()
     );
 
-  if (!practice) return;
+  if (elbowBuilder || !practice) return;
 
   const type = practice.type;
 
@@ -4111,7 +4160,7 @@ renderKeithGrading();
         drill.trim().toLowerCase()
     );
 
-  if (!selected) return;
+  if (elbowBuilder || !selected) return;
 
   const selectedID =
     Object.keys(configurations).find(
@@ -4774,6 +4823,7 @@ renderKeithGrading();
   };
 
 })();
+
 </script>
 </body>
 </html>
