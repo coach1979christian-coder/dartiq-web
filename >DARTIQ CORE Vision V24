@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06111d">
-<title>DARTIQ CORE Vision V24</title>
+<title>DARTIQ CORE Vision V25</title>
 
 <style>
 :root{
@@ -77,14 +77,14 @@ h1{
   border:1px solid var(--border);
   border-radius:15px;
   background:#000;
-  min-height:230px;
+  min-height:160px;
 }
 
 video{
   display:block;
   width:100%;
-  min-height:230px;
-  max-height:65dvh;
+  min-height:160px;
+  max-height:42dvh;
   object-fit:contain;
   background:#000;
 }
@@ -525,7 +525,7 @@ footer{
 
 <div class="brand">DARTIQ</div>
 
-<div class="eyebrow">CORE VISION TECHNOLOGY</div>
+<div class="eyebrow">CORE VISION TECHNOLOGY · V25</div>
 
 <h1>AI Throw Analysis</h1>
 
@@ -558,6 +558,7 @@ footer{
 
 </div>
 
+<div id="primaryActions" style="display:flex;flex-direction:column;gap:0;margin-bottom:8px">
 <button id="recordBtn" disabled>
   RECORD THREE DARTS
 </button>
@@ -570,6 +571,7 @@ footer{
   GET AI THROW ANALYSIS
 </button>
 
+</div>
 <div class="camera-controls" id="cameraControls">
 
   <button
@@ -867,7 +869,7 @@ footer{
 </details>
 
 <footer>
-  DARTIQ · CORE VISION V24 · THREE-DART ANALYSIS
+  DARTIQ · CORE VISION V25 · THREE-DART ANALYSIS
 </footer>
 
 </main>
@@ -876,7 +878,7 @@ footer{
 "use strict";
 
 /* =====================================================
-   DARTIQ CORE VISION V24
+   DARTIQ CORE VISION V25
    THREE-DART VISIT RECORDING
    INDIVIDUAL THROW ANALYSIS
    THROW CONSISTENCY
@@ -4630,7 +4632,9 @@ function analyzeCandidate(candidate){
 
   }
 
-  const elbowMovement = range(elbowOffsets);
+  // Measure elbow drift during delivery, excluding the late natural follow-through.
+  const deliveryOffsets = motion.filter(item=>item.time<=peak.time).map(item=>relative(item.arm.elbow,item.arm.shoulder,scale));
+  const elbowMovement = range(deliveryOffsets);
 
   const shoulderMovement = range(shoulderOffsets);
 
@@ -4748,7 +4752,7 @@ function analyzeCandidate(candidate){
 
     TARGETS.elbowMovement,
 
-    250
+    120
 
   );
 
@@ -4782,7 +4786,7 @@ function analyzeCandidate(candidate){
 
   );
 
-  const angleScore = rounded(
+  const angleScore = Number.isFinite(elbowAngle) ? rounded(
 
     clamp(
 
@@ -4794,7 +4798,7 @@ function analyzeCandidate(candidate){
 
     )
 
-  );
+  ) : null;
 
   const tempoDeviation = Math.max(
 
@@ -5694,7 +5698,7 @@ function coaching(m,throws,consistency){
 
     observation:
 
-      `Average elbow movement was approximately ${m.elbowMovement}% of measured torso length.`,
+      `Average delivery-phase elbow movement was approximately ${m.elbowMovement}% of measured torso length.`,
 
     advice:
 
@@ -6743,7 +6747,7 @@ function buildRow(r,videoUrl){
 
   const summary = [
 
-    `DARTIQ CORE Vision V24.`,
+    `DARTIQ CORE Vision V25.`,
 
     `Throws analyzed: ${r.throws.length}/3.`,
 
@@ -7679,7 +7683,7 @@ window.addEventListener("pageshow",event=>{
 
 function initialize(){
 
-  log("DARTIQ CORE Vision V24 startup.");
+  log("DARTIQ CORE Vision V25 startup.");
 
   log("Three-dart visit detection enabled.");
 
