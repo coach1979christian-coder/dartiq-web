@@ -1484,10 +1484,6 @@ function finishPractice(){
       return;
     }
 
-    if(!confirm(
-      "Finish training and view performance results?"
-    ))return;
-
     completed=true;
     finishedManually=true;
   }
@@ -2332,6 +2328,14 @@ function renderKeithGrading(){
     return;
   }
 
+  const availableGrades = keithGrades.filter(grade => {
+    const range = String(grade.range || "").trim();
+    return /\d/.test(range) && !/^(?:not available|n\/a|none|null|undefined)$/i.test(range);
+  });
+  if(elbowBuilder || !availableGrades.length){
+    $("keithPerformanceGrade")?.remove();
+    return;
+  }
   if($("keithPerformanceGrade"))return;
 
   const card = document.createElement("div");
@@ -2391,7 +2395,7 @@ function renderKeithGrading(){
 
   card.appendChild(description);
 
-  keithGrades.forEach(grade => {
+  availableGrades.forEach(grade => {
 
     const active = achieved &&
       achieved.name === grade.name;
