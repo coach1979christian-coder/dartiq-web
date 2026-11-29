@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06111d">
-<title>DARTIQ CORE Vision V25</title>
+<title>DARTIQ CORE Vision V26</title>
 
 <style>
 :root{
@@ -525,7 +525,7 @@ footer{
 
 <div class="brand">DARTIQ</div>
 
-<div class="eyebrow">CORE VISION TECHNOLOGY · V25</div>
+<div class="eyebrow">CORE VISION TECHNOLOGY · V26</div>
 
 <h1>AI Throw Analysis</h1>
 
@@ -869,7 +869,7 @@ footer{
 </details>
 
 <footer>
-  DARTIQ · CORE VISION V25 · THREE-DART ANALYSIS
+  DARTIQ · CORE VISION V26 · THREE-DART ANALYSIS
 </footer>
 
 </main>
@@ -878,7 +878,7 @@ footer{
 "use strict";
 
 /* =====================================================
-   DARTIQ CORE VISION V25
+   DARTIQ CORE VISION V26
    THREE-DART VISIT RECORDING
    INDIVIDUAL THROW ANALYSIS
    THROW CONSISTENCY
@@ -1011,7 +1011,7 @@ const TARGETS = {
 
   tempoMax:650,
 
-  elbowMovement:0.12,
+  elbowMovement:0.25,
 
   shoulderMovement:0.08,
 
@@ -4752,7 +4752,7 @@ function analyzeCandidate(candidate){
 
     TARGETS.elbowMovement,
 
-    120
+    80
 
   );
 
@@ -4830,15 +4830,15 @@ function analyzeCandidate(candidate){
 
     [tempoScore,.15],
 
-    [elbowMovementScore,.20],
+    [elbowMovementScore,.10],
 
     [shoulderMovementScore,.10],
 
     [headStabilityScore,.10],
 
-    [bodyStabilityScore,.15],
+    [bodyStabilityScore,.20],
 
-    [followThroughScore,.15]
+    [followThroughScore,.20]
 
   ].filter(part=>Number.isFinite(part[0]));
 
@@ -5646,7 +5646,7 @@ async function scanRecordedVideo(){
 
 function coaching(m,throws,consistency){
 
-  if(!m){
+  if(!m || throws.length<CONFIG.targetThrows){
 
     return {
 
@@ -5692,7 +5692,9 @@ function coaching(m,throws,consistency){
 
   }
 
-  add(m.elbowMovementScore,{
+  const elbowVariation = consistency?.metrics?.find(item=>item.key==="elbowMovement");
+  const elbowEvidence = throws.length===CONFIG.targetThrows && Number.isFinite(elbowVariation?.score) && elbowVariation.score<70 && Number.isFinite(m.elbowMovementScore) && m.elbowMovementScore<80;
+  add(elbowEvidence ? Math.max(m.elbowMovementScore,elbowVariation.score) : null,{
 
     mainIssue:"Elbow Movement",
 
@@ -5708,7 +5710,7 @@ function coaching(m,throws,consistency){
 
     why:
 
-      "Develops awareness of elbow movement and repeatable mechanics.",
+      "Develops awareness of variable elbow movement and repeatable mechanics.",
 
     focus:"Elbow stability"
 
@@ -5824,7 +5826,8 @@ function coaching(m,throws,consistency){
 
   });
 
-  add(m.angleScore,{
+  const angleVariation = consistency?.metrics?.find(item=>item.key==="elbowAngle");
+  add(throws.length===CONFIG.targetThrows && Number.isFinite(angleVariation?.score) && angleVariation.score<70 ? Math.max(m.angleScore ?? 100,angleVariation.score) : null,{
 
     mainIssue:"Elbow Angle",
 
@@ -5874,7 +5877,7 @@ function coaching(m,throws,consistency){
 
     };
 
-    add(consistency.score,{
+    add(consistency.score<80 && weakest.score<70 ? consistency.score : null,{
 
       mainIssue:"Inconsistent Throw Mechanics",
 
@@ -5926,7 +5929,7 @@ function coaching(m,throws,consistency){
 
     selected = {
 
-      mainIssue:"No major issue in measured cues",
+      mainIssue:"No Significant Technical Issue",
 
       observation:
 
@@ -6747,7 +6750,7 @@ function buildRow(r,videoUrl){
 
   const summary = [
 
-    `DARTIQ CORE Vision V25.`,
+    `DARTIQ CORE Vision V26.`,
 
     `Throws analyzed: ${r.throws.length}/3.`,
 
@@ -7683,7 +7686,7 @@ window.addEventListener("pageshow",event=>{
 
 function initialize(){
 
-  log("DARTIQ CORE Vision V25 startup.");
+  log("DARTIQ CORE Vision V26 startup.");
 
   log("Three-dart visit detection enabled.");
 
