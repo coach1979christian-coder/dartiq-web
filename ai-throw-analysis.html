@@ -648,12 +648,7 @@ body{padding:8px 8px 12px}.page{max-width:540px}header{padding:4px 0 8px;margin-
   </div>
 </details>
 
-<a
-  class="next-training"
-  href="https://dartiq-core-vision-kqwm.glide.page/dl/6b2fc7"
-  target="_top"
-  rel="noopener">
-  Go to AI Training →
+
 </a>
 
 <footer>DARTIQ CORE VISION</footer>
@@ -1211,8 +1206,7 @@ separatePanel('Recommended training',['cardDrill','cardFocus','cardWhy','cardImp
 if(!advice)document.getElementById('coachPanel').hidden=true;
 if(!hasKeith)document.getElementById('keithMethodology').hidden=true;
 const videoPanel=document.getElementById('video').closest('details');document.getElementById('keithMethodology').after(videoPanel);
-const link=document.querySelector('.next-training');link.textContent='START AI TRAINING';
-const trainingUrl=getValue('trainingUrl','training_url');if(trainingUrl){try{const u=new URL(trainingUrl,location.href);if(u.protocol==='https:')link.href=u.href;}catch(e){}}
+
 // One top-level panel at a time; nested report details remain independent.
 const panels=[...document.querySelectorAll('main.page > details')];for(const panel of panels){panel.open=false;panel.addEventListener('toggle',()=>{if(panel.open)for(const other of panels)if(other!==panel)other.open=false;});}
 </script>
