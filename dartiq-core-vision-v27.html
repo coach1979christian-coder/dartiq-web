@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06111d">
-<title>DARTIQ CORE Vision V26</title>
+<title>DARTIQ CORE Vision V27</title>
 
 <style>
 :root{
@@ -525,7 +525,7 @@ footer{
 
 <div class="brand">DARTIQ</div>
 
-<div class="eyebrow">CORE VISION TECHNOLOGY · V26</div>
+<div class="eyebrow">CORE VISION TECHNOLOGY · V27</div>
 
 <h1>AI Throw Analysis</h1>
 
@@ -869,7 +869,7 @@ footer{
 </details>
 
 <footer>
-  DARTIQ · CORE VISION V26 · THREE-DART ANALYSIS
+  DARTIQ · CORE VISION V27 · THREE-DART ANALYSIS
 </footer>
 
 </main>
@@ -878,7 +878,7 @@ footer{
 "use strict";
 
 /* =====================================================
-   DARTIQ CORE VISION V26
+   DARTIQ CORE VISION V27
    THREE-DART VISIT RECORDING
    INDIVIDUAL THROW ANALYSIS
    THROW CONSISTENCY
@@ -979,19 +979,19 @@ const CONFIG = {
 
   motionThreshold:0.45,
 
-  angleChange:20,
+  angleChange:25,
 
-  extensionChange:0.06,
+  extensionChange:0.08,
 
-  minimumThrowGap:0.55,
+  minimumThrowGap:0.85,
 
-  minimumLoadedFrames:2,
+  minimumLoadedFrames:3,
 
   loadedAngle:125,
 
   rearmAngle:120,
 
-  loadedDuration:0.10,
+  loadedDuration:0.20,
 
   maximumLoadedDuration:3.5,
 
@@ -1158,7 +1158,8 @@ function newTracker(){
 
     lastDetection:-Infinity,
 
-    peakSpeed:0
+    peakSpeed:0,
+    pending:null
 
   };
 
@@ -3215,6 +3216,8 @@ function updateArmTracker(tracker,current){
 
     tracker.state = "WAITING";
 
+    tracker.pending = null;
+
     tracker.loaded = null;
 
     tracker.loadedFrames = 0;
@@ -3240,6 +3243,30 @@ function updateArmTracker(tracker,current){
   current.speed = speed;
 
   current.angleVelocity = angleVelocity;
+
+  if(tracker.state==="VERIFY_FINISH"){
+    const pending = tracker.pending;
+    if(!pending || current.time-pending.time>0.85 ||
+       current.angle<pending.loadedAngle+12){
+      tracker.state="WAITING";
+      tracker.pending=null;
+      tracker.loaded=null;
+      tracker.loadedFrames=0;
+      tracker.loadedSince=null;
+      return null;
+    }
+    if(current.angle>=pending.loadedAngle+25 &&
+       current.extension>=pending.loadedExtension+0.07){
+      pending.finishFrames++;
+    }
+    if(current.time-pending.time>=0.15 && pending.finishFrames>=2){
+      tracker.state="FOLLOW_THROUGH";
+      tracker.lastDetection=current.time;
+      tracker.pending=null;
+      return pending;
+    }
+    return null;
+  }
 
   if(tracker.state==="FOLLOW_THROUGH"){
 
@@ -3272,7 +3299,7 @@ function updateArmTracker(tracker,current){
 
   if(tracker.state==="WAITING"){
 
-    if(current.angle<=CONFIG.loadedAngle){
+    if(current.angle<=CONFIG.loadedAngle && current.wrist.y<=0.15){
 
       if(tracker.loadedSince===null){
 
@@ -3407,9 +3434,9 @@ function updateArmTracker(tracker,current){
 
       };
 
-      tracker.state = "FOLLOW_THROUGH";
-
-      tracker.lastDetection = current.time;
+      tracker.pending = {...event, loadedAngle:tracker.loaded.angle,
+        loadedExtension:tracker.loaded.extension, finishFrames:0};
+      tracker.state = "VERIFY_FINISH";
 
       tracker.loaded = null;
 
@@ -3419,7 +3446,7 @@ function updateArmTracker(tracker,current){
 
       tracker.peakSpeed = 0;
 
-      return event;
+      return null;
 
     }
 
@@ -4120,8 +4147,11 @@ function finalizeRecording(){
 
   text("hint","Review your recorded visit.");
 
-  show("analyzeBtn");
-
+  if(detectedThrows.length===CONFIG.targetThrows){
+    show("analyzeBtn");
+  }else{
+    hide("analyzeBtn");
+  }
   show("retakeBtn");
 
   analyzeBtn.disabled = false;
@@ -4134,7 +4164,7 @@ function finalizeRecording(){
 
       ? "Three-dart visit captured. Get your AI analysis."
 
-      : `${recordingStopReason}. Analysis will review the recorded movements.`,
+      : `${recordingStopReason}. Three validated movements are required. Record another visit.`,
 
     detectedThrows.length===CONFIG.targetThrows
 
@@ -4453,6 +4483,7 @@ function matchLiveEvents(candidates,events){
     const available = candidates.filter(candidate=>
 
       candidate.side===event.side &&
+      Math.abs(candidate.loaded.time-event.loadedTime)<=0.75 &&
 
       Math.abs(candidate.peak.time-event.time)<=.65 &&
 
@@ -4977,72 +5008,6 @@ function analyzeVisit(frames){
       detectedThrows
 
     );
-
-    const remaining = candidates.filter(candidate=>
-
-      !selected.some(existing=>
-
-        Math.abs(
-
-          existing.peak.time-candidate.peak.time
-
-        )<CONFIG.minimumThrowGap
-
-      )
-
-    );
-
-    if(selected.length<CONFIG.targetThrows){
-
-      const additional = selectDistinctCandidates(remaining);
-
-      for(const candidate of additional){
-
-        if(selected.length>=CONFIG.targetThrows){
-
-          break;
-
-        }
-
-        const overlaps = selected.some(existing=>{
-
-          const gap = Math.abs(
-
-            existing.peak.time-candidate.peak.time
-
-          );
-
-          if(gap<CONFIG.minimumThrowGap)return true;
-
-          const earlier =
-
-            existing.peak.time<candidate.peak.time
-
-              ? existing
-
-              : candidate;
-
-          const later =
-
-            earlier===existing
-
-              ? candidate
-
-              : existing;
-
-          return later.loaded.time<=earlier.peak.time;
-
-        });
-
-        if(!overlaps){
-
-          selected.push(candidate);
-
-        }
-
-      }
-
-    }
 
     selected.sort(
 
@@ -5991,6 +5956,8 @@ async function runAnalysis(){
 
     !recordedBlob ||
 
+    detectedThrows.length!==CONFIG.targetThrows ||
+
     !modelReady
 
   ){
@@ -6115,6 +6082,17 @@ async function runAnalysis(){
 
     await sleep(30);
 
+    if(throws.length!==CONFIG.targetThrows ||
+       throws.some(item=>!Number.isFinite(item.techniqueScore))){
+      phase="RECORDED";
+      hide("analysisPanel");
+      hide("analyzeBtn");
+      show("instructions");
+      updateVisitCounter(throws.length,false);
+      badge("RECORD AGAIN");
+      status("Three measurable throwing movements are required. Record another visit with your throwing arm visible.","error");
+      return;
+    }
     const movement = aggregateThrows(throws);
 
     const consistency = calculateConsistency(throws);
@@ -6750,7 +6728,7 @@ function buildRow(r,videoUrl){
 
   const summary = [
 
-    `DARTIQ CORE Vision V26.`,
+    `DARTIQ CORE Vision V27.`,
 
     `Throws analyzed: ${r.throws.length}/3.`,
 
@@ -7686,7 +7664,7 @@ window.addEventListener("pageshow",event=>{
 
 function initialize(){
 
-  log("DARTIQ CORE Vision V26 startup.");
+  log("DARTIQ CORE Vision V27 startup.");
 
   log("Three-dart visit detection enabled.");
 
