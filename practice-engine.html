@@ -731,14 +731,25 @@ const selectedKeithPractice = get(
 
 const requestedDrill=get("drill","recommendedDrill","practice");
 const drill =
-  (/^level\s+elbow\s+builder$/i.test(requestedDrill) ? "Level Elbow Builder" : "") ||
+  (/^(?:level\s+elbow\s+builder|body stability|full extension lane|release timing|consistency builder|video setup check)$/i.test(requestedDrill.trim()) ? requestedDrill.trim() : "") ||
   keithPracticeNames[selectedKeithPractice] ||
-  requestedDrill ||
-  "501 Focused Practice";
+  requestedDrill;
 const mainIssue=get("mainIssue","focus");
 const focusRaw=get("focus");
 const focus=focusRaw && focusRaw!=="FOCUS" ? focusRaw : mainIssue;
 const elbowBuilder=/^level elbow builder$/i.test(drill.trim());
+const bioProfiles={
+ 'body stability':{targets:[20,19,18],visits:3,metric:'2+ hit visits',threshold:2,cue:'Keep your head and torso still.'},
+ 'full extension lane':{targets:[20],visits:5,metric:'Target hits',threshold:2,cue:'Extend naturally toward the target and hold your finish.'},
+ 'release timing':{targets:[20],visits:4,metric:'Same-segment pairs',threshold:2,cue:'Repeat your natural release rhythm.'},
+ 'consistency builder':{targets:[20,19,18],visits:3,metric:'2+ hit visits',threshold:2,cue:'Repeat your routine for every dart.'}
+};
+const bio=bioProfiles[drill.trim().toLowerCase()]||null;
+const setupCheck=/^video setup check$/i.test(drill);
+const bioRounds=Math.max(1,Math.min(30,parseInt(get('rounds'),10)||6));
+const bioPlanned=bio?bioRounds*bio.visits*3:0;
+const targetMode=elbowBuilder||!!bio;
+let bioHits=0,bioQualified=0,bioPairs=0;
 const doubleTrouble=drill.toLowerCase().includes("double trouble");
 
 const saveWebhook =
@@ -1561,13 +1572,13 @@ async function saveSession() {
       "successtarget",
       "target"
     ),
-    nextAction: get("nextAction", "aiNextAction", "after")
+    nextAction: targetMode ? biomechanicsNext() : get("nextAction", "aiNextAction", "after")
   };
 
  
 // DARTIQ XP SYSTEM V1
 
-const trainingAverage = elbowBuilder ? 0 : average();
+const trainingAverage = targetMode ? 0 : average();
 
 let xpEarned = 50; // Completed training
 
@@ -1614,16 +1625,17 @@ const actualPlayerName =
     coachAdvice: coaching.coachAdvice,
     successTarget: coaching.successTarget,
     nextAction: coaching.nextAction,
-    practiceType: elbowBuilder ? "TARGET_HITS" : "501",
+    practiceType: bio ? "BIOMECHANICS_TARGET" : elbowBuilder ? "TARGET_HITS" : "501",
     status: "completed",
-    startingScore: elbowBuilder ? elbowPlannedDarts : 501,
+    startingScore: bio ? bioPlanned : elbowBuilder ? elbowPlannedDarts : 501,
     remainingScore: remaining,
     ...(elbowBuilder ? {targetHits: elbowHits, targetSegment: 20, plannedDarts: elbowPlannedDarts, hitPercentage: totalDarts ? Number((elbowHits/totalDarts*100).toFixed(2)) : 0} : {}),
+    ...(bio ? {targetHits:bioHits,plannedDarts:bioPlanned,hitPercentage:totalDarts?100*bioHits/totalDarts:0,qualifiedVisits:bioQualified,sameSegmentPairs:bioPairs,biomechanicsVerified:false} : {}),
     totalPoints,
     totalDarts,
-    average: elbowBuilder ? 0 : Number(average().toFixed(2)),
-    first9Points: elbowBuilder ? 0 : first9.first9Points,
-    first9Average: elbowBuilder ? 0 : first9.first9Average,
+    average: targetMode ? 0 : Number(average().toFixed(2)),
+    first9Points: targetMode ? 0 : first9.first9Points,
+    first9Average: targetMode ? 0 : first9.first9Average,
     totalVisits: visits.length,
     count100,
     count140,
@@ -2275,7 +2287,7 @@ function matchesKeithRange(value,range){
 
 function calculateKeithGrade(){
 
-  if(elbowBuilder || !completed || finishedManually){
+  if(targetMode || setupCheck || !completed || finishedManually){
     return null;
   }
 
@@ -2332,7 +2344,7 @@ function renderKeithGrading(){
     const range = String(grade.range || "").trim();
     return /\d/.test(range) && !/^(?:not available|n\/a|none|null|undefined)$/i.test(range);
   });
-  if(elbowBuilder || !availableGrades.length){
+  if(targetMode || setupCheck || !availableGrades.length){
     $("keithPerformanceGrade")?.remove();
     return;
   }
@@ -2481,7 +2493,7 @@ renderKeithGrading();
     practiceID === "KAG-ATC-001" ||
     /around the clock/i.test(drill);
 
-  if (elbowBuilder || !isAroundTheClock) return;
+  if (targetMode || setupCheck || !isAroundTheClock) return;
 
   let target = 1;
   let cleared = 0;
@@ -2700,7 +2712,7 @@ renderKeithGrading();
     practiceID === "KAG-B27-001" ||
     /bob.?s\s*27/i.test(drill);
 
-  if (elbowBuilder || !isBobs27) return;
+  if (targetMode || setupCheck || !isBobs27) return;
 
   let target = 1;
   let highestWedge = 0;
@@ -3094,7 +3106,7 @@ renderKeithGrading();
         drill.trim().toLowerCase()
     );
 
-  if (elbowBuilder || !practice) return;
+  if (targetMode || setupCheck || !practice) return;
 
   const type = practice.type;
 
@@ -4164,7 +4176,7 @@ renderKeithGrading();
         drill.trim().toLowerCase()
     );
 
-  if (elbowBuilder || !selected) return;
+  if (targetMode || setupCheck || !selected) return;
 
   const selectedID =
     Object.keys(configurations).find(
@@ -4827,6 +4839,39 @@ renderKeithGrading();
   };
 
 })();
+
+
+/* Dedicated biomechanics engines: board outcomes, not motion measurements. */
+function biomechanicsNext(){
+ if(remaining>0)return "Complete the remaining "+remaining+" darts, then repeat AI Throw Analysis.";
+ if(bio && bioQualified<Math.ceil(visits.length*0.7))return "Repeat "+drill+" with the same routine, then retest your throw.";
+ if(elbowBuilder && elbowHits<10)return "Repeat Level Elbow Builder, then retest your throw.";
+ return "Repeat AI Throw Analysis to assess your mechanics; board results alone cannot verify improvement.";
+}
+if(targetMode){
+ const priorResults=populateResults;
+ populateResults=function(){priorResults();put('resultNextAction',biomechanicsNext());};
+}
+if(bio){
+ remaining=bioPlanned;
+ const target=()=>bio.targets[Math.floor(totalDarts/(bio.visits*3))%bio.targets.length];
+ const hit=d=>d.number===target();
+ const oldSegment=segment;
+ segment=function(...args){oldSegment(...args);if(args[5]===target()){svg.lastElementChild.setAttribute('stroke','#39a9ff');svg.lastElementChild.setAttribute('stroke-width','2');}};
+ $('modeTabs').classList.add('hidden');
+ $('checkoutSuggestion').previousElementSibling.textContent='TARGET';
+ $('boardVisitScore').previousElementSibling.textContent='CURRENT VISIT HITS';
+ const oldDisplay=updateDartDisplay;
+ updateDartDisplay=function(){oldDisplay();put('boardVisitScore',currentDarts.filter(hit).length);};
+ updateStats=function(){put('labLeg','ROUND '+Math.min(bioRounds,Math.floor(totalDarts/(bio.visits*3))+1)+' / '+bioRounds);put('labTarget',drill.toUpperCase());put('visitNumber','VISIT '+Math.min(visit,bioPlanned/3));put('remainingLabel','DARTS LEFT');put('remaining',remaining);put('labLegsLabel','TARGET HITS');put('legsWon',bioHits);put('checkoutSuggestion',target()+' SEGMENT');};
+ const criteria='Proposed board benchmark: at least 2 target hits per visit in 70% of visits. '+bio.cue+' Retest mechanics by video.';
+ put('liveTarget',get('keithtarget','successTarget','target')||criteria);put('resultTarget',get('keithtarget','successTarget','target')||criteria);
+ createHistory=function(id){const root=$(id);root.replaceChildren();if(!visits.length){root.textContent='No visits recorded.';return;}for(const v of [...visits].reverse()){const row=document.createElement('div');row.className='history-row';row.textContent='Visit '+v.visitNumber+' • Target '+v.target+' • '+v.targetHits+'/3 hits';root.append(row);}};
+ confirmVisit=function(){if(completed||saving)return;if(currentDarts.length!==3){message('Record all three darts, including misses.');return;}const darts=currentDarts.map(d=>({...d})), t=target(), hits=darts.filter(hit).length, raw=darts.reduce((a,d)=>a+d.score,0), before=remaining;let pairs=0;for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)if(darts[i].number>0&&darts[i].number===darts[j].number)pairs++;bioPairs+=pairs;bioHits+=hits;bioQualified+=Number(hits>=bio.threshold);totalDarts+=3;totalPoints+=raw;remaining=bioPlanned-totalDarts;visits.push({visitNumber:visit++,score:raw,target:t,targetHits:hits,sameSegmentPairs:pairs,dartsThrown:3,remainingBefore:before,remainingAfter:remaining,bust:false,darts,createdAt:new Date().toISOString()});resetVisit();completed=remaining===0;updateStats();drawBoard();updateVisitHistory();message(hits+'/3 hits. '+bio.cue);speakText(hits+' target hits. '+bio.cue);if(completed){$('confirmButton').disabled=true;put('finishButton','VIEW PERFORMANCE RESULTS');}};
+ populateResults=function(){const vals={resultAverage:['Target accuracy',(100*bioHits/Math.max(1,totalDarts)).toFixed(1)+'%'],resultDarts:['Darts thrown',totalDarts],resultVisits:['Visits',visits.length],resultRemaining:['Darts left',remaining],resultPoints:['Target hits',bioHits],result100:[bio.metric,drill.toLowerCase()==='release timing'?bioPairs:drill.toLowerCase()==='full extension lane'?bioHits:bioQualified]};for(const id of ['result140','result180','resultCheckout','resultLegs'])$(id).closest('.result-tile').style.display='none';for(const [id,[label,value]] of Object.entries(vals)){put(id,value);$(id).closest('.result-tile').querySelector('small').textContent=label.toUpperCase();}put('resultTitle',drill.toUpperCase());put('resultDescription','Board outcomes only. Mechanics require video retesting.');put('resultStatus',remaining?'SESSION FINISHED':'TRAINING COMPLETE');put('resultStatusDescription',bioQualified+' visits with at least two target hits.');put('resultNextAction',biomechanicsNext());createHistory('resultHistory');};
+ updateStats();drawBoard();updateVisitHistory();message(bio.cue+' Aim at '+target()+'.');
+}
+if(setupCheck){$('practiceScreen').querySelector('.lab-card').classList.add('hidden');$('finishButton').classList.add('hidden');put('finishMessage','Position the camera so your throwing arm, head and torso are visible. Check lighting and record three throws again. No scoring is required.');}
 
 </script>
 </body>
