@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06111d">
-<title>DARTIQ CORE Vision V28</title>
+<title>DARTIQ CORE Vision V29</title>
 
 <style>
 :root{
@@ -525,7 +525,7 @@ footer{
 
 <div class="brand">DARTIQ</div>
 
-<div class="eyebrow">CORE VISION TECHNOLOGY · V28</div>
+<div class="eyebrow">CORE VISION TECHNOLOGY · V29</div>
 
 <h1>AI Throw Analysis</h1>
 
@@ -869,7 +869,7 @@ footer{
 </details>
 
 <footer>
-  DARTIQ · CORE VISION V28 · THREE-DART ANALYSIS
+  DARTIQ · CORE VISION V29 · THREE-DART ANALYSIS
 </footer>
 
 </main>
@@ -878,7 +878,7 @@ footer{
 "use strict";
 
 /* =====================================================
-   DARTIQ CORE VISION V28
+   DARTIQ CORE VISION V29
    THREE-DART VISIT RECORDING
    INDIVIDUAL THROW ANALYSIS
    THROW CONSISTENCY
@@ -5825,26 +5825,17 @@ function coaching(m,throws,consistency){
     const weakest = consistency.weakest;
 
     const practiceMap = {
-
-      elbowAngle:"Level Elbow Builder",
-
-      elbowMovement:"Level Elbow Builder",
-
-      tempoMs:"Release Clock",
-
-      wristAngle:"Grouping Box",
-
-      shoulderMovement:"Grouping Box",
-
-      bodyStabilityScore:"Grouping Box",
-
-      followThroughScore:"Hold the Finish"
-
+      elbowAngle:{issue:"Elbow Angle",drill:"Level Elbow Builder"},
+      elbowMovement:{issue:"Elbow Movement",drill:"Level Elbow Builder"},
+      tempoMs:{issue:"Release Timing",drill:"Release Clock"},
+      wristAngle:{issue:"Wrist Angle Variation",drill:"Grouping Box"},
+      shoulderMovement:{issue:"Shoulder Movement",drill:"Grouping Box"},
+      bodyStabilityScore:{issue:"Body Stability",drill:"Grouping Box"},
+      followThroughScore:{issue:"Follow Through",drill:"Hold the Finish"}
     };
-
-    add(consistency.score<80 && weakest.score<70 ? consistency.score : null,{
-
-      mainIssue:"Inconsistent Throw Mechanics",
+    const specific = practiceMap[weakest.key];
+    add(specific && consistency.score<80 && weakest.score<70 ? weakest.score : null,{
+      mainIssue:specific?.issue,
 
       observation:
 
@@ -5856,9 +5847,7 @@ function coaching(m,throws,consistency){
 
       drill:
 
-        practiceMap[weakest.key] ||
-
-        "Grouping Box",
+        specific?.drill,
 
       why:
 
@@ -6728,7 +6717,7 @@ function buildRow(r,videoUrl){
 
   const summary = [
 
-    `DARTIQ CORE Vision V28.`,
+    `DARTIQ CORE Vision V29.`,
 
     `Throws analyzed: ${r.throws.length}/3.`,
 
@@ -7664,7 +7653,7 @@ window.addEventListener("pageshow",event=>{
 
 function initialize(){
 
-  log("DARTIQ CORE Vision V28 startup.");
+  log("DARTIQ CORE Vision V29 startup.");
 
   log("Three-dart visit detection enabled.");
 
