@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARTIQ Performance Academy</title>
+<style>
+:root {
+  --blue: #27B8FF;
+  --bg: #050B14;
+  --panel: #0C1928;
+  --muted: #91A5BB;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: white;
+  font-family: Arial, sans-serif;
+}
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 22px 16px;
+}
+header {
+  text-align: center;
+  padding: 24px 0 30px;
+}
+.logo {
+  font-size: 42px;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--blue);
+  text-shadow: 0 0 22px #27b8ff66;
+}
+h1 {
+  font-size: 24px;
+  letter-spacing: 2px;
+  margin: 8px 0;
+}
+.subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.section-title {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--blue);
+  margin-bottom: 16px;
+}
+.coaches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.coach {
+  background: linear-gradient(145deg, #10243A, #09121E);
+  border: 1px solid #27b8ff55;
+  border-radius: 16px;
+  padding: 20px 12px;
+  text-align: center;
+}
+.avatar {
+  width: 65px;
+  height: 65px;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 15px;
+  font-size: 22px;
+  font-weight: bold;
+  color: var(--blue);
+  box-shadow: 0 0 18px #27b8ff22;
+}
+h2 {
+  font-size: 16px;
+  min-height: 38px;
+  margin: 8px 0;
+}
+.method {
+  font-size: 12px;
+  color: var(--blue);
+  min-height: 30px;
+}
+.count {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 12px 0;
+}
+button {
+  width: 100%;
+  border: 1px solid var(--blue);
+  background: #27b8ff15;
+  color: var(--blue);
+  border-radius: 8px;
+  padding: 12px 6px;
+  font-weight: bold;
+  font-size: 11px;
+  cursor: pointer;
+}
+button:active {
+  background: var(--blue);
+  color: #000;
+}
+#library {
+  display: none;
+}
+.back {
+  width: auto;
+  margin-bottom: 20px;
+  padding: 12px 20px;
+}
+.library-panel {
+  background: var(--panel);
+  border: 1px solid #27b8ff44;
+  border-radius: 14px;
+  padding: 22px;
+}
+.library-panel h2 {
+  color: var(--blue);
+  min-height: auto;
+  font-size: 22px;
+}
+.library-panel p {
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 14px;
+}
+footer {
+  text-align: center;
+  margin-top: 35px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="logo">DARTIQ</div>
+  <h1>PERFORMANCE ACADEMY</h1>
+  <div class="subtitle">
+    Four coaches. One performance platform.
+  </div>
+</header>
+
+<section id="academy">
+  <div class="section-title">SELECT YOUR COACH</div>
+  <div class="coaches" id="coachGrid"></div>
+</section>
+
+<section id="library">
+  <button class="back" onclick="showAcademy()">
+    ← ALL COACHES
+  </button>
+  <div class="library-panel">
+    <h2 id="coachName"></h2>
+    <div class="method" id="coachMethod"></div>
+    <p id="coachStatus"></p>
+  </div>
+</section>
+
+<footer>
+  DARTIQ • TRAIN • ANALYSE • EVOLVE
+</footer>
+</main>
+
+<script>
+const coaches = [
+  {
+    id: "keith",
+    initials: "KG",
+    name: "Keith Guther",
+    method: "Performance Edge",
+    count: "170+ Training Practices",
+    status: "Existing training library. Academy connection pending."
+  },
+  {
+    id: "shaun",
+    initials: "SR",
+    name: "Shaun Rogers",
+    method: "SWR Darts Coaching",
+    count: "54 Training Routines",
+    status: "Training routines located. Content integration pending."
+  },
+  {
+    id: "james",
+    initials: "JS",
+    name: "James Scott",
+    method: "Coaching Library",
+    count: "Coming Soon",
+    status: "Training material pending."
+  },
+  {
+    id: "brett",
+    initials: "BM",
+    name: "Brett Morgan-Williams",
+    method: "Coaching Library",
+    count: "Coming Soon",
+    status: "Training material pending."
+  }
+];
+
+const grid = document.getElementById("coachGrid");
+
+coaches.forEach(coach => {
+  const card = document.createElement("article");
+  card.className = "coach";
+  card.innerHTML = `
+    <div class="avatar">${coach.initials}</div>
+    <h2>${coach.name}</h2>
+    <div class="method">${coach.method}</div>
+    <div class="count">${coach.count}</div>
+    <button onclick="openCoach('${coach.id}')">
+      VIEW COACH LIBRARY
+    </button>
+  `;
+  grid.appendChild(card);
+});
+
+function openCoach(id) {
+  const coach = coaches.find(c => c.id === id);
+  if (!coach) return;
+
+  document.getElementById("coachName").textContent = coach.name;
+  document.getElementById("coachMethod").textContent = coach.method;
+  document.getElementById("coachStatus").textContent = coach.status;
+
+  document.getElementById("academy").style.display = "none";
+  document.getElementById("library").style.display = "block";
+  window.scrollTo(0, 0);
+}
+
+function showAcademy() {
+  document.getElementById("academy").style.display = "block";
+  document.getElementById("library").style.display = "none";
+}
+</script>
+</body>
+</html>
