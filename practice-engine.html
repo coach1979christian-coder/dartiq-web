@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050b18">
-<title>DARTIQ | Performance Lab V44</title>
+<title>DARTIQ | Performance Lab V45</title>
 
 <style>
 :root{
@@ -730,7 +730,27 @@ const selectedKeithPractice = get(
 ).trim().toUpperCase();
 
 const requestedDrill=get("drill","recommendedDrill","practice");
-const drill = requestedDrill.trim() || keithPracticeNames[selectedKeithPractice] || "";
+const legacyDrillAliases = {
+  "right-side alignment training": "Right-Line Reset",
+  "left-side alignment training": "Left-Line Reset",
+  "vertical release control": "High Miss Correction",
+  "vertical accuracy training": /low/i.test(get("mainIssue","focus"))
+    ? "Low Miss Correction" : "High Miss Correction",
+  "low-miss follow-through training": "Low Miss Correction",
+  "grouping consistency training": "Grouping Box",
+  "release timing training": "Release Clock",
+  "follow-through consistency": "Follow-Through Chain",
+  "follow-through training": "Follow-Through Chain",
+  "elbow stability training": "Level Elbow Builder",
+  "stance stability training": "Body Stability",
+  "body stability training": "Body Stability",
+  "match confidence routine": "Consistency Builder",
+  "confidence training": "Consistency Builder",
+  "checkout consistency training": "41-60 Finishing Practice"
+};
+const rawDrill = requestedDrill.trim();
+const drill = keithPracticeNames[selectedKeithPractice] ||
+  legacyDrillAliases[rawDrill.toLowerCase()] || rawDrill;
 const mainIssue=get("mainIssue","focus");
 const focusRaw=get("focus");
 const focus=focusRaw && focusRaw!=="FOCUS" ? focusRaw : mainIssue;
