@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#050b18">
-<title>DARTIQ | Performance Lab V45</title>
+<title>DARTIQ | Performance Lab V46</title>
 
 <style>
 :root{
@@ -737,7 +737,6 @@ const legacyDrillAliases = {
   "vertical accuracy training": /low/i.test(get("mainIssue","focus"))
     ? "Low Miss Correction" : "High Miss Correction",
   "low-miss follow-through training": "Low Miss Correction",
-  "grouping consistency training": "Grouping Box",
   "release timing training": "Release Clock",
   "follow-through consistency": "Follow-Through Chain",
   "follow-through training": "Follow-Through Chain",
@@ -762,10 +761,15 @@ const bioProfiles={
  'consistency builder':{targets:[20,19,18],visits:3,metric:'2+ hit visits',threshold:2,cue:'Repeat your routine for every dart.'}
 };
 Object.assign(bioProfiles,{"right-line reset": {"targets": [20], "visits": 5, "rounds": 5, "metric": "2+ hit visits", "kind": "Missing Right", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Focus on completing the arm movement without pushing the dart to the right.", "success": "Hit the intended target area with at least 8 darts while completing every visit with the same routine.", "minimum": 8}, "early release control": {"targets": [20], "visits": 5, "rounds": 6, "metric": "2+ hit visits", "kind": "Missing Right", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Focus on completing the arm movement without pushing the dart to the right.", "success": "Hit the intended target area with at least 10 darts while completing every visit with the same routine.", "minimum": 10}, "straight arm channel": {"targets": [20], "visits": 5, "rounds": 7, "metric": "2+ hit visits", "kind": "Missing Right", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Focus on completing the arm movement without pushing the dart to the right.", "success": "Hit the intended target area with at least 12 darts while completing every visit with the same routine.", "minimum": 12}, "right drift eliminator": {"targets": [20], "visits": 5, "rounds": 8, "metric": "2+ hit visits", "kind": "Missing Right", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Focus on completing the arm movement without pushing the dart to the right.", "success": "Hit the intended target area with at least 15 darts while completing every visit with the same routine.", "minimum": 15}, "target-side discipline": {"targets": [20], "visits": 5, "rounds": 10, "metric": "2+ hit visits", "kind": "Missing Right", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Focus on completing the arm movement without pushing the dart to the right.", "success": "Hit the intended target area with at least 18 darts while completing every visit with the same routine.", "minimum": 18}, "left-line reset": {"targets": [20], "visits": 5, "rounds": 5, "metric": "2+ hit visits", "kind": "Missing Left", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Keep the throwing arm on a straight line and avoid pulling the dart across your body.", "success": "Hit the intended target area with at least 8 darts while completing every visit with the same routine.", "minimum": 8}, "late release control": {"targets": [20], "visits": 5, "rounds": 6, "metric": "2+ hit visits", "kind": "Missing Left", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Keep the throwing arm on a straight line and avoid pulling the dart across your body.", "success": "Hit the intended target area with at least 10 darts while completing every visit with the same routine.", "minimum": 10}, "full extension lane": {"targets": [20], "visits": 5, "rounds": 7, "metric": "2+ hit visits", "kind": "Missing Left", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Keep the throwing arm on a straight line and avoid pulling the dart across your body.", "success": "Hit the intended target area with at least 12 darts while completing every visit with the same routine.", "minimum": 12}, "left drift eliminator": {"targets": [20], "visits": 5, "rounds": 8, "metric": "2+ hit visits", "kind": "Missing Left", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Keep the throwing arm on a straight line and avoid pulling the dart across your body.", "success": "Hit the intended target area with at least 15 darts while completing every visit with the same routine.", "minimum": 15}, "open-hand finish": {"targets": [20], "visits": 5, "rounds": 10, "metric": "2+ hit visits", "kind": "Missing Left", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Keep the throwing arm on a straight line and avoid pulling the dart across your body.", "success": "Hit the intended target area with at least 18 darts while completing every visit with the same routine.", "minimum": 18}, "high miss correction": {"targets": [20], "visits": 5, "rounds": 5, "metric": "2+ hit visits", "kind": "Missing High", "threshold": 2, "cue": "Throw 15 darts at the 20 segment while keeping your elbow height stable and using your normal throwing power.", "success": "Hit the intended target area with at least 8 darts while completing every visit with the same routine.", "minimum": 8}, "flat flight path": {"targets": [20], "visits": 5, "rounds": 7, "metric": "2+ hit visits", "kind": "Missing High", "threshold": 2, "cue": "Throw 15 darts at the 20 segment while keeping your elbow height stable and using your normal throwing power.", "success": "Hit the intended target area with at least 12 darts while completing every visit with the same routine.", "minimum": 12}, "ceiling control": {"targets": [20], "visits": 5, "rounds": 8, "metric": "2+ hit visits", "kind": "Missing High", "threshold": 2, "cue": "Throw 15 darts at the 20 segment while keeping your elbow height stable and using your normal throwing power.", "success": "Hit the intended target area with at least 15 darts while completing every visit with the same routine.", "minimum": 15}, "release height lock": {"targets": [20], "visits": 5, "rounds": 10, "metric": "2+ hit visits", "kind": "Missing High", "threshold": 2, "cue": "Throw 15 darts at the 20 segment while keeping your elbow height stable and using your normal throwing power.", "success": "Hit the intended target area with at least 18 darts while completing every visit with the same routine.", "minimum": 18}, "low miss correction": {"targets": [20], "visits": 5, "rounds": 5, "metric": "2+ hit visits", "kind": "Missing Low", "threshold": 2, "cue": "Throw 15 darts at the 20 segment. Maintain arm speed through release and finish every throw with a complete follow-through.", "success": "Hit the intended target area with at least 8 darts while completing every visit with the same routine.", "minimum": 8}, "acceleration builder": {"targets": [20], "visits": 5, "rounds": 6, "metric": "2+ hit visits", "kind": "Missing Low", "threshold": 2, "cue": "Throw 15 darts at the 20 segment. Maintain arm speed through release and finish every throw with a complete follow-through.", "success": "Hit the intended target area with at least 10 darts while completing every visit with the same routine.", "minimum": 10}, "elbow drop guard": {"targets": [20], "visits": 5, "rounds": 7, "metric": "2+ hit visits", "kind": "Missing Low", "threshold": 2, "cue": "Throw 15 darts at the 20 segment. Maintain arm speed through release and finish every throw with a complete follow-through.", "success": "Hit the intended target area with at least 12 darts while completing every visit with the same routine.", "minimum": 12}, "strong finish path": {"targets": [20], "visits": 5, "rounds": 8, "metric": "2+ hit visits", "kind": "Missing Low", "threshold": 2, "cue": "Throw 15 darts at the 20 segment. Maintain arm speed through release and finish every throw with a complete follow-through.", "success": "Hit the intended target area with at least 15 darts while completing every visit with the same routine.", "minimum": 15}, "floor-line recovery": {"targets": [20], "visits": 5, "rounds": 10, "metric": "2+ hit visits", "kind": "Missing Low", "threshold": 2, "cue": "Throw 15 darts at the 20 segment. Maintain arm speed through release and finish every throw with a complete follow-through.", "success": "Hit the intended target area with at least 18 darts while completing every visit with the same routine.", "minimum": 18}, "triple guard": {"targets": [20], "visits": 5, "rounds": 5, "metric": "2+ hit visits", "kind": "Inconsistent Grouping", "threshold": 2, "cue": "Throw five visits at the 20 segment using exactly the same stance, grip and pre-throw routine before every dart.", "success": "Hit the intended target area with at least 8 darts while completing every visit with the same routine.", "minimum": 8}, "grouping box": {"targets": [20], "visits": 5, "rounds": 6, "metric": "2+ hit visits", "kind": "Inconsistent Grouping", "threshold": 2, "cue": "Throw five visits at the 20 segment using exactly the same stance, grip and pre-throw routine before every dart.", "success": "Hit the intended target area with at least 10 darts while completing every visit with the same routine.", "minimum": 10}, "three-dart clone": {"targets": [20], "visits": 5, "rounds": 7, "metric": "2+ hit visits", "kind": "Inconsistent Grouping", "threshold": 2, "cue": "Throw five visits at the 20 segment using exactly the same stance, grip and pre-throw routine before every dart.", "success": "Hit the intended target area with at least 12 darts while completing every visit with the same routine.", "minimum": 12}, "cluster builder": {"targets": [20], "visits": 5, "rounds": 8, "metric": "2+ hit visits", "kind": "Inconsistent Grouping", "threshold": 2, "cue": "Throw five visits at the 20 segment using exactly the same stance, grip and pre-throw routine before every dart.", "success": "Hit the intended target area with at least 15 darts while completing every visit with the same routine.", "minimum": 15}, "repeatable release": {"targets": [20], "visits": 5, "rounds": 10, "metric": "2+ hit visits", "kind": "Inconsistent Grouping", "threshold": 2, "cue": "Throw five visits at the 20 segment using exactly the same stance, grip and pre-throw routine before every dart.", "success": "Hit the intended target area with at least 18 darts while completing every visit with the same routine.", "minimum": 18}, "release clock": {"targets": [20], "visits": 5, "rounds": 5, "metric": "Same-segment pairs", "kind": "Release Timing", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Use a smooth arm rhythm and allow the dart to leave your fingers naturally.", "success": "Hit the intended target area with at least 8 darts while completing every visit with the same routine.", "minimum": 8}, "rhythm gate": {"targets": [20], "visits": 5, "rounds": 6, "metric": "Same-segment pairs", "kind": "Release Timing", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Use a smooth arm rhythm and allow the dart to leave your fingers naturally.", "success": "Hit the intended target area with at least 10 darts while completing every visit with the same routine.", "minimum": 10}, "timing window": {"targets": [20], "visits": 5, "rounds": 7, "metric": "Same-segment pairs", "kind": "Release Timing", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Use a smooth arm rhythm and allow the dart to leave your fingers naturally.", "success": "Hit the intended target area with at least 12 darts while completing every visit with the same routine.", "minimum": 12}, "smooth release chain": {"targets": [20], "visits": 5, "rounds": 8, "metric": "Same-segment pairs", "kind": "Release Timing", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Use a smooth arm rhythm and allow the dart to leave your fingers naturally.", "success": "Hit the intended target area with at least 15 darts while completing every visit with the same routine.", "minimum": 15}, "one-tempo throw": {"targets": [20], "visits": 5, "rounds": 10, "metric": "Same-segment pairs", "kind": "Release Timing", "threshold": 2, "cue": "Throw 15 relaxed darts at the 20 segment. Use a smooth arm rhythm and allow the dart to leave your fingers naturally.", "success": "Hit the intended target area with at least 18 darts while completing every visit with the same routine.", "minimum": 18}, "follow-through chain": {"targets": [20], "visits": 5, "rounds": 5, "metric": "Target hits", "kind": "Follow Through", "threshold": 2, "cue": "Throw 15 darts at the 20 segment and hold your finishing arm position for one second after every release.", "success": "Hit the intended target area with at least 8 darts while completing every visit with the same routine.", "minimum": 8}, "hold the finish": {"targets": [20], "visits": 5, "rounds": 6, "metric": "Target hits", "kind": "Follow Through", "threshold": 2, "cue": "Throw 15 darts at the 20 segment and hold your finishing arm position for one second after every release.", "success": "Hit the intended target area with at least 10 darts while completing every visit with the same routine.", "minimum": 10}, "finger point drill": {"targets": [20], "visits": 5, "rounds": 7, "metric": "Target hits", "kind": "Follow Through", "threshold": 2, "cue": "Throw 15 darts at the 20 segment and hold your finishing arm position for one second after every release.", "success": "Hit the intended target area with at least 12 darts while completing every visit with the same routine.", "minimum": 12}, "extension freeze": {"targets": [20], "visits": 5, "rounds": 8, "metric": "Target hits", "kind": "Follow Through", "threshold": 2, "cue": "Throw 15 darts at the 20 segment and hold your finishing arm position for one second after every release.", "success": "Hit the intended target area with at least 15 darts while completing every visit with the same routine.", "minimum": 15}, "finish-line builder": {"targets": [20], "visits": 5, "rounds": 10, "metric": "Target hits", "kind": "Follow Through", "threshold": 2, "cue": "Throw 15 darts at the 20 segment and hold your finishing arm position for one second after every release.", "success": "Hit the intended target area with at least 18 darts while completing every visit with the same routine.", "minimum": 18}});
-const bio=Object.hasOwn(bioProfiles,drill.trim().toLowerCase()) ? bioProfiles[drill.trim().toLowerCase()] : null;
+const isGroupingTraining = !keithPracticeNames[selectedKeithPractice] && /^grouping consistency training$/i.test(requestedDrill.trim());
+const bio = isGroupingTraining ? {
+  targets:[20], visits:10, rounds:1, metric:"Grouping Spread", kind:"Inconsistent Grouping", threshold:2,
+  cue:"Throw ten visits at the 20 segment. Measure the greatest distance between dart entry points after each visit.",
+  success:"Reduce grouping spread from baseline."
+} : Object.hasOwn(bioProfiles,drill.trim().toLowerCase()) ? bioProfiles[drill.trim().toLowerCase()] : null;
 const setupCheck=/^video setup check$/i.test(drill);
-const bioRounds=Math.max(1,Math.min(30,parseInt(get('rounds'),10)||bio?.rounds||6));
-const bioPlanned=bio?bioRounds*bio.visits*3+(bio.rounds?9:0):0;
+const bioRounds=isGroupingTraining?1:Math.max(1,Math.min(30,parseInt(get('rounds'),10)||bio?.rounds||6));
+const bioPlanned=isGroupingTraining?30:bio?bioRounds*bio.visits*3+(bio.rounds?9:0):0;
 const targetMode=elbowBuilder||!!bio;
 let bioHits=0,bioQualified=0,bioPairs=0;
 const doubleTrouble=drill.toLowerCase().includes("double trouble");
@@ -1565,10 +1569,20 @@ function populateResults(){
 /* SAVE TO GLIDE */
 
 
+function groupingSummary(){
+  const measured=visits.filter(v=>Number.isFinite(v.groupingSpreadMm));
+  const baseline=measured.filter(v=>v.visitNumber<=5);
+  const retest=measured.filter(v=>v.visitNumber>5);
+  const mean=rows=>rows.length?Number((rows.reduce((sum,v)=>sum+v.groupingSpreadMm,0)/rows.length).toFixed(1)):null;
+  const a=mean(baseline), b=mean(retest);
+  const comparable=visits.length===10 && baseline.length>=3 && retest.length>=3;
+  return {groupingSpreadMm:mean(measured),groupingBaselineMm:a,groupingRetestMm:b,groupingMeasuredVisits:measured.length,groupingBaselineVisits:baseline.length,groupingRetestVisits:retest.length,groupingImprovementMm:comparable?Number((a-b).toFixed(1)):null,groupingImprovementPct:comparable&&a>0?Number(((a-b)/a*100).toFixed(1)):null,groupingTargetMet:comparable?b<a:null,groupingMeasurementMethod:"MANUAL_MAX_DART_SPREAD_MM"};
+}
+function groupingDisplay(value){return value===null||value===undefined?"Not measured":value+" mm";}
 function targetSummary(){
  const planned=bio?bioPlanned:elbowPlannedDarts, rounds=bio?bioRounds:elbowRounds, perRound=bio?bio.visits:5;
  const hits=bio?bioHits:elbowHits, normal=rounds*perRound, pressure=planned/3-normal;
- return {plannedDarts:planned,targetHits:hits,targetMisses:totalDarts-hits,hitPercentage:totalDarts?Number((100*hits/totalDarts).toFixed(2)):0,plannedRounds:rounds,roundsCompleted:Math.min(rounds,Math.floor(visits.length/perRound)),plannedVisits:planned/3,pressureVisitsCompleted:Math.max(0,visits.length-normal),plannedPressureVisits:pressure,completionPercentage:Number((100*totalDarts/planned).toFixed(2)),targetHitBenchmark:bio?bio.minimum??null:10, routineVerified:false, biomechanicsVerified:false};
+ return {plannedDarts:planned,targetHits:hits,targetMisses:totalDarts-hits,hitPercentage:totalDarts?Number((100*hits/totalDarts).toFixed(2)):0,plannedRounds:rounds,roundsCompleted:Math.min(rounds,Math.floor(visits.length/perRound)),plannedVisits:planned/3,pressureVisitsCompleted:Math.max(0,visits.length-normal),plannedPressureVisits:pressure,completionPercentage:Number((100*totalDarts/planned).toFixed(2)),targetHitBenchmark:bio?bio.minimum??null:10, routineVerified:false, biomechanicsVerified:false,...(isGroupingTraining?groupingSummary():{})};
 }
 function targetStage(){const m=targetSummary(), per=bio?bio.visits:5, n=visits.length;
  if(totalDarts>=m.plannedDarts)return 'Training complete.';
@@ -1979,7 +1993,12 @@ const actualPlayerName =
       addStat("TARGET ACCURACY",metrics.hitPercentage+"%");
       addStat("VISITS",visits.length+" / "+metrics.plannedVisits);
       addStat("ROUNDS",metrics.roundsCompleted+" / "+metrics.plannedRounds);
-      addStat("PRESSURE VISITS",metrics.pressureVisitsCompleted+" / "+metrics.plannedPressureVisits);
+      if(isGroupingTraining){
+        addStat("GROUPING SPREAD",groupingDisplay(metrics.groupingSpreadMm));
+        addStat("BASELINE",groupingDisplay(metrics.groupingBaselineMm));
+        addStat("RETEST",groupingDisplay(metrics.groupingRetestMm));
+        addStat("MEASURED VISITS",metrics.groupingMeasuredVisits+" / "+visits.length);
+      }else addStat("PRESSURE VISITS",metrics.pressureVisitsCompleted+" / "+metrics.plannedPressureVisits);
       addStat("PROGRESS",metrics.completionPercentage+"%");
       if(metrics.targetHitBenchmark!==null)addStat("HIT BENCHMARK",metrics.targetHits>=metrics.targetHitBenchmark?"MET":"NOT MET");
     }else{
@@ -4883,6 +4902,11 @@ renderKeithGrading();
 /* Dedicated biomechanics engines: board outcomes, not motion measurements. */
 function biomechanicsNext(){
  if(remaining>0)return "Complete the remaining "+remaining+" darts, then repeat AI Throw Analysis.";
+ if(isGroupingTraining){
+   const m=groupingSummary();
+   if(m.groupingTargetMet===null)return "Repeat the drill and measure at least three visits in each five-visit block for a comparison.";
+   return m.groupingTargetMet?"Grouping spread improved against the first five visits. Repeat the drill to confirm consistency.":"Repeat Grouping Consistency Training with the same routine and compare the next session.";
+ }
  if(bio && (bio.minimum ? bioHits<bio.minimum : bioQualified<Math.ceil(visits.length*0.7)))return "Repeat "+drill+" with the same routine, then retest your throw.";
  if(elbowBuilder && elbowHits<10)return "Repeat Level Elbow Builder, then retest your throw.";
  return "Repeat AI Throw Analysis to assess your mechanics; board results alone cannot verify improvement.";
@@ -4919,6 +4943,77 @@ if(targetMode){
   put('resultStatus',remaining>0?'PARTIALLY COMPLETED':'TRAINING COMPLETE');
   put('resultStatusDescription','Board accuracy only. Routine and mechanics are not verified.');
  };
+}
+if(isGroupingTraining){
+ const panel=document.createElement("div");
+ panel.style.cssText="margin:12px 0;padding:12px;border:1px solid rgba(57,169,255,.3);border-radius:12px;background:#0b2035";
+ panel.innerHTML='<label for="groupingSpreadInput" style="display:block;color:#39a9ff;font-weight:800;font-size:12px">GROUPING SPREAD (MM)</label><p style="font-size:12px;line-height:1.5;margin:8px 0">Measure the greatest distance between the three dart entry points before removing the darts. Record the distance in millimetres. Visits with a MISS cannot be measured.</p><input id="groupingSpreadInput" type="number" inputmode="decimal" min="0" max="340" step="0.1" placeholder="Distance in mm" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #39a9ff;border-radius:8px;background:#071426;color:white;font-size:16px"><p id="groupingBlock" style="font-size:12px;color:#a9c2d6;margin:8px 0 0"></p>';
+ document.querySelector(".lab-controls").before(panel);
+ const measurement=$("groupingSpreadInput");
+ const updateGroupingInput=()=>{
+   const hasMiss=currentDarts.some(d=>d.number===0);
+   measurement.disabled=completed||hasMiss;
+   if(hasMiss)measurement.value="";
+   put("groupingBlock",completed?"Training complete":hasMiss?"This visit will be saved as not measured.":visits.length<5?"Baseline · visits 1–5":"Retest · visits 6–10");
+ };
+ const originalDartDisplay=updateDartDisplay;
+ updateDartDisplay=function(){originalDartDisplay();updateGroupingInput();};
+ const originalStats=updateStats;
+ updateStats=function(){
+   originalStats();
+   const m=groupingSummary();
+   put("labLegsLabel","AVG SPREAD");
+   put("legsWon",m.groupingSpreadMm===null?"—":m.groupingSpreadMm+" mm");
+   updateGroupingInput();
+ };
+ createHistory=function(id){
+   const root=$(id);root.replaceChildren();
+   if(!visits.length){root.textContent="No visits recorded.";return;}
+   for(const v of [...visits].reverse()){
+     const row=document.createElement("div");row.className="history-row";
+     row.textContent="Visit "+v.visitNumber+" • "+groupingDisplay(v.groupingSpreadMm)+" • "+v.targetHits+"/3 hits";
+     root.append(row);
+   }
+ };
+ const originalUndo=undoLast;
+ undoLast=function(){originalUndo();measurement.value="";};
+ const originalConfirm=confirmVisit;
+ confirmVisit=function(){
+   if(completed||saving)return;
+   if(currentDarts.length!==3){message("Record all three darts, including misses.");return;}
+   const hasMiss=currentDarts.some(d=>d.number===0);
+   const value=measurement.value.trim(), spread=Number(value);
+   if(!hasMiss&&(!value||!Number.isFinite(spread)||spread<0||spread>340)){
+     message("Enter the measured grouping spread in mm (0–340).");measurement.focus();return;
+   }
+   const before=visits.length;
+   originalConfirm();
+   if(visits.length===before)return;
+   visits[visits.length-1].groupingSpreadMm=hasMiss?null:spread;
+   measurement.value="";
+   updateStats();updateVisitHistory();
+   message(groupingDisplay(visits[visits.length-1].groupingSpreadMm)+" · "+targetStage());
+   if(completed)put("finishMessage","Training complete. View your grouping results.");
+ };
+ const originalResults=populateResults;
+ populateResults=function(){
+   originalResults();
+   const m=groupingSummary();
+   const vals={
+     result100:["Average grouping spread",groupingDisplay(m.groupingSpreadMm)],
+     result140:["Baseline (visits 1–5)",groupingDisplay(m.groupingBaselineMm)],
+     result180:["Retest (visits 6–10)",groupingDisplay(m.groupingRetestMm)],
+     resultCheckout:["Spread improvement",m.groupingImprovementMm===null?"Not comparable":(m.groupingImprovementMm>0?"+":"")+m.groupingImprovementMm+" mm"],
+     resultLegs:["Measured visits",m.groupingMeasuredVisits+" / "+visits.length]
+   };
+   for(const [id,[label,value]] of Object.entries(vals)){
+     const e=$(id);const tile=e.closest(".result-tile");tile.style.display="";tile.querySelector("small").textContent=label.toUpperCase();put(id,value);
+   }
+   put("resultDescription","Manually measured dart spread. Target accuracy is tracked separately.");
+   put("resultStatusDescription",m.groupingTargetMet===null?"No valid full-session comparison yet. At least three measured visits per block are required.":m.groupingTargetMet?"Grouping spread reduced from baseline.":"Grouping spread did not reduce from baseline.");
+   put("resultNextAction",biomechanicsNext());
+ };
+ updateStats();updateVisitHistory();message(targetStage());
 }
 if(!supportedDrill){
  completed=true;
