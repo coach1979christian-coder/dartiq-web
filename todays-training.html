@@ -351,6 +351,19 @@ const drill =
   "Focused Performance Training";
 
 context.drill = drill;
+
+// V12: keep the grouping drill duration and engine payload consistent.
+const isGroupingTraining = /^grouping consistency training$/i.test(drill.trim());
+if (isGroupingTraining) {
+  context.duration = "10 Visits";
+  context.rounds = "1";
+  context.visits = "10";
+  context.darts = "30";
+  context.primary = "Grouping Spread";
+  context.secondary = "Target Hit Percentage";
+  context.execution = "Throw ten visits at the 20 segment. Record the grouping spread after each visit.";
+  context.target = "Reduce grouping spread from baseline.";
+}
 const objective=context.objective||
   fallbackObjectives[issueKey]||
   "Improve consistency during your training.";
@@ -364,7 +377,7 @@ document.getElementById("issue").textContent=issue;
 document.getElementById("drill").textContent=drill;
 document.getElementById("objective").textContent=objective;
 const el=id=>document.getElementById(id);
-for(const value of [context.level,context.duration,context.rounds+' rounds']){
+for(const value of [context.level,context.duration,context.rounds+(Number(context.rounds)===1?' round':' rounds')]){
  const span=document.createElement('span');span.textContent=value;el('meta').append(span);
 }
 const steps=instruction.replace(/([.!?])(?=[A-Z][a-z])/g,'$1 ').split(/\n+|(?<=[.!?])\s+(?=[A-Z])/).filter(Boolean);
@@ -543,7 +556,9 @@ function startTraining(){
     );
 
     const fields={
-      v:"45",
+      v:"46",
+      visits:context.visits,
+      plannedDarts:context.darts,
       session:context.session,
       sessionID:context.session,
       email:context.email,
