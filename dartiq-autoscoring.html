@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050b16">
-<title>DARTIQ | Auto-Scoring V17</title>
+<title>DARTIQ | Auto-Scoring V18</title>
 <style>
 :root{--bg:#050b16;--blue:#27b8ff;--green:#37f5a1;--red:#ff6578;--yellow:#ffd166;--muted:#aac1d4}
 *{box-sizing:border-box}html,body{width:100%;height:100%;overflow:hidden;margin:0;background:var(--bg);color:#fff;font:14px Arial,sans-serif}
@@ -27,15 +27,15 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 </head>
 <body>
 <div id="app">
-<header><div class="brand">DARTIQ</div><div class="version">AUTO-SCORING<br>PROTOTYPE V17</div></header>
+<header><div class="brand">DARTIQ</div><div class="version">AUTO-SCORING<br>PROTOTYPE V18</div></header>
 <div id="stage">
 <video id="camera" autoplay muted playsinline></video><canvas id="view"></canvas>
 <div id="statusBox"><div class="pill"><span id="dot"></span><span id="status">READY</span></div><div class="pill" id="counter">0 / 3</div></div>
-<div id="bottomStatus">START CAMERA</div>
+<div id="bottomStatus">STARTING CAMERA...</div>
 </div>
 <div id="controls">
 <div id="zoomRow"><span>ZOOM</span><input id="zoom" type="range" min="1" max="2.5" step="0.05" value="1.3"><strong id="zoomValue">1.30×</strong></div>
-<button id="calibrate">START CAMERA</button>
+<button id="calibrate">RECALIBRATE</button>
 <div id="scores"><div class="scoreBox"><small>LAST DART</small><strong id="last">0</strong></div><div class="scoreBox"><small>VISIT TOTAL</small><strong id="total">0</strong></div><div class="scoreBox"><small>DARTS</small><strong id="count">0/3</strong></div></div>
 <div id="darts"><div class="dartChip" id="dart0">D1 · —</div><div class="dartChip" id="dart1">D2 · —</div><div class="dartChip" id="dart2">D3 · —</div></div>
 <div id="actions"><button id="correct">CORRECT LAST DART</button><button id="restart">RESTART CAMERA</button></div>
@@ -52,7 +52,11 @@ const SECTORS=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 const C={calibrationFrames:10,calibrationTolerance:7,calibrationTimeout:18000,analysisInterval:185,diffThreshold:44,confirmations:4,dartCooldown:1000,removeConfirmations:8,removeThreshold:.012,alignmentTolerance:24};
 let stream=null,running=false,mode='idle',zoom=1.3,board=null,samples=[],calibrationStarted=0,lastCalibrationSample=0;
 let emptyFrame=null,referenceFrame=null,previousFrame=null,darts=[],candidate=null,lastAccepted=0,lastAnalysis=0,removalCount=0,alignmentFailures=0;
-let voiceReady=false;
+// Anti-phantom scoring: the system MUST observe a real change before scoring.
+let armed=false, baselineStable=0, motionAt=0, pendingMotion=false;
+let quietFrames=0, stableShape=null, noChangeFrames=0;
+let cameraStarting=false, runId=0;
+
 const params=new URLSearchParams(location.search),playerName=params.get('playername')||params.get('player')||'Player';
 function status(title,color,detail){$('status').textContent=title;$('bottomStatus').textContent=detail;$('dot').style.background=color==='green'?'#37f5a1':color==='yellow'?'#ffd166':color==='blue'?'#27b8ff':'#ff6578'}
 function debug(s){$('debug').textContent=s}
@@ -60,8 +64,29 @@ function hud(){const t=darts.reduce((s,d)=>s+d.score,0);$('last').textContent=da
 function speakCheckoutOnly(){// No remaining-score data is available in this standalone prototype.
 // Voice must remain silent until a match-engine checkout state is supplied.
 }
-function stopCamera(){running=false;mode='idle';if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;video.srcObject=null}
-async function startCamera(){stopCamera();status('STARTING CAMERA','yellow','Allow access to the rear camera');try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera requires HTTPS and a supported mobile browser');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});video.srcObject=stream;await video.play();if(!video.videoWidth)await new Promise(r=>video.addEventListener('loadedmetadata',r,{once:true}));running=true;mode='ready';board=null;darts=[];samples=[];candidate=null;emptyFrame=null;referenceFrame=null;previousFrame=null;removalCount=0;alignmentFailures=0;hud();$('zoom').disabled=false;$('calibrate').textContent='START AUTO CALIBRATION';status('CAMERA READY','blue','Set zoom, then start automatic calibration');requestAnimationFrame(renderLoop)}catch(e){status('CAMERA ERROR','red',e.message);$('calibrate').textContent='START CAMERA';debug(e.message)}}
+function stopCamera(){running=false;mode='idle';runId++;if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;video.srcObject=null;cameraStarting=false}
+
+async function startCamera(){
+  if(cameraStarting)return;
+  stopCamera();cameraStarting=true;
+  const thisRun=runId;
+  status('STARTING CAMERA','yellow','Allow rear camera permission if requested');
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera needs HTTPS and browser permission');
+    const feed=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});
+    if(thisRun!==runId){feed.getTracks().forEach(t=>t.stop());return}
+    stream=feed;video.srcObject=stream;await video.play();
+    if(!video.videoWidth)await new Promise(r=>video.addEventListener('loadedmetadata',r,{once:true}));
+    if(thisRun!==runId)return;
+    running=true;mode='ready';board=null;darts=[];samples=[];candidate=null;
+    emptyFrame=null;referenceFrame=null;previousFrame=null;removalCount=0;alignmentFailures=0;
+    armed=false;pendingMotion=false;hud();$('zoom').disabled=false;
+    $('calibrate').textContent='RECALIBRATE';
+    cameraStarting=false;
+    requestAnimationFrame(renderLoop);
+    startCalibration(); // Calibration follows camera access automatically.
+  }catch(e){cameraStarting=false;status('CAMERA PERMISSION','red','Tap ENABLE CAMERA if your browser requires it');$('calibrate').textContent='ENABLE CAMERA';debug(e.message)}
+}
 function drawCamera(){if(!video.videoWidth)return;const vw=video.videoWidth,vh=video.videoHeight,a=W/H;let sw,sh;if(vw/vh>a){sh=vh/zoom;sw=sh*a}else{sw=vw/zoom;sh=sw/a}wc.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H)}
 function capture(){drawCamera();return wc.getImageData(0,0,W,H)}
 function ringColor(r,g,b){return (r>75&&r>g*1.3&&r>b*1.25)||(g>65&&g>r*1.2&&g>b*1.1)}
@@ -71,31 +96,122 @@ function combine(a){return {cx:quantile(a.map(b=>b.cx),.5),cy:quantile(a.map(b=>
 function boardDistance(a,b){if(!a||!b)return Infinity;return Math.max(Math.abs(a.cx-b.cx),Math.abs(a.cy-b.cy),Math.abs(a.rx-b.rx),Math.abs(a.ry-b.ry))}
 function verifyCalibration(){if(samples.length<C.calibrationFrames)return false;const b=combine(samples);if(samples.filter(x=>boardDistance(x,b)<C.calibrationTolerance).length<C.calibrationFrames-1)return false;const data=capture().data;function support(radius){let hits=0,valid=0;for(let i=0;i<360;i+=3){let a=i*Math.PI/180,x=Math.round(b.cx+Math.cos(a)*b.rx*radius),y=Math.round(b.cy+Math.sin(a)*b.ry*radius);if(x<4||y<4||x>=W-4||y>=H-4)continue;valid++;let found=false;for(let dy=-4;dy<=4&&!found;dy+=2)for(let dx=-4;dx<=4;dx+=2){const p=((y+dy)*W+x+dx)*4;if(ringColor(data[p],data[p+1],data[p+2])){found=true;break}}if(found)hits++}return valid?hits/valid:0}const outer=support(1),triple=support(103/170);debug(`Outer ${(outer*100).toFixed(0)}% · Triple ${(triple*100).toFixed(0)}%`);if(outer<.40||triple<.35)return false;board=b;return true}
 function drawCalibration(){if(!board)return;ctx.save();const color=mode==='verified'?'#37f5a1':'#ffd166';ctx.strokeStyle=color;ctx.lineWidth=1.3;for(const r of [1,162/170,107/170,99/170,15.9/170,6.35/170]){ctx.beginPath();ctx.ellipse(board.cx,board.cy,board.rx*r,board.ry*r,0,0,Math.PI*2);ctx.stroke()}for(let i=0;i<20;i++){const a=(i*18-99)*Math.PI/180;ctx.beginPath();ctx.moveTo(board.cx+Math.cos(a)*board.rx*.095,board.cy+Math.sin(a)*board.ry*.095);ctx.lineTo(board.cx+Math.cos(a)*board.rx,board.cy+Math.sin(a)*board.ry);ctx.stroke()}ctx.restore()}
-function startCalibration(){if(!running)return;mode='calibrating';samples=[];board=null;darts=[];candidate=null;emptyFrame=null;referenceFrame=null;previousFrame=null;calibrationStarted=performance.now();lastCalibrationSample=0;removalCount=0;alignmentFailures=0;hud();$('calibrate').textContent='RESTART CALIBRATION';status('CALIBRATING','yellow','Keep the phone steady; keep the entire board visible')}
+function startCalibration(){if(!running)return;armed=false;baselineStable=0;pendingMotion=false;quietFrames=0;stableShape=null;mode='calibrating';samples=[];board=null;darts=[];candidate=null;emptyFrame=null;referenceFrame=null;previousFrame=null;calibrationStarted=performance.now();lastCalibrationSample=0;removalCount=0;alignmentFailures=0;hud();$('calibrate').textContent='RESTART CALIBRATION';status('CALIBRATING','yellow','Keep the phone steady; keep the entire board visible')}
 function calibrationStep(now){if(now-lastCalibrationSample<240)return;lastCalibrationSample=now;const d=estimateBoard(capture());if(d){samples.push(d);if(samples.length>C.calibrationFrames)samples.shift();board=combine(samples)}if(samples.length>=C.calibrationFrames&&verifyCalibration()){mode='verified';$('zoom').disabled=true;status('CALIBRATION VERIFIED','green','Ready to monitor the board');setTimeout(()=>{if(mode==='verified')beginMonitoring()},450);return}if(now-calibrationStarted>C.calibrationTimeout){samples=[];calibrationStarted=now;status('RETRYING CALIBRATION','yellow','Keep board centered and improve lighting')}}
-function beginMonitoring(){if(mode!=='verified'||!board)return;emptyFrame=capture();referenceFrame=emptyFrame;previousFrame=emptyFrame;darts=[];candidate=null;removalCount=0;alignmentFailures=0;lastAccepted=performance.now();mode='monitoring';$('calibrate').textContent='RECALIBRATE';hud();status('LIVE MONITORING','green','Ready for dart 1')}
+function beginMonitoring(){
+  if(mode!=='verified'||!board)return;
+  emptyFrame=capture();referenceFrame=emptyFrame;previousFrame=emptyFrame;
+  darts=[];candidate=null;removalCount=0;alignmentFailures=0;
+  lastAccepted=performance.now();armed=false;baselineStable=0;
+  pendingMotion=false;quietFrames=0;stableShape=null;
+  mode='monitoring';$('calibrate').textContent='RECALIBRATE';hud();
+  status('EMPTY BOARD CHECK','yellow','Keep the board empty and camera still until READY');
+}
+
 function insideBoard(x,y,r=1.06){if(!board)return false;const dx=(x-board.cx)/(board.rx*r),dy=(y-board.cy)/(board.ry*r);return dx*dx+dy*dy<=1}
 function difference(a,b,p){return Math.max(Math.abs(a.data[p]-b.data[p]),Math.abs(a.data[p+1]-b.data[p+1]),Math.abs(a.data[p+2]-b.data[p+2]))}
 function compare(a,b,threshold=C.diffThreshold){const mask=new Uint8Array(W*H);let changed=0,tested=0;for(let y=8;y<H-8;y++)for(let x=8;x<W-8;x++){if(!insideBoard(x,y))continue;const p=(y*W+x)*4;tested++;if(difference(a,b,p)>threshold){mask[y*W+x]=1;changed++}}return {mask,ratio:tested?changed/tested:0}}
 function components(mask){const visited=new Uint8Array(W*H),groups=[],stack=[];for(let y=12;y<H-12;y+=2)for(let x=12;x<W-12;x+=2){let start=y*W+x;if(!mask[start]||visited[start])continue;stack.length=0;stack.push(start);visited[start]=1;const pts=[];while(stack.length){let p=stack.pop(),px=p%W,py=(p/W)|0;pts.push({x:px,y:py});for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let nx=px+dx,ny=py+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;let np=ny*W+nx;if(mask[np]&&!visited[np]){visited[np]=1;stack.push(np)}}}if(pts.length>=18)groups.push(pts)}return groups.sort((a,b)=>b.length-a.length)}
-function detectCandidate(diff){const groups=components(diff.mask),possible=[];for(const pts of groups.slice(0,20)){let mx=0,my=0;for(const p of pts){mx+=p.x;my+=p.y}mx/=pts.length;my/=pts.length;let xx=0,xy=0,yy=0;for(const p of pts){let dx=p.x-mx,dy=p.y-my;xx+=dx*dx;xy+=dx*dy;yy+=dy*dy}const angle=.5*Math.atan2(2*xy,xx-yy),ux=Math.cos(angle),uy=Math.sin(angle);let min=Infinity,max=-Infinity;for(const p of pts){const v=(p.x-mx)*ux+(p.y-my)*uy;min=Math.min(min,v);max=Math.max(max,v)}let length=max-min;if(length<18||length>220)continue;const a={x:mx+ux*min,y:my+uy*min},b={x:mx+ux*max,y:my+uy*max};const radius=p=>Math.hypot((p.x-board.cx)/board.rx,(p.y-board.cy)/board.ry);const tip=radius(a)<radius(b)?a:b;if(!insideBoard(tip.x,tip.y,1.025))continue;if(darts.some(d=>Math.hypot(d.x-tip.x,d.y-tip.y)<11))continue;possible.push({...tip,length,confidence:length})}possible.sort((a,b)=>b.confidence-a.confidence);return possible[0]||null}
+function detectCandidate(diff){const groups=components(diff.mask),possible=[];for(const pts of groups.slice(0,20)){let mx=0,my=0;for(const p of pts){mx+=p.x;my+=p.y}mx/=pts.length;my/=pts.length;let xx=0,xy=0,yy=0;for(const p of pts){let dx=p.x-mx,dy=p.y-my;xx+=dx*dx;xy+=dx*dy;yy+=dy*dy}const angle=.5*Math.atan2(2*xy,xx-yy),ux=Math.cos(angle),uy=Math.sin(angle);let min=Infinity,max=-Infinity;for(const p of pts){const v=(p.x-mx)*ux+(p.y-my)*uy;min=Math.min(min,v);max=Math.max(max,v)}let length=max-min;if(length<25||length>180)continue;
+  const longitudinal=xx*ux*ux+2*xy*ux*uy+yy*uy*uy;
+  const transverse=xx*uy*uy-2*xy*ux*uy+yy*ux*ux;
+  if(longitudinal < 9*Math.max(1,transverse))continue; // elongated dart silhouette
+  if(pts.length<24||pts.length>1700)continue;
+  const a={x:mx+ux*min,y:my+uy*min},b={x:mx+ux*max,y:my+uy*max};const radius=p=>Math.hypot((p.x-board.cx)/board.rx,(p.y-board.cy)/board.ry);const tip=radius(a)<radius(b)?a:b;if(!insideBoard(tip.x,tip.y,1.025))continue;if(darts.some(d=>Math.hypot(d.x-tip.x,d.y-tip.y)<11))continue;possible.push({...tip,length,confidence:length})}possible.sort((a,b)=>b.confidence-a.confidence);return possible[0]||null}
 function scoreAt(x,y){const nx=(x-board.cx)/board.rx,ny=(y-board.cy)/board.ry,r=Math.hypot(nx,ny);if(r>1.025)return {score:0,label:'MISS'};if(r<=6.35/170)return {score:50,label:'BULL'};if(r<=15.9/170)return {score:25,label:'25'};const a=(Math.atan2(ny,nx)*180/Math.PI+90+360)%360,index=Math.floor((a+9)/18)%20,v=SECTORS[index];if(r>=162/170)return {score:v*2,label:'D'+v};if(r>=99/170&&r<=107/170)return {score:v*3,label:'T'+v};return {score:v,label:'S'+v}}
 function acceptDart(point,frame,now){if(mode!=='monitoring'||darts.length>=3||!insideBoard(point.x,point.y,1.025))return;if(darts.some(d=>Math.hypot(d.x-point.x,d.y-point.y)<11))return;const result=scoreAt(point.x,point.y);darts.push({...point,...result});referenceFrame=frame;previousFrame=frame;candidate=null;lastAccepted=now;removalCount=0;hud();status('DART REGISTERED','green',`Dart ${darts.length}: ${result.label}`);if(darts.length===3){status('VISIT COMPLETE','green','Remove all three darts to begin the next visit');speakCheckoutOnly()}}
-function resetVisit(frame){darts=[];candidate=null;emptyFrame=frame;referenceFrame=frame;previousFrame=frame;removalCount=0;lastAccepted=performance.now();hud();status('NEW VISIT','green','Darts removed · Ready for dart 1')}
+function resetVisit(frame){darts=[];candidate=null;armed=false;baselineStable=0;pendingMotion=false;emptyFrame=frame;referenceFrame=frame;previousFrame=frame;removalCount=0;lastAccepted=performance.now();hud();status('NEW VISIT','green','Darts removed · Ready for dart 1')}
 function checkRemoval(frame,now){if(!darts.length||!emptyFrame||now-lastAccepted<1800){removalCount=0;return false}const empty=compare(frame,emptyFrame,48);if(empty.ratio<C.removeThreshold)removalCount++;else removalCount=0;if(removalCount>=C.removeConfirmations){resetVisit(frame);return true}return false}
 function verifyAlignment(frame){const b=estimateBoard(frame);if(!b)return null;return boardDistance(b,board)<C.alignmentTolerance}
-function monitor(now){if(mode!=='monitoring')return;const frame=capture();if(!previousFrame){previousFrame=frame;return}const aligned=verifyAlignment(frame);if(aligned===false)alignmentFailures++;else if(aligned===true)alignmentFailures=Math.max(0,alignmentFailures-2);if(alignmentFailures>=12){candidate=null;status('CAMERA MOVED','yellow','Scoring paused. Keep phone still or tap RECALIBRATE');previousFrame=frame;return}if(checkRemoval(frame,now))return;if(darts.length===3||now-lastAccepted<C.dartCooldown){previousFrame=frame;return}if(!referenceFrame){referenceFrame=frame;previousFrame=frame;return}const diff=compare(frame,referenceFrame);previousFrame=frame;if(diff.ratio<.0015||diff.ratio>.11){candidate=null;return}const d=detectCandidate(diff);if(!d){candidate=null;return}if(candidate&&Math.hypot(candidate.x-d.x,candidate.y-d.y)<12){candidate.confirmations++;candidate.x=.75*candidate.x+.25*d.x;candidate.y=.75*candidate.y+.25*d.y}else candidate={...d,confirmations:1};if(candidate.confirmations>=C.confirmations){acceptDart(candidate,frame,now);return}status('DART DETECTION','blue',`Checking dart ${darts.length+1} (${candidate.confirmations}/${C.confirmations})`);debug(`Frame ${(diff.ratio*100).toFixed(2)}% · Candidate length ${d.length.toFixed(0)}`)}
+function monitor(now){
+  if(mode!=='monitoring')return;
+  const frame=capture();
+  if(!previousFrame){previousFrame=frame;return}
+  const change=compare(frame,previousFrame,48);
+  const aligned=verifyAlignment(frame);
+  if(aligned===false)alignmentFailures++;
+  else if(aligned===true)alignmentFailures=Math.max(0,alignmentFailures-2);
+  if(alignmentFailures>=12){
+    armed=false;pendingMotion=false;candidate=null;previousFrame=frame;
+    status('CAMERA MOVED','yellow','Scoring locked. Tap RECALIBRATE after positioning phone');
+    return;
+  }
+  if(checkRemoval(frame,now)){
+    armed=false;baselineStable=0;pendingMotion=false;return;
+  }
+  if(darts.length===3){previousFrame=frame;return}
+  // No dart may be registered during start-up, exposure adjustment or calibration.
+  if(!armed){
+    if(change.ratio<.0012 && now-lastAccepted>1600)baselineStable++;
+    else baselineStable=0;
+    previousFrame=frame;
+    if(baselineStable>=12){
+      armed=true;pendingMotion=false;candidate=null;
+      status('READY FOR DART','green',`Board stable · Dart ${darts.length+1}/3`);
+    } else if(now-lastAccepted>2000){
+      status('STABILIZING','yellow','Scoring locked until empty board is stable');
+    }
+    return;
+  }
+  // A persistent static scene difference cannot create a dart.
+  // First observe fresh movement relative to the preceding live frame.
+  if(!pendingMotion){
+    previousFrame=frame;
+    if(now-lastAccepted<C.dartCooldown)return;
+    if(change.ratio>.0018 && change.ratio<.06){
+      pendingMotion=true;motionAt=now;quietFrames=0;stableShape=null;
+      status('MOTION DETECTED','blue','Checking for a newly embedded dart');
+    }
+    return;
+  }
+  previousFrame=frame;
+  if(now-motionAt>2400){
+    pendingMotion=false;stableShape=null;candidate=null;
+    status('READY FOR DART','green',`Ready for dart ${darts.length+1}`);
+    return;
+  }
+  if(change.ratio>.08){
+    pendingMotion=false;stableShape=null;return;
+  }
+  // Wait until impact movement has stopped, then verify the NEW shape persists.
+  if(change.ratio<.0015)quietFrames++;
+  else quietFrames=0;
+  if(quietFrames<3||now-motionAt<400)return;
+  const diff=compare(frame,referenceFrame,48);
+  if(diff.ratio<.0007||diff.ratio>.045){pendingMotion=false;return}
+  const detected=detectCandidate(diff);
+  if(!detected){stableShape=null;return}
+  if(stableShape&&Math.hypot(stableShape.x-detected.x,stableShape.y-detected.y)<8){
+    stableShape.confirmations++;
+    stableShape.x=(stableShape.x+detected.x)/2;
+    stableShape.y=(stableShape.y+detected.y)/2;
+  }else stableShape={...detected,confirmations:1};
+  if(stableShape.confirmations>=3){
+    // Lock again after every accepted dart until the next quiet baseline.
+    armed=false;baselineStable=0;pendingMotion=false;
+    acceptDart(stableShape,frame,now);
+    return;
+  }
+  debug(`New shape ${stableShape.confirmations}/3 · ${(diff.ratio*100).toFixed(2)}% changed`);
+}
 function drawAccepted(){ctx.save();for(const d of darts){ctx.beginPath();ctx.arc(d.x,d.y,8,0,Math.PI*2);ctx.strokeStyle='#37f5a1';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(d.x-12,d.y);ctx.lineTo(d.x+12,d.y);ctx.moveTo(d.x,d.y-12);ctx.lineTo(d.x,d.y+12);ctx.stroke();ctx.fillStyle='#37f5a1';ctx.font='bold 14px Arial';ctx.fillText(d.label,d.x+12,d.y-10)}ctx.restore()}
 function renderLoop(now){if(!running)return;drawCamera();const cw=$('stage').clientWidth,ch=$('stage').clientHeight;if(view.width!==cw||view.height!==ch){view.width=cw;view.height=ch}ctx.drawImage(work,0,0,cw,ch);ctx.save();ctx.scale(cw/W,ch/H);if(board&&(mode==='calibrating'||mode==='verified'))drawCalibration();if(mode==='monitoring')drawAccepted();ctx.restore();if(mode==='calibrating')calibrationStep(now);else if(mode==='monitoring'&&now-lastAnalysis>=C.analysisInterval){lastAnalysis=now;monitor(now)}requestAnimationFrame(renderLoop)}
-$('zoom').addEventListener('input',e=>{if(mode==='monitoring'||mode==='verified')return;zoom=Number(e.target.value);$('zoomValue').textContent=zoom.toFixed(2)+'×';if(mode==='calibrating'){mode='ready';samples=[];board=null;$('calibrate').textContent='START AUTO CALIBRATION';status('ZOOM ADJUSTED','blue','Tap START AUTO CALIBRATION')}});
+$('zoom').addEventListener('input',e=>{
+  if(mode==='monitoring'||mode==='verified')return;
+  zoom=Number(e.target.value);$('zoomValue').textContent=zoom.toFixed(2)+'×';
+  if(mode==='calibrating')startCalibration(); // auto re-calibrate after zoom
+});
 $('calibrate').addEventListener('click',async()=>{if(!running){await startCamera();return}startCalibration()});
 $('restart').addEventListener('click',startCamera);
 $('correct').addEventListener('click',()=>{if(!darts.length)return;$('correction').style.display='flex';$('correctionInput').value=String(darts[darts.length-1].score)});
 $('saveCorrection').addEventListener('click',()=>{if(!darts.length)return;const n=Number($('correctionInput').value);if(!Number.isInteger(n)||n<0||n>60){status('INVALID SCORE','red','Enter a score from 0 to 60');return}const d=darts[darts.length-1];d.score=n;d.label=String(n);$('correction').style.display='none';hud();status('SCORE CORRECTED','green',`Dart ${darts.length} corrected to ${n}`)});
 $('cancelCorrection').addEventListener('click',()=>{$('correction').style.display='none'});
-document.addEventListener('visibilitychange',()=>{candidate=null;if(!document.hidden&&mode==='monitoring'){previousFrame=capture()}});
+document.addEventListener('visibilitychange',()=>{candidate=null;if(!document.hidden&&mode==='monitoring'){previousFrame=capture();armed=false;baselineStable=0;pendingMotion=false}});
 window.addEventListener('beforeunload',stopCamera);
-hud();status('READY','blue','Tap START CAMERA');debug('DARTIQ V17 · Single-file smartphone prototype');
+hud();status('STARTING CAMERA','blue','Camera and calibration start automatically');
+debug('DARTIQ V18 · Single HTML · Anti-phantom gating');
+// Page-open automatic camera request; mobile browsers can still require a permission tap.
+window.addEventListener('load',()=>{startCamera()},{once:true});
 </script>
 </body>
 </html>
