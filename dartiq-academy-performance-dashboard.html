@@ -1,102 +1,1048 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070C1B"><title>DARTIQ | Academy Performance Dashboard</title>
-<style>
-:root{color-scheme:dark;--bg:#070C1B;--card:#152746;--border:#334A79;--cyan:#5364E7;--gold:#E1B767;--mint:#1DE0C6;--muted:#AFC0D9}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -14%,#192C58 0,#070C1B 56%);color:#f5fbff;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}main{max-width:980px;margin:auto;padding:17px 15px 48px}header{text-align:center;padding:20px 0 16px}.brand{font-size:30px;font-weight:950;letter-spacing:5px;color:var(--cyan);text-shadow:0 0 22px #5364E788}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:850}h1{font-size:23px;margin:6px 0}h2{font-size:17px;margin:0 0 12px}p{margin:8px 0;color:var(--muted)}.hint{font-size:12px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat,.panel{background:linear-gradient(155deg,#152746,#101B34);border:1px solid var(--border);border-radius:16px;padding:16px}.stat strong{display:block;font-size:28px;line-height:1.3;font-variant-numeric:tabular-nums;color:#fff}.stat span{font-size:12px;color:#a6bfd7}.stat b{font-size:11px;color:var(--cyan)}.panel{margin-top:13px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}select,input,textarea,button{font:inherit;color:white;border:1px solid #405582;background:#0D1930;border-radius:10px;padding:11px;min-width:0}select{flex:1}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.primary{background:linear-gradient(120deg,#5364E7,#3447BB);border-color:#8390FF;font-weight:800}.outline{border-color:#5364E7;color:#BAC1FF}.row{display:flex;gap:10px;justify-content:space-between;align-items:center}.results{display:grid;gap:9px}.result{border:1px solid #354C77;background:#101D36;border-radius:12px;padding:12px}.result h3{margin:2px 0 5px;font-size:15px}.meta{font-size:12px;color:#a1bbd1}.pill{display:inline-block;font-size:10px;letter-spacing:.5px;padding:4px 8px;border-radius:20px;font-weight:900;background:#23375C;color:#DBE2FF}.green{color:#5dffb3;background:#063d2e}.yellow{color:#ffe27d;background:#4b3b14}.orange{color:#ffb071;background:#4e2915}.red{color:#ff8c8c;background:#502020}.bar{height:11px;flex:1;background:#080F22;border-radius:10px;overflow:hidden}.bar>span{display:block;height:100%;border-radius:10px}.gradeRow{display:flex;align-items:center;gap:10px;margin:10px 0}.gradeRow>label{width:66px;font-size:12px}.gradeRow>small{width:35px;text-align:right}.empty{text-align:center;padding:25px 10px;color:#9fb9d2}.hidden{display:none!important}.formGrid{display:grid;gap:10px;grid-template-columns:1fr 1fr}.formGrid label{font-size:12px;color:#b7cce1;display:grid;gap:5px}.formGrid .wide{grid-column:1/-1}.formGrid input,.formGrid select,.formGrid textarea{width:100%}.note{font-size:12px;color:#a6c8dc}.foot{margin-top:14px;text-align:center}.foot a{color:var(--cyan)}.topline{border-top:1px solid #34466C;margin-top:12px;padding-top:12px}.warn{color:#ffd590}.filters{display:flex;gap:6px;flex-wrap:wrap}.filters button{font-size:12px;padding:8px}.filters button.active{border-color:var(--cyan);color:var(--cyan)}@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.two{display:grid;grid-template-columns:1fr 1fr;gap:13px}.two .panel{min-width:0}}@media(max-width:420px){.formGrid{grid-template-columns:1fr}.formGrid .wide{grid-column:1}.stat strong{font-size:25px}}
 
-/* DARTIQ Elite Spectrum theme 20: blue / gold / turquoise */
-body{background-color:#070C1B}
-header{position:relative;padding-bottom:22px;margin-bottom:12px;border-bottom:1px solid #5364E744}
-header:after{content:"";position:absolute;bottom:-2px;left:35%;width:30%;height:3px;background:linear-gradient(90deg,#5364E7,#E1B767,#1DE0C6);border-radius:8px;box-shadow:0 0 14px #5364E766}
-.brand{color:#E1B767;letter-spacing:5px}
-.eyebrow{color:#1DE0C6}
-h1,h2{color:#F4F7FF}
-.stat,.panel{box-shadow:0 8px 26px #00000028}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070C1B">
+<title>DARTIQ | Academy Performance Dashboard</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#070C1B;
+  --card:#152746;
+  --border:#334A79;
+  --cyan:#5364E7;
+  --gold:#E1B767;
+  --mint:#1DE0C6;
+  --muted:#AFC0D9;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at 50% -14%,#192C58 0,#070C1B 56%);
+  color:#f5fbff;
+  font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;
+  min-height:100vh;
+}
+main{max-width:980px;margin:auto;padding:17px 15px 48px}
+header{
+  text-align:center;
+  padding:20px 0 22px;
+  margin-bottom:12px;
+  position:relative;
+  border-bottom:1px solid #5364E744;
+}
+header:after{
+  content:"";
+  position:absolute;
+  bottom:-2px;
+  left:35%;
+  width:30%;
+  height:3px;
+  background:linear-gradient(90deg,#5364E7,#E1B767,#1DE0C6);
+  border-radius:8px;
+  box-shadow:0 0 14px #5364E766;
+}
+.brand{
+  font-size:30px;
+  font-weight:950;
+  letter-spacing:5px;
+  color:#E1B767;
+  text-shadow:0 0 22px #5364E788;
+}
+.eyebrow{
+  font-size:11px;
+  letter-spacing:2px;
+  color:#1DE0C6;
+  font-weight:850;
+}
+h1{font-size:23px;margin:6px 0;color:#F4F7FF}
+h2{font-size:17px;margin:0 0 12px;color:#F4F7FF}
+p{margin:8px 0;color:var(--muted)}
+.hint{font-size:12px}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.stat,.panel{
+  background:linear-gradient(155deg,#152746,#101B34);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:16px;
+  box-shadow:0 8px 26px #00000028;
+}
 .stat{position:relative;overflow:hidden}
-.stat:before{content:"";position:absolute;left:0;top:0;width:100%;height:3px;background:var(--cyan)}
+.stat:before{
+  content:"";
+  position:absolute;
+  left:0;top:0;width:100%;height:3px;
+  background:var(--cyan);
+}
 .stat:nth-child(2):before{background:var(--gold)}
 .stat:nth-child(3):before{background:var(--mint)}
-.stat:nth-child(4):before{background:linear-gradient(90deg,var(--cyan),var(--gold),var(--mint))}
-.stat:nth-child(1) b{color:#98A4FF}
+.stat:nth-child(4):before{
+  background:linear-gradient(90deg,var(--cyan),var(--gold),var(--mint));
+}
+.stat strong{
+  display:block;
+  font-size:28px;
+  line-height:1.3;
+  font-variant-numeric:tabular-nums;
+  color:#fff;
+}
+.stat span{font-size:12px;color:#a6bfd7}
+.stat b{font-size:11px;color:#98A4FF}
 .stat:nth-child(2) b{color:#E1B767}
 .stat:nth-child(3) b{color:#1DE0C6}
 .stat:nth-child(4) b{color:#E1B767}
+.panel{margin-top:13px}
 .panel h2{border-left:3px solid #5364E7;padding-left:9px}
 .two .panel:nth-child(2) h2{border-left-color:#E1B767}
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin-bottom:12px;
+}
+select,input,textarea,button{
+  font:inherit;
+  color:white;
+  border:1px solid #405582;
+  background:#0D1930;
+  border-radius:10px;
+  padding:11px;
+  min-width:0;
+}
+select{flex:1}
+button{cursor:pointer}
+button:hover{filter:brightness(1.13)}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible{
+  outline:2px solid #1DE0C6;
+  outline-offset:2px;
+}
+.primary{
+  background:linear-gradient(120deg,#5364E7,#3447BB);
+  border-color:#8390FF;
+  font-weight:800;
+  box-shadow:0 0 14px #5364E744;
+}
+.outline{border-color:#5364E7;color:#BAC1FF}
+.row{
+  display:flex;
+  gap:10px;
+  justify-content:space-between;
+  align-items:center;
+}
+.results{display:grid;gap:9px}
+.result{
+  border:1px solid #354C77;
+  background:#101D36;
+  border-radius:12px;
+  padding:12px;
+}
+.result h3{margin:2px 0 5px;font-size:15px}
+.meta{font-size:12px;color:#a1bbd1}
+.pill{
+  display:inline-block;
+  font-size:10px;
+  letter-spacing:.5px;
+  padding:4px 8px;
+  border-radius:20px;
+  font-weight:900;
+  background:#23375C;
+  color:#DBE2FF;
+}
+.green{color:#5dffb3;background:#063d2e}
+.yellow{color:#ffe27d;background:#4b3b14}
+.orange{color:#ffb071;background:#4e2915}
+.red{color:#ff8c8c;background:#502020}
+.bar{
+  height:11px;
+  flex:1;
+  background:#080F22;
+  border-radius:10px;
+  overflow:hidden;
+}
+.bar>span{
+  display:block;
+  height:100%;
+  border-radius:10px;
+}
+.gradeRow{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:10px 0;
+}
+.gradeRow>label{width:66px;font-size:12px}
+.gradeRow>small{width:35px;text-align:right}
+.empty{text-align:center;padding:25px 10px;color:#9fb9d2}
+.hidden{display:none!important}
+.formGrid{
+  display:grid;
+  gap:10px;
+  grid-template-columns:1fr 1fr;
+}
+.formGrid label{
+  font-size:12px;
+  color:#b7cce1;
+  display:grid;
+  gap:5px;
+}
+.formGrid .wide{grid-column:1/-1}
+.formGrid input,.formGrid select,.formGrid textarea{width:100%}
+.note{font-size:12px;color:#a6c8dc}
+.foot{margin-top:14px;text-align:center}
+.foot a{color:#1DE0C6}
+.topline{border-top:1px solid #34466C;margin-top:12px;padding-top:12px}
+.warn{color:#ffd590}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{font-size:12px;padding:8px}
+.filters button.active{border-color:#1DE0C6;color:#1DE0C6}
 #history .result{border-left:3px solid #1DE0C6}
 #drillProgress .result{border-left:3px solid #E1B767}
-.primary{box-shadow:0 0 14px #5364E744}
-button:hover{filter:brightness(1.13)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#1DE0C6}
-.foot a{color:#1DE0C6}
-.filters button.active{border-color:#1DE0C6;color:#1DE0C6}
 
-/* Exact coach identities from the existing Performance Academy: SWR red, Keith white, James green, Brett blue */
-.coach-result{border-left:4px solid var(--coach-color)!important;background:linear-gradient(95deg,color-mix(in srgb,var(--coach-color) 12%,#152746),#152746 55%)}
+/* Official Performance Academy coach colors */
+.coach-result{
+  border-left:4px solid var(--coach-color)!important;
+  background:linear-gradient(
+    95deg,
+    color-mix(in srgb,var(--coach-color) 12%,#152746),
+    #152746 55%
+  );
+}
 .coach-name{font-weight:800;letter-spacing:.3px}
-#coachActivity .gradeR{border-left:3px solid transparent;padding-left:9px}
-</style></head>
-<body><main><header><div class="brand">DARTIQ</div><div class="eyebrow">PERFORMANCE ACADEMY</div><h1>My Training Dashboard</h1><p>One performance history. Every Academy coach.</p></header>
+#coachActivity .gradeR{
+  border-left:3px solid transparent;
+  padding-left:9px;
+}
+
+@media(min-width:700px){
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .two{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:13px;
+  }
+  .two .panel{min-width:0}
+}
+@media(max-width:420px){
+  .formGrid{grid-template-columns:1fr}
+  .formGrid .wide{grid-column:1}
+  .stat strong{font-size:25px}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+  <div class="brand">DARTIQ</div>
+  <div class="eyebrow">PERFORMANCE ACADEMY</div>
+  <h1>My Training Dashboard</h1>
+  <p>One performance history. Every Academy coach.</p>
+</header>
+
 <section class="stats" aria-label="Training statistics">
- <div class="stat"><span>Completed Sessions</span><strong id="total">0</strong><b>ALL COACHES</b></div>
- <div class="stat"><span>Unique Drills</span><strong id="unique">0</strong><b>TRAINING VARIETY</b></div>
- <div class="stat"><span>Coaches Trained With</span><strong id="coaches">0</strong><b>ACADEMY PROGRESS</b></div>
- <div class="stat"><span>Best Grade Achieved</span><strong id="topgrade">—</strong><b>SESSION GRADE</b></div>
+  <div class="stat">
+    <span>Completed Sessions</span>
+    <strong id="total">0</strong>
+    <b>ALL COACHES</b>
+  </div>
+  <div class="stat">
+    <span>Unique Drills</span>
+    <strong id="unique">0</strong>
+    <b>TRAINING VARIETY</b>
+  </div>
+  <div class="stat">
+    <span>Coaches Trained With</span>
+    <strong id="coaches">0</strong>
+    <b>ACADEMY PROGRESS</b>
+  </div>
+  <div class="stat">
+    <span>Best Grade Achieved</span>
+    <strong id="topgrade">—</strong>
+    <b>SESSION GRADE</b>
+  </div>
 </section>
+
 <div class="two">
-<section class="panel"><h2>Performance Grades</h2><div id="grades"></div><p class="hint">Grades are counted per session. Different drills use different scoring rules and aren't compared as raw points.</p></section>
-<section class="panel"><h2>My Coach Activity</h2><div id="coachActivity"></div><p class="hint">Completed sessions recorded for each Academy coach.</p></section>
+  <section class="panel">
+    <h2>Performance Grades</h2>
+    <div id="grades"></div>
+    <p class="hint">
+      Grades are counted per session. Different drills use different
+      scoring rules and aren't compared as raw points.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>My Coach Activity</h2>
+    <div id="coachActivity"></div>
+    <p class="hint">
+      Completed sessions recorded for each Academy coach.
+    </p>
+  </section>
 </div>
-<section class="panel"><div class="row"><h2>Completed Training History</h2><button id="refresh" type="button" class="outline">Refresh</button></div><div class="toolbar"><select id="coachFilter" aria-label="Filter by coach"><option value="">All coaches</option></select><select id="gradeFilter" aria-label="Filter by grade"><option value="">All grades</option><option>GREEN</option><option>YELLOW</option><option>ORANGE</option><option>RED</option><option>NOT GRADED</option></select></div><div id="history" class="results"></div></section>
-<section class="panel"><div class="row"><h2>Drill Progress</h2><span class="eyebrow">REPEAT ATTEMPTS</span></div><div id="drillProgress"></div><p class="hint">Compares individual attempts at the same drill. Different drill scoring systems are kept separate.</p></section>
-<section class="panel"><div class="row"><h2>Record Academy Training</h2><button type="button" id="toggleForm" class="primary">Add Result</button></div><p class="hint">For any completed drill not yet automatically recorded, add its result here. Use the grade from that drill's original instructions.</p><form id="manualForm" class="hidden"><div class="formGrid"><label>Coach<select id="manualCoach" required><option value="">Choose coach</option><option>Shaun Rogers</option><option>Keith Allen Guther</option><option>James Scott</option><option>Brett Morgan-Williams</option></select></label><label>Drill ID<input id="manualId" maxlength="40" placeholder="e.g. SWR004" required></label><label class="wide">Training title<input id="manualTitle" maxlength="140" placeholder="Drill name" required></label><label>Result<input id="manualScore" maxlength="120" placeholder="e.g. 34 hits / 63" required></label><label>Grade<select id="manualGrade" required><option value="">Choose grade</option><option>GREEN</option><option>YELLOW</option><option>ORANGE</option><option>RED</option><option>NOT GRADED</option></select></label><label>Practice time (minutes)<input id="manualTime" type="number" min="0" max="1000" placeholder="Optional"></label><label>Date<input id="manualDate" type="date" required></label><label class="wide">Notes<textarea id="manualNotes" rows="2" maxlength="600" placeholder="Optional"></textarea></label></div><button type="submit" class="primary" style="width:100%;margin-top:12px">SAVE COMPLETED TRAINING</button></form></section>
-<section class="panel"><h2>Training Data</h2><p class="note">This dashboard combines completed training from Shaun Rogers, Keith Allen Guther, James Scott and compatible Brett Morgan-Williams engines saved in this browser. You can back it up or transfer your recorded history with a JSON export/import.</p><div class="toolbar"><button id="export" type="button" class="outline">Export Results</button><button id="import" type="button" class="outline">Import Results</button><input id="importFile" type="file" accept=".json,application/json" class="hidden"><button id="clearManual" type="button">Clear Manual Entries</button></div><p class="warn hint" id="storageStatus">Cloud synchronization requires authenticated player login. Results saved only in this browser do not automatically follow the player to another device.</p></section>
-<div class="foot"><a href="dartiq-performance-academy.html">← Return to Performance Academy</a></div>
-</main><script>
+
+<section class="panel">
+  <div class="row">
+    <h2>Completed Training History</h2>
+    <button id="refresh" type="button" class="outline">
+      Refresh
+    </button>
+  </div>
+
+  <div class="toolbar">
+    <select id="coachFilter" aria-label="Filter by coach">
+      <option value="">All coaches</option>
+    </select>
+
+    <select id="gradeFilter" aria-label="Filter by grade">
+      <option value="">All grades</option>
+      <option>GREEN</option>
+      <option>YELLOW</option>
+      <option>ORANGE</option>
+      <option>RED</option>
+      <option>NOT GRADED</option>
+    </select>
+  </div>
+
+  <div id="history" class="results"></div>
+</section>
+
+<section class="panel">
+  <div class="row">
+    <h2>Drill Progress</h2>
+    <span class="eyebrow">REPEAT ATTEMPTS</span>
+  </div>
+
+  <div id="drillProgress"></div>
+
+  <p class="hint">
+    Compares individual attempts at the same drill.
+    Different drill scoring systems are kept separate.
+  </p>
+</section>
+
+<section class="panel">
+  <div class="row">
+    <h2>Record Academy Training</h2>
+    <button type="button" id="toggleForm" class="primary">
+      Add Result
+    </button>
+  </div>
+
+  <p class="hint">
+    For any completed drill not yet automatically recorded,
+    add its result here. Use the grade from that drill's
+    original instructions.
+  </p>
+
+  <form id="manualForm" class="hidden">
+    <div class="formGrid">
+
+      <label>
+        Coach
+        <select id="manualCoach" required>
+          <option value="">Choose coach</option>
+          <option>Shaun Rogers</option>
+          <option>Keith Allen Guther</option>
+          <option>James Scott</option>
+          <option>Brett Morgan-Williams</option>
+        </select>
+      </label>
+
+      <label>
+        Drill ID
+        <input id="manualId" maxlength="40"
+               placeholder="e.g. SWR004" required>
+      </label>
+
+      <label class="wide">
+        Training title
+        <input id="manualTitle" maxlength="140"
+               placeholder="Drill name" required>
+      </label>
+
+      <label>
+        Result
+        <input id="manualScore" maxlength="120"
+               placeholder="e.g. 34 hits / 63" required>
+      </label>
+
+      <label>
+        Grade
+        <select id="manualGrade" required>
+          <option value="">Choose grade</option>
+          <option>GREEN</option>
+          <option>YELLOW</option>
+          <option>ORANGE</option>
+          <option>RED</option>
+          <option>NOT GRADED</option>
+        </select>
+      </label>
+
+      <label>
+        Practice time (minutes)
+        <input id="manualTime" type="number" min="0"
+               max="1000" placeholder="Optional">
+      </label>
+
+      <label>
+        Date
+        <input id="manualDate" type="date" required>
+      </label>
+
+      <label class="wide">
+        Notes
+        <textarea id="manualNotes" rows="2" maxlength="600"
+                  placeholder="Optional"></textarea>
+      </label>
+
+    </div>
+
+    <button type="submit" class="primary"
+            style="width:100%;margin-top:12px">
+      SAVE COMPLETED TRAINING
+    </button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Training Data</h2>
+
+  <p class="note">
+    This dashboard combines completed training from Shaun Rogers,
+    Keith Allen Guther, James Scott and compatible
+    Brett Morgan-Williams engines saved in this browser.
+    You can back it up or transfer your recorded history
+    with a JSON export/import.
+  </p>
+
+  <div class="toolbar">
+    <button id="export" type="button" class="outline">
+      Export Results
+    </button>
+    <button id="import" type="button" class="outline">
+      Import Results
+    </button>
+    <input id="importFile" type="file"
+           accept=".json,application/json" class="hidden">
+    <button id="clearManual" type="button">
+      Clear Manual Entries
+    </button>
+  </div>
+
+  <p class="warn hint" id="storageStatus">
+    Cloud synchronization requires authenticated player login.
+    Results saved only in this browser do not automatically
+    follow the player to another device.
+  </p>
+</section>
+
+<div class="foot">
+  <a href="dartiq-performance-academy.html">
+    ← Return to Performance Academy
+  </a>
+</div>
+
+</main>
+
+<script>
 'use strict';
-const FORGE_KEY='dartiq-forge-history',LEGACY_KEY='legacy-history',PRECISION_KEY='precision-history',ACADEMY_KEY='dartiq-academy-results',MANUAL_KEY='dartiq-academy-manual-results',IMPORTED_KEY='dartiq-academy-imported-results';
+
+const FORGE_KEY='dartiq-forge-history';
+const LEGACY_KEY='legacy-history';
+const PRECISION_KEY='precision-history';
+const ACADEMY_KEY='dartiq-academy-results';
+const MANUAL_KEY='dartiq-academy-manual-results';
+const IMPORTED_KEY='dartiq-academy-imported-results';
+
 const $=id=>document.getElementById(id);
-const coaches=['Shaun Rogers','Keith Allen Guther','James Scott','Brett Morgan-Williams'];
-const coachColors={'Shaun Rogers':'#FF3535','Keith Allen Guther':'#FFFFFF','James Scott':'#08763C','Brett Morgan-Williams':'#103D91'};
+
+const coaches=[
+  'Shaun Rogers',
+  'Keith Allen Guther',
+  'James Scott',
+  'Brett Morgan-Williams'
+];
+
+const coachColors={
+  'Shaun Rogers':'#FF3535',
+  'Keith Allen Guther':'#FFFFFF',
+  'James Scott':'#08763C',
+  'Brett Morgan-Williams':'#103D91'
+};
+
 const coachColor=name=>coachColors[name]||'#AFC0D9';
-const bands=['GREEN','YELLOW','ORANGE','RED','NOT GRADED'];
-const colors={'GREEN':'#2ddc96','YELLOW':'#efc947','ORANGE':'#f29a4b','RED':'#fa5c61','NOT GRADED':'#7a9ab8'};
-function arrayRead(key){try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
+
+const bands=[
+  'GREEN',
+  'YELLOW',
+  'ORANGE',
+  'RED',
+  'NOT GRADED'
+];
+
+const colors={
+  'GREEN':'#2ddc96',
+  'YELLOW':'#efc947',
+  'ORANGE':'#f29a4b',
+  'RED':'#fa5c61',
+  'NOT GRADED':'#7a9ab8'
+};
+
+function arrayRead(key){
+  try{
+    const v=JSON.parse(localStorage.getItem(key)||'[]');
+    return Array.isArray(v)?v:[];
+  }catch(e){
+    return [];
+  }
+}
+
 function normalize(r,index,prefix){
- if(!r||typeof r!=='object')return null;
- const sourceCoach={forge:'Shaun Rogers',legacy:'Keith Allen Guther',precision:'James Scott',academy:'Brett Morgan-Williams'};
- const coach=String(r.coach||sourceCoach[prefix]||'Unknown Coach').trim().slice(0,100);
- const p=String(r.practiceId||r.practice_id||r.drillId||r.id||r.name||'UNKNOWN').slice(0,80);
- const swrNames={SWR002:'Round the Board — Count the Hits',SWR003:'Club 18–30'};
- const title=String(r.title||r.practiceTitle||r.practice_title||r.name||swrNames[p]||p).slice(0,150);
- const raw=String(r.actualResult??r.result_text??r.result??r.score??'Recorded').slice(0,150);
- const rawGrade=String(r.grade||r.performanceGrade||'NOT GRADED').toUpperCase().trim();
- const completedAt=r.completedAt||r.completed_at||r.date||'';
- return {id:String(r.id||`${prefix}-${index}-${completedAt}`),practiceId:p,title,coach,result:raw,
- grade:bands.includes(rawGrade)?rawGrade:'NOT GRADED',completedAt,darts:r.darts??r.d,
- notes:r.notes||'',durationSeconds:Number(r.durationSeconds||r.duration_seconds||0)||0,source:prefix};
+  if(!r||typeof r!=='object')return null;
+
+  const sourceCoach={
+    forge:'Shaun Rogers',
+    legacy:'Keith Allen Guther',
+    precision:'James Scott',
+    academy:'Brett Morgan-Williams'
+  };
+
+  const coach=String(
+    r.coach||sourceCoach[prefix]||'Unknown Coach'
+  ).trim().slice(0,100);
+
+  const p=String(
+    r.practiceId||
+    r.practice_id||
+    r.drillId||
+    r.id||
+    r.name||
+    'UNKNOWN'
+  ).slice(0,80);
+
+  const swrNames={
+    SWR002:'Round the Board — Count the Hits',
+    SWR003:'Club 18–30'
+  };
+
+  const title=String(
+    r.title||
+    r.practiceTitle||
+    r.practice_title||
+    r.name||
+    swrNames[p]||
+    p
+  ).slice(0,150);
+
+  const raw=String(
+    r.actualResult??
+    r.result_text??
+    r.result??
+    r.score??
+    'Recorded'
+  ).slice(0,150);
+
+  const rawGrade=String(
+    r.grade||
+    r.performanceGrade||
+    'NOT GRADED'
+  ).toUpperCase().trim();
+
+  const completedAt=
+    r.completedAt||
+    r.completed_at||
+    r.date||
+    '';
+
+  return {
+    id:String(r.id||`${prefix}-${index}-${completedAt}`),
+    practiceId:p,
+    title,
+    coach,
+    result:raw,
+    grade:bands.includes(rawGrade)?rawGrade:'NOT GRADED',
+    completedAt,
+    darts:r.darts??r.d,
+    notes:r.notes||'',
+    durationSeconds:Number(
+      r.durationSeconds||r.duration_seconds||0
+    )||0,
+    source:prefix
+  };
 }
+
 function records(){
- const inputs=[[FORGE_KEY,'forge'],[LEGACY_KEY,'legacy'],[PRECISION_KEY,'precision'],[ACADEMY_KEY,'academy'],[MANUAL_KEY,'manual'],[IMPORTED_KEY,'imported']];
- const seen=new Set(),out=[];
- inputs.forEach(([key,prefix])=>arrayRead(key).forEach((r,i)=>{
-  const row=normalize(r,i,prefix);if(!row)return;
-  const sig=[row.coach,row.title,row.completedAt,row.result,row.grade].join('|');
-  if(!seen.has(sig)){seen.add(sig);out.push(row)}
- }));
- return out.sort((a,b)=>Date.parse(b.completedAt||0)-Date.parse(a.completedAt||0));
+  const inputs=[
+    [FORGE_KEY,'forge'],
+    [LEGACY_KEY,'legacy'],
+    [PRECISION_KEY,'precision'],
+    [ACADEMY_KEY,'academy'],
+    [MANUAL_KEY,'manual'],
+    [IMPORTED_KEY,'imported']
+  ];
+
+  const seen=new Set();
+  const out=[];
+
+  inputs.forEach(([key,prefix])=>{
+    arrayRead(key).forEach((r,i)=>{
+      const row=normalize(r,i,prefix);
+      if(!row)return;
+
+      const sig=[
+        row.coach,
+        row.title,
+        row.completedAt,
+        row.result,
+        row.grade
+      ].join('|');
+
+      if(!seen.has(sig)){
+        seen.add(sig);
+        out.push(row);
+      }
+    });
+  });
+
+  return out.sort(
+    (a,b)=>Date.parse(b.completedAt||0)-
+           Date.parse(a.completedAt||0)
+  );
 }
-const text=(tag,str,cls)=>{const el=document.createElement(tag);el.textContent=str;if(cls)el.className=cls;return el};
-function metricLines(node,items,maximum){node.replaceChildren();if(!items.length){node.append(text('p','No completed training yet.','empty'));return}items.forEach(([label,n,color])=>{const r=document.createElement('div');r.className='gradeRow';r.append(text('label',label));const bar=document.createElement('div');bar.className='bar';const span=document.createElement('span');span.style.width=(maximum?Math.round(n/maximum*100):0)+'%';span.style.background=color||'#5364E7';bar.append(span);r.append(bar,text('small',String(n)));node.append(r)})}
-function show(){const all=records(),cs=new Set(all.map(x=>x.coach));$('total').textContent=all.length;$('unique').textContent=new Set(all.map(x=>x.coach+'|'+x.practiceId)).size;$('coaches').textContent=cs.size;const best= bands.find(x=>x!=='NOT GRADED'&&all.some(r=>r.grade===x));$('topgrade').textContent=best||'—';$('topgrade').style.color=colors[best]||'white';metricLines($('grades'),bands.map(g=>[g,all.filter(x=>x.grade===g).length,colors[g]]),all.length);const known=[...new Set([...coaches,...cs])];metricLines($('coachActivity'),known.filter(c=>all.some(r=>r.coach===c)).map(c=>[c,all.filter(r=>r.coach===c).length,coachColor(c)]),all.length);
-const current=$('coachFilter').value;$('coachFilter').replaceChildren(new Option('All coaches',''));known.forEach(c=>$('coachFilter').add(new Option(c,c)));$('coachFilter').value=known.includes(current)?current:'';
-const filtered=all.filter(r=>(!$('coachFilter').value||$('coachFilter').value===r.coach)&&(!$('gradeFilter').value||$('gradeFilter').value===r.grade));const target=$('history');target.replaceChildren();if(!filtered.length)target.append(text('p','No matching training results. Complete a drill or record a completed session.','empty'));filtered.forEach(r=>{const box=text('article','','result coach-result');box.style.setProperty('--coach-color',coachColor(r.coach));const first=text('div','','row');const left=document.createElement('div');const coachLabel=text('span',r.coach+' · '+r.practiceId,'meta coach-name');coachLabel.style.color=coachColor(r.coach);left.append(coachLabel,text('h3',r.title));const grade=text('span',r.grade,'pill '+r.grade.toLowerCase().replace(' ','-'));first.append(left,grade);box.append(first,text('div','Result: '+r.result,'meta'));const d=r.completedAt?new Date(r.completedAt):null;if(d&&!isNaN(d))box.append(text('div',d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+(r.darts!=null?' · '+r.darts+' darts':''),'meta'));if(r.notes)box.append(text('div','Notes: '+r.notes,'meta'));target.append(box)});
-const groups=new Map();all.forEach(r=>{const k=r.coach+'|'+r.practiceId;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)});const d=$('drillProgress');d.replaceChildren();const repeated=[...groups.values()].filter(g=>g.length>1).sort((a,b)=>Date.parse(b[0].completedAt)-Date.parse(a[0].completedAt)).slice(0,8);if(!repeated.length)d.append(text('p','Repeat a drill to see your progression here.','empty'));repeated.forEach(g=>{const card=text('div','','result coach-result');card.style.setProperty('--coach-color',coachColor(g[0].coach));card.append(text('strong',g[0].title),text('div',g[0].coach+' · '+g.length+' attempts','meta'));const past=g.slice(0,4).map(x=>x.grade+' ('+x.result+')').join('  ·  ');card.append(text('div','Latest first: '+past,'meta'));d.append(card)});
+
+const text=(tag,str,cls)=>{
+  const el=document.createElement(tag);
+  el.textContent=str;
+  if(cls)el.className=cls;
+  return el;
+};
+
+function metricLines(node,items,maximum){
+  node.replaceChildren();
+
+  if(!items.length){
+    node.append(
+      text('p','No completed training yet.','empty')
+    );
+    return;
+  }
+
+  items.forEach(([label,n,color])=>{
+    const r=document.createElement('div');
+    r.className='gradeRow';
+
+    r.append(text('label',label));
+
+    const bar=document.createElement('div');
+    bar.className='bar';
+
+    const span=document.createElement('span');
+    span.style.width=(
+      maximum?Math.round(n/maximum*100):0
+    )+'%';
+
+    span.style.background=color||'#5364E7';
+    bar.append(span);
+
+    r.append(bar,text('small',String(n)));
+    node.append(r);
+  });
 }
-$('coachFilter').onchange=show;$('gradeFilter').onchange=show;$('refresh').onclick=show;$('toggleForm').onclick=()=>{$('manualForm').classList.toggle('hidden');$('toggleForm').textContent=$('manualForm').classList.contains('hidden')?'Add Result':'Close'};
-$('manualDate').value=new Date().toLocaleDateString('en-CA');
-$('manualForm').onsubmit=e=>{e.preventDefault();const time=+$('manualTime').value||0;const day=$('manualDate').value;const value={id:crypto.randomUUID?.()||String(Date.now()),practiceId:$('manualId').value.trim().toUpperCase(),title:$('manualTitle').value.trim(),coach:$('manualCoach').value,actualResult:$('manualScore').value.trim(),grade:$('manualGrade').value,durationSeconds:time*60,notes:$('manualNotes').value.trim(),completedAt:new Date(day+'T12:00:00').toISOString(),mode:'manual-academy'};try{const rows=arrayRead(MANUAL_KEY);rows.push(value);localStorage.setItem(MANUAL_KEY,JSON.stringify(rows));$('manualForm').reset();$('manualDate').value=new Date().toLocaleDateString('en-CA');$('manualForm').classList.add('hidden');$('toggleForm').textContent='Add Result';show()}catch(e){alert('Cannot save result on this device: '+e.message)}};
-$('export').onclick=()=>{const data={format:'dartiq-academy-training-v1',exportedAt:new Date().toISOString(),records:records()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='DARTIQ-Academy-Training-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)};
-$('import').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>5e6)throw Error('File exceeds 5 MB');const data=JSON.parse(await f.text());if(data.format!=='dartiq-academy-training-v1'||!Array.isArray(data.records))throw Error('Invalid DARTIQ training export');const stored=arrayRead(IMPORTED_KEY);const incoming=data.records.slice(0,5000).map((r,i)=>normalize(r,i,'imported')).filter(Boolean);localStorage.setItem(IMPORTED_KEY,JSON.stringify([...stored,...incoming]));show();alert('Imported '+incoming.length+' training records.')}catch(err){alert('Import failed: '+err.message)}e.target.value=''};
-$('clearManual').onclick=()=>{const n=arrayRead(MANUAL_KEY).length;if(!n)return alert('No manual entries to clear.');if(confirm('Delete '+n+' manual training entries on this device? This cannot be undone.')){localStorage.removeItem(MANUAL_KEY);show()}};
-window.addEventListener('storage',e=>{if([FORGE_KEY,LEGACY_KEY,PRECISION_KEY,ACADEMY_KEY,MANUAL_KEY,IMPORTED_KEY].includes(e.key))show()});show();
-</script></body></html>
+
+function show(){
+  const all=records();
+  const cs=new Set(all.map(x=>x.coach));
+
+  $('total').textContent=all.length;
+
+  $('unique').textContent=new Set(
+    all.map(x=>x.coach+'|'+x.practiceId)
+  ).size;
+
+  $('coaches').textContent=cs.size;
+
+  const best=bands.find(
+    x=>x!=='NOT GRADED'&&
+    all.some(r=>r.grade===x)
+  );
+
+  $('topgrade').textContent=best||'—';
+  $('topgrade').style.color=colors[best]||'white';
+
+  metricLines(
+    $('grades'),
+    bands.map(g=>[
+      g,
+      all.filter(x=>x.grade===g).length,
+      colors[g]
+    ]),
+    all.length
+  );
+
+  const known=[
+    ...new Set([...coaches,...cs])
+  ];
+
+  metricLines(
+    $('coachActivity'),
+    known
+      .filter(c=>all.some(r=>r.coach===c))
+      .map(c=>[
+        c,
+        all.filter(r=>r.coach===c).length,
+        coachColor(c)
+      ]),
+    all.length
+  );
+
+  const current=$('coachFilter').value;
+
+  $('coachFilter').replaceChildren(
+    new Option('All coaches','')
+  );
+
+  known.forEach(c=>{
+    $('coachFilter').add(new Option(c,c));
+  });
+
+  $('coachFilter').value=
+    known.includes(current)?current:'';
+
+  const filtered=all.filter(r=>
+    (!$('coachFilter').value||
+      $('coachFilter').value===r.coach)&&
+    (!$('gradeFilter').value||
+      $('gradeFilter').value===r.grade)
+  );
+
+  const target=$('history');
+  target.replaceChildren();
+
+  if(!filtered.length){
+    target.append(
+      text(
+        'p',
+        'No matching training results. Complete a drill or record a completed session.',
+        'empty'
+      )
+    );
+  }
+
+  filtered.forEach(r=>{
+    const box=text('article','','result coach-result');
+    box.style.setProperty(
+      '--coach-color',
+      coachColor(r.coach)
+    );
+
+    const first=text('div','','row');
+    const left=document.createElement('div');
+
+    const coachLabel=text(
+      'span',
+      r.coach+' · '+r.practiceId,
+      'meta coach-name'
+    );
+
+    coachLabel.style.color=coachColor(r.coach);
+
+    left.append(
+      coachLabel,
+      text('h3',r.title)
+    );
+
+    const grade=text(
+      'span',
+      r.grade,
+      'pill '+r.grade.toLowerCase().replace(' ','-')
+    );
+
+    first.append(left,grade);
+
+    box.append(
+      first,
+      text('div','Result: '+r.result,'meta')
+    );
+
+    const d=r.completedAt?
+      new Date(r.completedAt):null;
+
+    if(d&&!isNaN(d)){
+      box.append(
+        text(
+          'div',
+          d.toLocaleDateString(undefined,{
+            day:'numeric',
+            month:'short',
+            year:'numeric'
+          })+
+          (r.darts!=null?
+            ' · '+r.darts+' darts':''),
+          'meta'
+        )
+      );
+    }
+
+    if(r.notes){
+      box.append(
+        text('div','Notes: '+r.notes,'meta')
+      );
+    }
+
+    target.append(box);
+  });
+
+  const groups=new Map();
+
+  all.forEach(r=>{
+    const k=r.coach+'|'+r.practiceId;
+
+    if(!groups.has(k)){
+      groups.set(k,[]);
+    }
+
+    groups.get(k).push(r);
+  });
+
+  const d=$('drillProgress');
+  d.replaceChildren();
+
+  const repeated=[...groups.values()]
+    .filter(g=>g.length>1)
+    .sort(
+      (a,b)=>
+        Date.parse(b[0].completedAt)-
+        Date.parse(a[0].completedAt)
+    )
+    .slice(0,8);
+
+  if(!repeated.length){
+    d.append(
+      text(
+        'p',
+        'Repeat a drill to see your progression here.',
+        'empty'
+      )
+    );
+  }
+
+  repeated.forEach(g=>{
+    const card=text(
+      'div',
+      '',
+      'result coach-result'
+    );
+
+    card.style.setProperty(
+      '--coach-color',
+      coachColor(g[0].coach)
+    );
+
+    card.append(
+      text('strong',g[0].title),
+      text(
+        'div',
+        g[0].coach+' · '+g.length+' attempts',
+        'meta'
+      )
+    );
+
+    const past=g.slice(0,4)
+      .map(x=>x.grade+' ('+x.result+')')
+      .join('  ·  ');
+
+    card.append(
+      text(
+        'div',
+        'Latest first: '+past,
+        'meta'
+      )
+    );
+
+    d.append(card);
+  });
+}
+
+$('coachFilter').onchange=show;
+$('gradeFilter').onchange=show;
+$('refresh').onclick=show;
+
+$('toggleForm').onclick=()=>{
+  $('manualForm').classList.toggle('hidden');
+
+  $('toggleForm').textContent=
+    $('manualForm').classList.contains('hidden')?
+    'Add Result':'Close';
+};
+
+$('manualDate').value=
+  new Date().toLocaleDateString('en-CA');
+
+$('manualForm').onsubmit=e=>{
+  e.preventDefault();
+
+  const time=+$('manualTime').value||0;
+  const day=$('manualDate').value;
+
+  const value={
+    id:crypto.randomUUID?.()||String(Date.now()),
+    practiceId:$('manualId').value.trim().toUpperCase(),
+    title:$('manualTitle').value.trim(),
+    coach:$('manualCoach').value,
+    actualResult:$('manualScore').value.trim(),
+    grade:$('manualGrade').value,
+    durationSeconds:time*60,
+    notes:$('manualNotes').value.trim(),
+    completedAt:new Date(
+      day+'T12:00:00'
+    ).toISOString(),
+    mode:'manual-academy'
+  };
+
+  try{
+    const rows=arrayRead(MANUAL_KEY);
+    rows.push(value);
+
+    localStorage.setItem(
+      MANUAL_KEY,
+      JSON.stringify(rows)
+    );
+
+    $('manualForm').reset();
+
+    $('manualDate').value=
+      new Date().toLocaleDateString('en-CA');
+
+    $('manualForm').classList.add('hidden');
+    $('toggleForm').textContent='Add Result';
+
+    show();
+  }catch(e){
+    alert(
+      'Cannot save result on this device: '+e.message
+    );
+  }
+};
+
+$('export').onclick=()=>{
+  const data={
+    format:'dartiq-academy-training-v1',
+    exportedAt:new Date().toISOString(),
+    records:records()
+  };
+
+  const blob=new Blob(
+    [JSON.stringify(data,null,2)],
+    {type:'application/json'}
+  );
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+
+  a.href=url;
+  a.download=
+    'DARTIQ-Academy-Training-'+
+    new Date().toISOString().slice(0,10)+
+    '.json';
+
+  document.body.append(a);
+  a.click();
+  a.remove();
+
+  setTimeout(
+    ()=>URL.revokeObjectURL(url),
+    2000
+  );
+};
+
+$('import').onclick=()=>$('importFile').click();
+
+$('importFile').onchange=async e=>{
+  const f=e.target.files?.[0];
+  if(!f)return;
+
+  try{
+    if(f.size>5e6){
+      throw Error('File exceeds 5 MB');
+    }
+
+    const data=JSON.parse(await f.text());
+
+    if(
+      data.format!=='dartiq-academy-training-v1'||
+      !Array.isArray(data.records)
+    ){
+      throw Error('Invalid DARTIQ training export');
+    }
+
+    const stored=arrayRead(IMPORTED_KEY);
+
+    const incoming=data.records
+      .slice(0,5000)
+      .map(
+        (r,i)=>normalize(r,i,'imported')
+      )
+      .filter(Boolean);
+
+    localStorage.setItem(
+      IMPORTED_KEY,
+      JSON.stringify([...stored,...incoming])
+    );
+
+    show();
+
+    alert(
+      'Imported '+incoming.length+
+      ' training records.'
+    );
+  }catch(err){
+    alert('Import failed: '+err.message);
+  }
+
+  e.target.value='';
+};
+
+$('clearManual').onclick=()=>{
+  const n=arrayRead(MANUAL_KEY).length;
+
+  if(!n){
+    return alert('No manual entries to clear.');
+  }
+
+  if(confirm(
+    'Delete '+n+
+    ' manual training entries on this device? This cannot be undone.'
+  )){
+    localStorage.removeItem(MANUAL_KEY);
+    show();
+  }
+};
+
+window.addEventListener('storage',e=>{
+  if([
+    FORGE_KEY,
+    LEGACY_KEY,
+    PRECISION_KEY,
+    ACADEMY_KEY,
+    MANUAL_KEY,
+    IMPORTED_KEY
+  ].includes(e.key)){
+    show();
+  }
+});
+
+show();
+</script>
+</body>
+</html>
