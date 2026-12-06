@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#020712">
-<title>DARTIQ | Auto-Scoring V30 OpenCV</title>
+<title>DARTIQ | Auto-Scoring V31 Dual Detector</title>
 <style>
 :root{color-scheme:dark;--blue:#36b9ff;--green:#32eca7;--red:#ff6677;--yellow:#ffd173;--muted:#91a9c5}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020712;color:#fff;font:13px system-ui,Arial,sans-serif}#app{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}header{display:flex;align-items:center;justify-content:space-between;height:41px;flex-shrink:0}header strong{color:var(--blue);font-size:23px;letter-spacing:2px;text-shadow:0 0 14px #36b9ff77}header small{font-size:10px;text-align:right;color:var(--muted)}#stage{flex:1;min-height:0;position:relative;background:black;border:1px solid #2c5575;border-radius:12px;overflow:hidden}#video{display:none}#screen{width:100%;height:100%;display:block}#top{position:absolute;inset:8px 8px auto;display:flex;justify-content:space-between;pointer-events:none;gap:4px}.pill{border:1px solid #335c80;border-radius:8px;background:#020e1de9;padding:7px 8px;font-size:10px;font-weight:800}#dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--yellow);margin-right:5px}#hint{position:absolute;bottom:8px;left:8px;right:8px;border-radius:8px;border:1px solid #2c5575;background:#020e1de9;padding:8px;text-align:center;font-size:11px;font-weight:700}#controls{flex-shrink:0;padding:7px 0 3px}#zoomLine{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-bottom:6px}#zoom{flex:1;accent-color:var(--blue)}#zoomValue{color:white;min-width:40px}#scores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#scores>div{text-align:center;border:1px solid #294968;background:#0a1a2e;padding:7px;border-radius:9px}#scores small{display:block;color:var(--muted);font-size:9px}#scores strong{display:block;color:var(--blue);font-size:23px}#chips{display:flex;gap:6px;margin:6px 0}button{border:1px solid #2f608c;border-radius:9px;background:#102842;color:#fff;font:700 11px system-ui;padding:9px;touch-action:manipulation}#chips button{flex:1;padding:8px 2px}#chips .active{border-color:var(--green);color:var(--green)}#actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}#resetCamera{background:#087aca}#edit{display:none;align-items:center;gap:6px;margin-top:5px}#edit input{background:#102842;border:1px solid var(--blue);border-radius:8px;color:white;font-size:16px;padding:8px;min-width:0;flex:1}#debug{font-size:10px;color:#99aec7;padding-top:5px;min-height:17px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>
 <script async src="https://docs.opencv.org/4.x/opencv.js" id="opencv"></script>
 </head>
 <body>
-<div id="app"><header><strong>DARTIQ</strong><small>OPEN-CV CALIBRATION<br>V30 · EXPERIMENTAL</small></header>
+<div id="app"><header><strong>DARTIQ</strong><small>DUAL VISION CALIBRATION<br>V31 · EXPERIMENTAL</small></header>
 <div id="stage"><video id="video" autoplay playsinline muted></video><canvas id="screen"></canvas><div id="top"><span class="pill"><span id="dot"></span><span id="state">STARTING</span></span><span class="pill" id="counter">0 / 3</span></div><div id="hint">Allow access to the rear camera</div></div>
-<div id="controls"><div id="zoomLine"><span>ZOOM</span><input id="zoom" type="range" min="1" max="2.3" step="0.05" value="1.0"><b id="zoomValue">1.00×</b></div><div id="scores"><div><small>LAST DART</small><strong id="last">0</strong></div><div><small>VISIT TOTAL</small><strong id="total">0</strong></div><div><small>DARTS</small><strong id="count">0/3</strong></div></div><div id="chips"><button id="d0">D1 · —</button><button id="d1">D2 · —</button><button id="d2">D3 · —</button></div><div id="actions"><button id="resetCamera">RETRY AUTO CALIBRATION</button><button id="clear">NEW VISIT / CLEAR</button></div><div id="edit"><input id="scoreInput" type="number" min="0" max="60" inputmode="numeric"><button id="save">SAVE</button><button id="cancel">CANCEL</button></div><div id="debug">Loading OpenCV.js for automatic circle detection</div></div></div>
+<div id="controls"><div id="zoomLine"><span>ZOOM</span><input id="zoom" type="range" min="1" max="2.3" step="0.05" value="1.0"><b id="zoomValue">1.00×</b></div><div id="scores"><div><small>LAST DART</small><strong id="last">0</strong></div><div><small>VISIT TOTAL</small><strong id="total">0</strong></div><div><small>DARTS</small><strong id="count">0/3</strong></div></div><div id="chips"><button id="d0">D1 · —</button><button id="d1">D2 · —</button><button id="d2">D3 · —</button></div><div id="actions"><button id="resetCamera">RETRY AUTO CALIBRATION</button><button id="clear">NEW VISIT / CLEAR</button></div><div id="edit"><input id="scoreInput" type="number" min="0" max="60" inputmode="numeric"><button id="save">SAVE</button><button id="cancel">CANCEL</button></div><div id="debug">Starting automatic board geometry detection</div></div></div>
 <script>
 'use strict';
 (()=>{
@@ -27,15 +27,103 @@ function dbg(t){$('debug').textContent=t}
 function hud(){$('counter').textContent=darts.length+' / 3';$('count').textContent=darts.length+'/3';$('last').textContent=darts.length?darts[darts.length-1].score:0;$('total').textContent=darts.reduce((a,d)=>a+d.score,0);for(let i=0;i<3;i++){let b=$('d'+i),d=darts[i];b.textContent=d?`D${i+1} · ${d.label} ✎`:`D${i+1} · —`;b.classList.toggle('active',!!d)}}
 function openCVReady(){return typeof cv!=='undefined'&&typeof cv.Mat==='function'&&typeof cv.HoughCircles==='function'}
 function stop(){runId++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;mode='idle';board=null;empty=reference=previous=null;darts=[];candidate=null;calibration=[];hud()}
-async function start(){stop();const id=runId;status('STARTING CAMERA','Allow rear camera access');try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Use HTTPS in a mobile browser');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});if(id!==runId)return;video.srcObject=stream;await video.play();if(id!==runId)return;mode='loading';calibrationStart=now();status('LOADING OPENCV','Waiting for circle detection library');requestAnimationFrame(t=>loop(t,id))}catch(e){if(id!==runId)return;mode='error';status('CAMERA ERROR',e.message||'Camera unavailable','red')}}
+async function start(){stop();const id=runId;status('STARTING CAMERA','Allow rear camera access');try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Use HTTPS in a mobile browser');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});if(id!==runId)return;video.srcObject=stream;await video.play();if(id!==runId)return;mode='calibrating';calibrationStart=now();status('AUTO CALIBRATION','Trying circle and colored-ring detectors');requestAnimationFrame(t=>loop(t,id))}catch(e){if(id!==runId)return;mode='error';status('CAMERA ERROR',e.message||'Camera unavailable','red')}}
 function drawCam(){if(!video.videoWidth)return false;const vw=video.videoWidth,vh=video.videoHeight,a=W/H;let sw,sh;if(vw/vh>a){sh=vh/zoom;sw=sh*a}else{sw=vw/zoom;sh=sw/a}wc.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);return true}
 function capture(){return wc.getImageData(0,0,W,H)}
 function ringPixel(d,p){const r=d[p],g=d[p+1],b=d[p+2];return (r>72&&r>g*1.35&&r>b*1.27)||(g>64&&g>r*1.22&&g>b*1.08)}
 function ringSupport(frame,cx,cy,rx,ry,radius){const data=frame.data;let hits=0,valid=0;for(let j=0;j<120;j++){let a=j*Math.PI/60,found=false;for(let offset=-.025;offset<=.025;offset+=.0125){let x=Math.round(cx+Math.cos(a)*rx*(radius+offset)),y=Math.round(cy+Math.sin(a)*ry*(radius+offset));if(x<1||y<1||x>=W-1||y>=H-1)continue;const p=(y*W+x)*4;if(ringPixel(data,p)){found=true;break}}valid++;if(found)hits++}return valid?hits/valid:0}
-function estimateBoard(){if(!openCVReady())return null;let src=null,gray=null,blur=null,circles=null;try{src=cv.imread(work);gray=new cv.Mat();blur=new cv.Mat();circles=new cv.Mat();cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);cv.GaussianBlur(gray,blur,new cv.Size(7,7),1.6);cv.HoughCircles(blur,circles,cv.HOUGH_GRADIENT,1,65,125,32,70,Math.min(W,H)*.49);const frame=capture(),opts=[];for(let i=0;i<Math.min(circles.cols,35);i++){let cx=circles.data32F[i*3],cy=circles.data32F[i*3+1],r=circles.data32F[i*3+2];if(cx-r<4||cy-r<4||cx+r>W-4||cy+r>H-4)continue;let outer=ringSupport(frame,cx,cy,r,r,1),triple=ringSupport(frame,cx,cy,r,r,103/170);let score=outer*.58+triple*.42;if(score>.24)opts.push({cx,cy,rx:r,ry:r,score})}opts.sort((a,b)=>b.score-a.score);return opts[0]||null}catch(e){dbg('OpenCV detection: '+e.message);return null}finally{[src,gray,blur,circles].forEach(m=>{try{m?.delete()}catch(e){}})}}
+function estimateColorBoard(frame){
+  // Red and green scoring-bed pixels supply an independent ellipse candidate.
+  // Unlike Hough circles this method permits a moderately angled camera.
+  const data=frame.data,pts=[];
+  for(let y=10;y<H-10;y+=3)for(let x=10;x<W-10;x+=3){
+    const p=(y*W+x)*4;
+    if(ringPixel(data,p))pts.push({x,y});
+  }
+  if(pts.length<85)return null;
+  // Reject isolated colored objects using the central dense cluster.
+  const xs=pts.map(p=>p.x).sort((a,b)=>a-b);
+  const ys=pts.map(p=>p.y).sort((a,b)=>a-b);
+  const q=(a,f)=>a[Math.floor((a.length-1)*f)];
+  const mx=(q(xs,.15)+q(xs,.85))/2,my=(q(ys,.15)+q(ys,.85))/2;
+  const radial=pts.map(p=>Math.hypot((p.x-mx)/(W*.5),(p.y-my)/(H*.5))).sort((a,b)=>a-b);
+  if(q(radial,.9)>.98)return null;
+  const baseRx=(q(xs,.95)-q(xs,.05))/2,baseRy=(q(ys,.95)-q(ys,.05))/2;
+  if(baseRx<55||baseRy<65)return null;
+  const possible=[];
+  for(const size of [.86,.94,1,1.08,1.16]){
+    const rx=baseRx*size,ry=baseRy*size;
+    if(mx-rx<2||mx+rx>W-2||my-ry<2||my+ry>H-2)continue;
+    const outer=ringSupport(frame,mx,my,rx,ry,1);
+    const triple=ringSupport(frame,mx,my,rx,ry,103/170);
+    const score=outer*.52+triple*.48;
+    if(outer>.18&&triple>.17&&score>.22)possible.push({cx:mx,cy:my,rx,ry,score,method:'ellipse'});
+  }
+  possible.sort((a,b)=>b.score-a.score);
+  return possible[0]||null;
+}
+function estimateBoard(){
+  const frame=capture();
+  const color=estimateColorBoard(frame);
+  if(!openCVReady())return color;
+  let src=null,gray=null,blur=null,circles=null;
+  try{
+    src=cv.imread(work);gray=new cv.Mat();blur=new cv.Mat();circles=new cv.Mat();
+    cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
+    cv.GaussianBlur(gray,blur,new cv.Size(7,7),1.6);
+    // Lowered edge requirements: full board may appear close to frame edges.
+    cv.HoughCircles(blur,circles,cv.HOUGH_GRADIENT,1,55,105,24,46,Math.floor(Math.min(W,H)*.56));
+    const opts=[];
+    for(let i=0;i<Math.min(circles.cols,35);i++){
+      const cx=circles.data32F[i*3],cy=circles.data32F[i*3+1],r=circles.data32F[i*3+2];
+      if(cx-r<1||cy-r<1||cx+r>W-1||cy+r>H-1)continue;
+      const outer=ringSupport(frame,cx,cy,r,r,1),triple=ringSupport(frame,cx,cy,r,r,103/170);
+      const score=outer*.52+triple*.48;
+      if(outer>.16&&triple>.15&&score>.21)opts.push({cx,cy,rx:r,ry:r,score,method:'hough'});
+    }
+    opts.sort((a,b)=>b.score-a.score);
+    if(!opts.length)return color;
+    if(color&&color.score>opts[0].score*1.12)return color;
+    return opts[0];
+  }catch(e){dbg('OpenCV failed; trying ellipse detector: '+e.message);return color}
+  finally{[src,gray,blur,circles].forEach(m=>{try{m?.delete()}catch(e){}})}
+}
 function close(a,b,px=12){return a&&b&&Math.hypot(a.cx-b.cx,a.cy-b.cy)<px&&Math.abs(a.rx-b.rx)<px}
-function calStep(t){if(t-lastCal<450)return;lastCal=t;const found=estimateBoard();if(found){if(calibration.length&& !close(found,calibration[calibration.length-1],12))calibration=[];calibration.push(found);if(calibration.length>6)calibration.shift();status('CALIBRATING '+calibration.length+'/6','Detecting scoring circles using OpenCV');dbg('Circle confidence '+Math.round(found.score*100)+'%')}else{calibration=[];status('SEARCHING FOR BOARD','Entire board must fit in camera image');dbg('No verified scoring rings in current image')}
-if(calibration.length>=6){let b={cx:0,cy:0,rx:0,ry:0};for(const x of calibration){b.cx+=x.cx/6;b.cy+=x.cy/6;b.rx+=x.rx/6;b.ry+=x.ry/6}board=b;calibration=[];mode='stabilizing';quiet=0;scoringReadyAt=t;status('BOARD FOUND','Confirming empty board and stable camera','yellow');return}if(t-calibrationStart>30000){mode='blocked';status('CALIBRATION FAILED','No board circles verified. Fit full board in view, then RETRY.','red');dbg('OpenCV could not verify the rings. No scoring is enabled.')}}
+function calStep(t){
+  if(t-lastCal<450)return;
+  lastCal=t;
+  const found=estimateBoard();
+  if(found){
+    if(calibration.length&&!close(found,calibration[calibration.length-1],20)){
+      // Do not discard all good frames after one camera/estimator jitter.
+      calibration.shift();
+    }
+    calibration.push(found);
+    if(calibration.length>8)calibration.shift();
+    board=found; // display candidate overlay while collecting verification
+    status('CALIBRATING '+calibration.length+'/8','Checking stable board geometry · '+found.method,'yellow');
+    dbg('Detector '+found.method+' · ring confidence '+Math.round(found.score*100)+'%');
+  }else{
+    if(calibration.length)calibration.shift();
+    status('SEARCHING FOR BOARD','Fit the entire double ring in view; avoid glare','yellow');
+    dbg(openCVReady()?'Circle and colored-ring detectors could not verify the board':'Using built-in color detector while OpenCV loads');
+  }
+  if(calibration.length>=8){
+    const recent=calibration.slice(-8);
+    const center=recent.reduce((a,b)=>({cx:a.cx+b.cx/8,cy:a.cy+b.cy/8,rx:a.rx+b.rx/8,ry:a.ry+b.ry/8}),{cx:0,cy:0,rx:0,ry:0});
+    const consistent=recent.filter(b=>close(b,center,22)).length;
+    if(consistent>=6){
+      board=center;calibration=[];mode='stabilizing';quiet=0;previous=null;
+      status('BOARD FOUND','Confirming stable empty board','yellow');return;
+    }
+    calibration.shift();
+  }
+  if(t-calibrationStart>30000){
+    mode='blocked';board=null;
+    status('CALIBRATION FAILED','Neither circle nor colored-ring detection verified the board','red');
+    dbg('Position full double ring in frame, remove glare and tap RETRY. Scoring remains locked.');
+  }
+}
 function normalized(x,y){return {x:(x-board.cx)/board.rx,y:(y-board.cy)/board.ry}}
 function inside(x,y,scale=1){if(!board)return false;const n=normalized(x,y);return n.x*n.x+n.y*n.y<=scale*scale}
 function scoreAt(x,y){const n=normalized(x,y),r=Math.hypot(n.x,n.y);if(r>1.025)return {score:0,label:'MISS'};if(r<=6.35/170)return {score:50,label:'BULL'};if(r<=15.9/170)return {score:25,label:'25'};const a=(Math.atan2(n.y,n.x)*180/Math.PI+90+360)%360,sector=nums[Math.floor((a+9)/18)%20];if(r>=162/170)return {score:sector*2,label:'D'+sector};if(r>=99/170&&r<=107/170)return {score:sector*3,label:'T'+sector};return {score:sector,label:'S'+sector}}
@@ -56,7 +144,7 @@ if(against.ratio>.13){candidate=null;return}
 const hit=findDart(against.mask);if(!hit){candidate=null;return}
 if(candidate&&Math.hypot(candidate.x-hit.x,candidate.y-hit.y)<11){candidate.count++;candidate.x=candidate.x*.6+hit.x*.4;candidate.y=candidate.y*.6+hit.y*.4}else candidate={...hit,count:1};
 if(candidate.count>=3){accept(candidate,frame,t)}else{status('VERIFYING DART','Checking dart '+(darts.length+1)+' · '+candidate.count+'/3','blue')}}
-function paint(){let sw=$('stage').clientWidth,sh=$('stage').clientHeight;if(canvas.width!==sw||canvas.height!==sh){canvas.width=sw;canvas.height=sh}ctx.drawImage(work,0,0,sw,sh);ctx.save();ctx.scale(sw/W,sh/H);if(board){ctx.strokeStyle=mode==='monitoring'?'#32eca7':'#ffd173';ctx.lineWidth=2;ctx.beginPath();ctx.arc(board.cx,board.cy,board.rx,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(board.cx,board.cy,board.rx*103/170,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(board.cx-6,board.cy);ctx.lineTo(board.cx+6,board.cy);ctx.moveTo(board.cx,board.cy-6);ctx.lineTo(board.cx,board.cy+6);ctx.stroke()}for(const d of darts){ctx.strokeStyle='#32eca7';ctx.lineWidth=2;ctx.beginPath();ctx.arc(d.x,d.y,8,0,Math.PI*2);ctx.stroke();ctx.font='bold 14px sans-serif';ctx.fillStyle='#32eca7';ctx.fillText(d.label,d.x+10,d.y-9)}ctx.restore()}
+function paint(){let sw=$('stage').clientWidth,sh=$('stage').clientHeight;if(canvas.width!==sw||canvas.height!==sh){canvas.width=sw;canvas.height=sh}ctx.drawImage(work,0,0,sw,sh);ctx.save();ctx.scale(sw/W,sh/H);if(board){ctx.strokeStyle=mode==='monitoring'?'#32eca7':'#ffd173';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(board.cx,board.cy,board.rx,board.ry,0,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(board.cx,board.cy,board.rx*103/170,board.ry*103/170,0,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(board.cx-6,board.cy);ctx.lineTo(board.cx+6,board.cy);ctx.moveTo(board.cx,board.cy-6);ctx.lineTo(board.cx,board.cy+6);ctx.stroke()}for(const d of darts){ctx.strokeStyle='#32eca7';ctx.lineWidth=2;ctx.beginPath();ctx.arc(d.x,d.y,8,0,Math.PI*2);ctx.stroke();ctx.font='bold 14px sans-serif';ctx.fillStyle='#32eca7';ctx.fillText(d.label,d.x+10,d.y-9)}ctx.restore()}
 function loop(t,id){if(id!==runId||!stream)return;try{if(drawCam()){if(mode==='loading'){if(openCVReady()){cvReady=true;mode='calibrating';calibrationStart=t;status('AUTO CALIBRATION','Searching for dartboard circles','yellow')}else if(t-calibrationStart>20000){mode='blocked';status('OPENCV LOAD FAILED','Check internet connection, then retry','red')}}if(mode==='calibrating')calStep(t);else if((mode==='stabilizing'||mode==='monitoring')&&t-lastAnalysis>160){lastAnalysis=t;const frame=capture();if(mode==='stabilizing'){const d=previous?diff(frame,previous,43):null;previous=frame;if(d&&d.ratio<.004)quiet++;else quiet=0;status('EMPTY BOARD CHECK',Math.min(quiet,8)+'/8 stable frames','yellow');if(quiet>=8){empty=frame;reference=frame;previous=frame;quiet=0;mode='monitoring';lastAccepted=t;status('LIVE · UPRIGHT BOARD','20 must be at the top. Ready for dart 1','green');dbg('OpenCV circle calibrated. Sector orientation assumes upright board.')}}else monitor(frame,t)}}paint()}catch(e){mode='blocked';status('VISION ERROR',e.message||'Image processing failure','red');dbg(String(e.stack||e).slice(0,150))}requestAnimationFrame(ts=>loop(ts,id))}
 $('zoom').addEventListener('input',e=>{zoom=Number(e.target.value);$('zoomValue').textContent=zoom.toFixed(2)+'×';if(mode!=='idle'&&mode!=='error'){board=null;calibration=[];previous=null;quiet=0;mode='calibrating';calibrationStart=now();status('ZOOM CHANGED','Automatically recalibrating','yellow')}});
 $('resetCamera').addEventListener('click',()=>start());$('clear').addEventListener('click',()=>{if(mode!=='monitoring')return;newVisit(capture())});for(let i=0;i<3;i++)$('d'+i).addEventListener('click',()=>{if(!darts[i])return;editIndex=i;$('edit').style.display='flex';$('scoreInput').value=darts[i].score});$('save').addEventListener('click',()=>{let n=Number($('scoreInput').value);if(editIndex<0||!Number.isInteger(n)||n<0||n>60)return;darts[editIndex].score=n;darts[editIndex].label=String(n);hud();$('edit').style.display='none'});$('cancel').addEventListener('click',()=>{$('edit').style.display='none'});window.addEventListener('beforeunload',stop);window.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='monitoring'){previous=capture();candidate=null;quiet=0}});hud();start();
