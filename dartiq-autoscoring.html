@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050b16">
-<title>DARTIQ | Auto-Scoring V22</title>
+<title>DARTIQ | Auto-Scoring V23</title>
 <style>
 :root{--bg:#050b16;--blue:#27b8ff;--green:#37f5a1;--red:#ff6578;--yellow:#ffd166;--muted:#aac1d4}
 *{box-sizing:border-box}html,body{width:100%;height:100%;overflow:hidden;margin:0;background:var(--bg);color:#fff;font:14px Arial,sans-serif}
@@ -27,7 +27,7 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 </head>
 <body>
 <div id="app">
-<header><div class="brand">DARTIQ</div><div class="version">AUTO-SCORING<br>PROTOTYPE V22</div></header>
+<header><div class="brand">DARTIQ</div><div class="version">AUTO-SCORING<br>PROTOTYPE V23</div></header>
 <div id="stage">
 <video id="camera" autoplay muted playsinline></video><canvas id="view"></canvas>
 <div id="statusBox"><div class="pill"><span id="dot"></span><span id="status">READY</span></div><div class="pill" id="counter">0 / 3</div></div>
@@ -39,7 +39,7 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 <button id="adjust" type="button" style="width:100%;margin-bottom:7px">PRECISION CALIBRATION · 5 POINTS</button>
 <div id="scores"><div class="scoreBox"><small>LAST DART</small><strong id="last">0</strong></div><div class="scoreBox"><small>VISIT TOTAL</small><strong id="total">0</strong></div><div class="scoreBox"><small>DARTS</small><strong id="count">0/3</strong></div></div>
 <div id="darts"><div class="dartChip" id="dart0">D1 · —</div><div class="dartChip" id="dart1">D2 · —</div><div class="dartChip" id="dart2">D3 · —</div></div>
-<div id="actions"><button id="correct">CORRECT LAST DART</button><button id="restart">RESTART CAMERA</button></div>
+<div id="actions"><button id="correct">CORRECT SCORE</button><button id="restart">RESTART CAMERA</button></div>
 <button id="clearVisit" type="button" style="width:100%;margin-top:5px;padding:7px;font-size:11px">NEW VISIT / CLEAR DARTS</button>
 <div id="correction"><input id="correctionInput" type="number" min="0" max="60" inputmode="numeric" placeholder="Correct score (0-60)"><button id="saveCorrection">SAVE</button><button id="cancelCorrection">✕</button></div>
 <div id="debug">Phone camera required · prototype</div>
@@ -60,6 +60,7 @@ let quietFrames=0, stableShape=null, noChangeFrames=0;
 let cameraStarting=false, runId=0;
 let manualStep=0, manualCenter=null, sectorOffset=0, calibrationReady=false, calibratedManually=false;
 let removalMotionSeen=false, removalEvidence=0, removalBaselineRatio=0;
+let removalReference=null, removalCheckAt=0, removalQuiet=0, correctionIndex=-1;
 let lastCalibrationHint='', lastAlignmentCheck=0, alignmentResult=null;
 // Perspective geometry is fitted from five physical board landmarks.
 let perspective=null, calibrationPoints=[];
@@ -76,7 +77,7 @@ const manualTargets=[
 const params=new URLSearchParams(location.search),playerName=params.get('playername')||params.get('player')||'Player';
 function status(title,color,detail){$('status').textContent=title;$('bottomStatus').textContent=detail;$('dot').style.background=color==='green'?'#37f5a1':color==='yellow'?'#ffd166':color==='blue'?'#27b8ff':'#ff6578'}
 function debug(s){$('debug').textContent=s}
-function hud(){const t=darts.reduce((s,d)=>s+d.score,0);$('last').textContent=darts.length?darts[darts.length-1].score:0;$('total').textContent=t;$('count').textContent=darts.length+'/3';$('counter').textContent=darts.length+' / 3';for(let i=0;i<3;i++){let e=$('dart'+i),d=darts[i];e.textContent=d?`D${i+1} · ${d.label}`:`D${i+1} · —`;e.classList.toggle('active',!!d)}}
+function hud(){const t=darts.reduce((s,d)=>s+d.score,0);$('last').textContent=darts.length?darts[darts.length-1].score:0;$('total').textContent=t;$('count').textContent=darts.length+'/3';$('counter').textContent=darts.length+' / 3';for(let i=0;i<3;i++){let e=$('dart'+i),d=darts[i];e.textContent=d?`D${i+1} · ${d.label} ✎`:`D${i+1} · —`;e.classList.toggle('active',!!d);e.style.cursor=d?'pointer':'default';e.title=d?'Tap to correct this dart':'Waiting for dart'}}
 function speakCheckoutOnly(){// No remaining-score data is available in this standalone prototype.
 // Voice must remain silent until a match-engine checkout state is supplied.
 }
@@ -328,6 +329,7 @@ function acceptDart(point,frame,now){
     // Store the actual visible delta at visit completion; never assume a
     // small overall difference means that the board has been cleared.
     removalBaselineRatio=emptyFrame?compare(frame,emptyFrame,39).ratio:0;
+    removalReference=frame;removalEvidence=0;removalQuiet=0;removalCheckAt=now;
     status('VISIT COMPLETE','green','3 darts locked · Remove all darts to begin next visit');
     speakCheckoutOnly();
   }
@@ -336,31 +338,60 @@ function resetVisit(frame){
   darts=[];candidate=null;stableShape=null;armed=false;baselineStable=0;
   pendingMotion=false;quietFrames=0;
   emptyFrame=frame;referenceFrame=frame;previousFrame=frame;
-  removalCount=0;removalMotionSeen=false;removalBaselineRatio=0;
+  removalCount=0;removalMotionSeen=false;removalBaselineRatio=0;removalReference=null;removalEvidence=0;removalQuiet=0;correctionIndex=-1;
   lastAccepted=performance.now();hud();
   status('NEW VISIT','green','Board cleared · Ready for dart 1');
 }
+// Compare pixels surrounding EVERY locked dart against the empty-board
+// frame and the complete-visit frame. Global change ratios miss thin darts.
+function dartLocalDifference(frame,base){
+  if(!frame||!base||darts.length!==3)return null;
+  const detail=[];
+  for(const dart of darts){
+    let total=0,n=0;
+    const cx=Math.round(dart.x),cy=Math.round(dart.y);
+    // Include a little shaft/flight area as well as the tip.
+    for(let y=Math.max(2,cy-17);y<=Math.min(H-3,cy+17);y+=2){
+      for(let x=Math.max(2,cx-17);x<=Math.min(W-3,cx+17);x+=2){
+        if((x-cx)*(x-cx)+(y-cy)*(y-cy)>17*17)continue;
+        const k=(y*W+x)*4;
+        total+=difference(frame,base,k);n++;
+      }
+    }
+    detail.push(n?total/n:Infinity);
+  }
+  return detail;
+}
 function checkRemoval(frame,now,change){
-  // CRITICAL: never clear a partial visit. A thin dart occupies too few
-  // pixels for the original V20 global percentage test to be reliable.
-  if(darts.length!==3||!emptyFrame||now-lastAccepted<2500){
+  if(darts.length!==3||!emptyFrame||!removalReference||now-lastAccepted<1500){
     removalCount=0;return false;
   }
-  // Removing three darts visibly disturbs the camera view. Require that
-  // event before checking for an empty board, not only a similar frame.
-  if(change.ratio>.008){removalMotionSeen=true;removalCount=0;return false}
-  if(!removalMotionSeen)return false;
-  const fromEmpty=compare(frame,emptyFrame,39).ratio;
-  const allowance=Math.max(.0010,Math.min(.004,removalBaselineRatio*.22));
-  if(removalBaselineRatio<.0025){
-    // Indistinguishable silhouettes: fail safe, offer manual clear.
-    status('VISIT COMPLETE','yellow','3 darts locked · Use NEW VISIT after removing darts');
-    return false;
-  }
-  if(fromEmpty<allowance && fromEmpty<removalBaselineRatio*.35){
+  // Avoid accepting camera shakes or hands blocking the board.
+  if(change.ratio>0.10){removalQuiet=0;removalCount=0;return false}
+  if(change.ratio<0.018)removalQuiet++;
+  else{removalQuiet=0;removalCount=0;return false}
+  if(removalQuiet<3)return false;
+  // Calibration lighting changes can affect the entire scene. Compare
+  // the SAME three locations at visit completion and now.
+  const full=dartLocalDifference(removalReference,emptyFrame);
+  const current=dartLocalDifference(frame,emptyFrame);
+  if(!full||!current)return false;
+  const sufficientlyVisible=full.every(v=>v>=5);
+  const eachCleared=current.every((v,i)=>v < Math.max(4.5,full[i]*0.55));
+  const globalNow=compare(frame,emptyFrame,44).ratio;
+  // Frame must be closer to the original empty board both locally and
+  // globally. Do NOT reset unless all THREE dart locations are clear.
+  const globalCleared=removalBaselineRatio<0.0007 ||
+    globalNow < Math.max(0.0014,removalBaselineRatio*0.68);
+  if(sufficientlyVisible && eachCleared && globalCleared){
     removalCount++;
+    status('BOARD CLEARING','yellow',`Checking empty board ${removalCount}/5`);
   }else removalCount=0;
-  if(removalCount>=C.removeConfirmations){resetVisit(frame);return true}
+  if(removalCount>=5){resetVisit(frame);return true}
+  if(now-lastAccepted>5500 && now-removalCheckAt>1800){
+    removalCheckAt=now;
+    debug(`Removal check D1 ${current[0].toFixed(1)}/${full[0].toFixed(1)} D2 ${current[1].toFixed(1)}/${full[1].toFixed(1)} D3 ${current[2].toFixed(1)}/${full[2].toFixed(1)}`);
+  }
   return false;
 }
 function verifyAlignment(frame){const now=performance.now();if(now-lastAlignmentCheck<1700)return alignmentResult;lastAlignmentCheck=now;const b=estimateBoard(frame);alignmentResult=b?boardDistance(b,board)<C.alignmentTolerance:null;return alignmentResult}
@@ -501,13 +532,15 @@ $('clearVisit').addEventListener('click',()=>{
   if(darts.length&&!window.confirm('Only clear this visit after removing ALL darts from the board. Clear now?'))return;
   resetVisit(capture());
 });
-$('correct').addEventListener('click',()=>{if(!darts.length)return;$('correction').style.display='flex';$('correctionInput').value=String(darts[darts.length-1].score)});
-$('saveCorrection').addEventListener('click',()=>{if(!darts.length)return;const n=Number($('correctionInput').value);if(!Number.isInteger(n)||n<0||n>60){status('INVALID SCORE','red','Enter a score from 0 to 60');return}const d=darts[darts.length-1];d.score=n;d.label=String(n);$('correction').style.display='none';hud();status('SCORE CORRECTED','green',`Dart ${darts.length} corrected to ${n}`)});
-$('cancelCorrection').addEventListener('click',()=>{$('correction').style.display='none'});
+function openCorrection(i){if(!darts[i])return;correctionIndex=i;$('correction').style.display='flex';$('correctionInput').value=String(darts[i].score);status('CORRECT DART','blue',`Changing dart ${i+1} of ${darts.length}`)}
+for(let i=0;i<3;i++)$('dart'+i).addEventListener('click',()=>openCorrection(i));
+$('correct').addEventListener('click',()=>{if(darts.length)openCorrection(darts.length-1)});
+$('saveCorrection').addEventListener('click',()=>{if(!darts.length)return;const n=Number($('correctionInput').value);if(!Number.isInteger(n)||n<0||n>60){status('INVALID SCORE','red','Enter a score from 0 to 60');return}const i=correctionIndex>=0?correctionIndex:darts.length-1;const d=darts[i];if(!d)return;d.score=n;d.label=String(n);$('correction').style.display='none';correctionIndex=-1;hud();status('SCORE CORRECTED','green',`Dart ${i+1} corrected · Visit total ${darts.reduce((sum,d)=>sum+d.score,0)}`)});
+$('cancelCorrection').addEventListener('click',()=>{$('correction').style.display='none';correctionIndex=-1});
 document.addEventListener('visibilitychange',()=>{candidate=null;if(!document.hidden&&mode==='monitoring'){previousFrame=capture();armed=false;baselineStable=0;pendingMotion=false}});
 window.addEventListener('beforeunload',stopCamera);
 hud();status('STARTING CAMERA','blue','Camera and calibration start automatically');
-debug('DARTIQ V22 · 5-point perspective calibration · Single HTML');
+debug('DARTIQ V23 · 5-point perspective calibration · Single HTML');
 // Page-open automatic camera request; mobile browsers can still require a permission tap.
 window.addEventListener('load',()=>{startCamera()},{once:true});
 </script>
