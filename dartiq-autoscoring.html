@@ -1,237 +1,64 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#020712">
-<title>DARTIQ | Auto-Scoring Vision V29</title>
+<title>DARTIQ | Auto-Scoring V30 OpenCV</title>
 <style>
-:root{color-scheme:dark;--bg:#020712;--blue:#36b9ff;--green:#34e8a4;--red:#ff6677;--yellow:#ffd173;--muted:#91a9c5}
-*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#fff;font:14px system-ui,Arial,sans-serif}
-button,input{font:inherit}button{border:1px solid #315b85;border-radius:10px;background:#10243f;color:white;padding:10px;font-weight:700;touch-action:manipulation}
-button:disabled{opacity:.45}#app{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}header{height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between}header b{font-size:23px;letter-spacing:2px;color:var(--blue);text-shadow:0 0 15px #36b9ff55}header small{font-size:10px;text-align:right;color:var(--muted)}
-#stage{min-height:0;flex:1;position:relative;background:black;border:1px solid #315b85;border-radius:13px;overflow:hidden}#video{display:none}#screen{width:100%;height:100%;display:block;touch-action:none}
-#top{position:absolute;inset:8px 8px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:7px;pointer-events:none}.pill{padding:7px 9px;border-radius:9px;background:#03101eec;border:1px solid #2b5b79;font-size:11px;font-weight:800}#statusDot{display:inline-block;width:8px;height:8px;border-radius:100%;background:var(--yellow);margin-right:5px}
-#hint{position:absolute;bottom:8px;left:8px;right:8px;border:1px solid #315b85;border-radius:9px;background:#03101ee8;text-align:center;padding:9px;font-size:11px;font-weight:700}#controls{flex-shrink:0;padding:7px 0 4px}#row{display:flex;gap:8px;align-items:center;margin-bottom:7px;font-size:11px;color:var(--muted)}#zoom{flex:1;accent-color:var(--blue)}#zoomNum{color:white;min-width:42px}#scores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#scores>div{text-align:center;background:#0b1c2f;border:1px solid #214668;border-radius:9px;padding:8px 2px}#scores small{display:block;color:var(--muted);font-size:10px;margin-bottom:3px}#scores strong{display:block;color:var(--blue);font-size:24px}
-#chips{display:flex;gap:6px;justify-content:center;margin:6px 0}#chips button{font-size:12px;padding:7px 8px;min-width:28%;border-color:#295071}#chips button.active{border-color:var(--green);color:var(--green)}#actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}#actions button{font-size:11px;padding:8px 5px}#mainButton{background:#087aca;border-color:#1b9cea;color:#fff}
-#edit{display:none;align-items:center;gap:6px;margin-top:6px}#edit input{background:#132843;color:#fff;border:1px solid var(--blue);border-radius:8px;min-width:0;width:100%;padding:10px}#edit button{padding:9px}#debug{font-size:10px;color:#99aec7;padding-top:5px;text-align:center;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root{color-scheme:dark;--blue:#36b9ff;--green:#32eca7;--red:#ff6677;--yellow:#ffd173;--muted:#91a9c5}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020712;color:#fff;font:13px system-ui,Arial,sans-serif}#app{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}header{display:flex;align-items:center;justify-content:space-between;height:41px;flex-shrink:0}header strong{color:var(--blue);font-size:23px;letter-spacing:2px;text-shadow:0 0 14px #36b9ff77}header small{font-size:10px;text-align:right;color:var(--muted)}#stage{flex:1;min-height:0;position:relative;background:black;border:1px solid #2c5575;border-radius:12px;overflow:hidden}#video{display:none}#screen{width:100%;height:100%;display:block}#top{position:absolute;inset:8px 8px auto;display:flex;justify-content:space-between;pointer-events:none;gap:4px}.pill{border:1px solid #335c80;border-radius:8px;background:#020e1de9;padding:7px 8px;font-size:10px;font-weight:800}#dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--yellow);margin-right:5px}#hint{position:absolute;bottom:8px;left:8px;right:8px;border-radius:8px;border:1px solid #2c5575;background:#020e1de9;padding:8px;text-align:center;font-size:11px;font-weight:700}#controls{flex-shrink:0;padding:7px 0 3px}#zoomLine{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-bottom:6px}#zoom{flex:1;accent-color:var(--blue)}#zoomValue{color:white;min-width:40px}#scores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#scores>div{text-align:center;border:1px solid #294968;background:#0a1a2e;padding:7px;border-radius:9px}#scores small{display:block;color:var(--muted);font-size:9px}#scores strong{display:block;color:var(--blue);font-size:23px}#chips{display:flex;gap:6px;margin:6px 0}button{border:1px solid #2f608c;border-radius:9px;background:#102842;color:#fff;font:700 11px system-ui;padding:9px;touch-action:manipulation}#chips button{flex:1;padding:8px 2px}#chips .active{border-color:var(--green);color:var(--green)}#actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}#resetCamera{background:#087aca}#edit{display:none;align-items:center;gap:6px;margin-top:5px}#edit input{background:#102842;border:1px solid var(--blue);border-radius:8px;color:white;font-size:16px;padding:8px;min-width:0;flex:1}#debug{font-size:10px;color:#99aec7;padding-top:5px;min-height:17px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>
-<!-- One HTML file in the repository. OCR runs locally on-device after its script/model downloads. -->
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+<script async src="https://docs.opencv.org/4.x/opencv.js" id="opencv"></script>
 </head>
 <body>
-<div id="app">
-<header><b>DARTIQ</b><small>AUTO-SCORING<br>VISION V29 · AUTOMATIC</small></header>
-<div id="stage"><video id="video" autoplay muted playsinline></video><canvas id="screen"></canvas><div id="top"><div class="pill"><span id="statusDot"></span><span id="state">STARTING CAMERA</span></div><div class="pill" id="visit">0 / 3</div></div><div id="hint">Allow access to the rear camera</div></div>
-<div id="controls"><div id="row"><span>ZOOM</span><input id="zoom" type="range" min="1" max="2.5" step="0.05" value="1.15"><strong id="zoomNum">1.15×</strong></div><div id="scores"><div><small>LAST DART</small><strong id="last">0</strong></div><div><small>VISIT TOTAL</small><strong id="total">0</strong></div><div><small>DARTS</small><strong id="count">0/3</strong></div></div><div id="chips"><button id="dart0">D1 · —</button><button id="dart1">D2 · —</button><button id="dart2">D3 · —</button></div><div id="actions"><button id="mainButton">RESTART CAMERA</button><button id="next">NEW VISIT / CLEAR DARTS</button></div><div id="edit"><input id="editScore" type="number" min="0" max="60" inputmode="numeric" placeholder="Correct dart score"><button id="save">SAVE</button><button id="cancel">✕</button></div><div id="debug">Automatic number recognition must verify sector orientation before scoring.</div></div>
-</div>
+<div id="app"><header><strong>DARTIQ</strong><small>OPEN-CV CALIBRATION<br>V30 · EXPERIMENTAL</small></header>
+<div id="stage"><video id="video" autoplay playsinline muted></video><canvas id="screen"></canvas><div id="top"><span class="pill"><span id="dot"></span><span id="state">STARTING</span></span><span class="pill" id="counter">0 / 3</span></div><div id="hint">Allow access to the rear camera</div></div>
+<div id="controls"><div id="zoomLine"><span>ZOOM</span><input id="zoom" type="range" min="1" max="2.3" step="0.05" value="1.0"><b id="zoomValue">1.00×</b></div><div id="scores"><div><small>LAST DART</small><strong id="last">0</strong></div><div><small>VISIT TOTAL</small><strong id="total">0</strong></div><div><small>DARTS</small><strong id="count">0/3</strong></div></div><div id="chips"><button id="d0">D1 · —</button><button id="d1">D2 · —</button><button id="d2">D3 · —</button></div><div id="actions"><button id="resetCamera">RETRY AUTO CALIBRATION</button><button id="clear">NEW VISIT / CLEAR</button></div><div id="edit"><input id="scoreInput" type="number" min="0" max="60" inputmode="numeric"><button id="save">SAVE</button><button id="cancel">CANCEL</button></div><div id="debug">Loading OpenCV.js for automatic circle detection</div></div></div>
 <script>
 'use strict';
-(() => {
-const $=id=>document.getElementById(id);
-const video=$('video'),canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
-const W=540,H=720,work=document.createElement('canvas'),wc=work.getContext('2d',{willReadFrequently:true});work.width=W;work.height=H;
-const OCR=document.createElement('canvas'),oc=OCR.getContext('2d',{willReadFrequently:true});
-const SECTORS=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
-const CFG={interval:165,stableFrames:8,minimumDartLength:15,confirmFrames:3,minQuiet:4,resetFrames:6,threshold:44};
-let stream=null,runId=0,mode='idle',zoom=1.15,board=null,calibrationSamples=[],ocrWorker=null,ocrPending=false,lastOCR=0;
-let empty=null,reference=null,previous=null,occupied=null,darts=[],candidate=null,frameLast=0,lastDartAt=0;
-let quiet=0,motionSeen=false,motionAt=0,stableCount=0,emptyCount=0,editIndex=-1,realignment=0,lastBoardCheck=0,readyAt=0;
-let lastCandidate=null,calibrationAt=0,orientationError='',latestStats='';
-let ocrAttempts=0,ocrStarted=0,ocrRetryAt=0,ocrReportAt=0;
-let lastCalibrationFailure='',lastOccupiedFrame=null,removalBaselineDiff=0,removalRegions=[],prevBoardMotion=0;
-let orientationFailureAt=0;
-let cameraStartedAt=0,orientationDeadline=0,geometryDeadline=0,ocrTimedOut=false;
-function blockCalibration(reason){mode='blocked';ocrPending=false;candidate=null;lastCalibrationFailure=reason;$('mainButton').textContent='RETRY AUTO CALIBRATION';status('AUTO CALIBRATION FAILED',reason+' · Auto-scoring locked','red');debug('No score will be guessed. Verify the number ring is fully visible, then retry.');}
-function startOrientationRetry(){if(!board)return;mode='orientation';orientationDeadline=NOW()+30000;ocrRetryAt=NOW();ocrAttempts=0;orientationError='';status('READING BOARD NUMBERS','Checking printed number 20 automatically','yellow');}
-const NOW=()=>performance.now();
-function status(s,t,level='blue'){ $('state').textContent=s;$('hint').textContent=t;$('statusDot').style.background=level==='green'?'#34e8a4':level==='red'?'#ff6677':level==='yellow'?'#ffd173':'#36b9ff'; }
-function debug(s){$('debug').textContent=s;}
-function hud(){const total=darts.reduce((a,d)=>a+d.score,0);$('count').textContent=darts.length+'/3';$('visit').textContent=darts.length+' / 3';$('last').textContent=darts.length?darts[darts.length-1].score:0;$('total').textContent=total;for(let i=0;i<3;i++){let b=$('dart'+i),d=darts[i];b.textContent=d?`D${i+1} · ${d.label} ✎`:`D${i+1} · —`;b.classList.toggle('active',!!d)}}
-function clearVisit(frame){darts=[];candidate=null;motionSeen=false;quiet=0;stableCount=0;emptyCount=0;occupied=null;lastOccupiedFrame=null;removalBaselineDiff=0;lastDartAt=NOW();if(frame){empty=frame;reference=frame;previous=frame;}hud();if(mode==='monitoring')status('READY FOR DART 1','Board cleared · New visit','green')}
-function stop(){runId++;if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;video.srcObject=null;mode='idle';board=null;empty=null;reference=null;previous=null;ocrPending=false;calibrationSamples=[];darts=[];hud();}
-async function start(){stop();const id=runId;status('STARTING CAMERA','Requesting rear camera permission','yellow');try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera requires HTTPS and a supported browser');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}});if(id!==runId)return;video.srcObject=stream;await video.play();if(id!==runId)return;mode='calibrating';calibrationAt=NOW();geometryDeadline=NOW()+14000;cameraStartedAt=NOW();ocrAttempts=0;ocrRetryAt=0;ocrStarted=0;removalRegions=[];lastOccupiedFrame=null;status('AUTO CALIBRATION','Keep the entire board and number ring visible','yellow');requestAnimationFrame(t=>loop(t,id));}catch(e){if(id!==runId)return;mode='error';status('CAMERA ERROR',e.message||'Camera unavailable','red');debug('Tap RETRY after granting permission')}}
-function drawCamera(){if(!video.videoWidth)return false;const vw=video.videoWidth,vh=video.videoHeight,a=W/H;let sw,sh;if(vw/vh>a){sh=vh/zoom;sw=sh*a}else{sw=vw/zoom;sh=sw/a}wc.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);return true}
-function grab(){return wc.getImageData(0,0,W,H)}
-function ringColor(d,p){const r=d[p],g=d[p+1],b=d[p+2];return (r>72&&r>g*1.35&&r>b*1.28)||(g>64&&g>r*1.25&&g>b*1.08)}
-function percentile(a,q){const s=a.sort((x,y)=>x-y);return s[Math.max(0,Math.min(s.length-1,Math.floor(q*(s.length-1))))]}
-function boardEstimate(frame){const d=frame.data,xs=[],ys=[];for(let y=18;y<H-18;y+=3)for(let x=18;x<W-18;x+=3){const p=(y*W+x)*4;if(ringColor(d,p)){xs.push(x);ys.push(y)}}if(xs.length<160)return null;let x0=percentile(xs,.018),x1=percentile(xs,.982),y0=percentile(ys,.018),y1=percentile(ys,.982);let cx=(x0+x1)/2,cy=(y0+y1)/2,rx=(x1-x0)/2,ry=(y1-y0)/2;if(rx<85||ry<105||rx>W*.495||ry>H*.495)return null;
- // Validate colors on both thin scoring rings, instead of trusting unrelated red/green objects.
- let outer=0,inner=0;for(let j=0;j<180;j++){let a=j*2*Math.PI/180;for(let [fac,kind] of [[.98,0],[.606,1]]){let hit=false;for(let v=-.04;v<=.04;v+=.02){const x=Math.round(cx+Math.cos(a)*rx*(fac+v)),y=Math.round(cy+Math.sin(a)*ry*(fac+v));if(x<1||y<1||x>=W-1||y>=H-1)continue;if(ringColor(d,(y*W+x)*4)){hit=true;break}}if(hit){if(kind===0)outer++;else inner++}}}
- if(outer/180<.25||inner/180<.20)return null;return {cx,cy,rx,ry,support:(outer+inner)/360,angle20:null};}
-function closeBoard(a,b,t){return !!(a&&b&&Math.max(Math.abs(a.cx-b.cx),Math.abs(a.cy-b.cy),Math.abs(a.rx-b.rx),Math.abs(a.ry-b.ry))<t)}
-function averageBoard(arr){return ['cx','cy','rx','ry','support'].reduce((o,k)=>(o[k]=arr.reduce((s,p)=>s+p[k],0)/arr.length,o),{})}
-async function readTwenty(frame,b){
- // The numbered sector must be visually identified; ring-color symmetry alone cannot identify 20.
- if(!window.Tesseract)throw Error('Number reader unavailable: internet connection required');
- if(!ocrWorker)ocrWorker=await window.Tesseract.createWorker('eng',1,{logger:()=>{}});
- await ocrWorker.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'6'});
- // The number ring is outside the double ring. Crop generously and test several image enhancements.
- const x0=Math.max(0,Math.floor(b.cx-b.rx*.63)),x1=Math.min(W,Math.ceil(b.cx+b.rx*.63));
- const y0=Math.max(0,Math.floor(b.cy-b.ry*1.48)),y1=Math.min(H,Math.ceil(b.cy-b.ry*.90));
- if(x1-x0<70||y1-y0<28)throw Error('Number ring cropped; move phone farther back');
- const scale=3,cw=(x1-x0)*scale,ch=(y1-y0)*scale;
- let best=null;
- for(let version=0;version<3;version++){
-  OCR.width=cw;OCR.height=ch;
-  oc.imageSmoothingEnabled=true;
-  oc.drawImage(work,x0,y0,x1-x0,y1-y0,0,0,cw,ch);
-  if(version){
-   const image=oc.getImageData(0,0,cw,ch),d=image.data;
-   for(let p=0;p<d.length;p+=4){
-    const gray=.299*d[p]+.587*d[p+1]+.114*d[p+2];
-    const value=version===1?(gray>115?255:0):(gray>115?0:255);
-    d[p]=d[p+1]=d[p+2]=value;d[p+3]=255;
-   }
-   oc.putImageData(image,0,0);
-  }
-  const result=await ocrWorker.recognize(OCR);
-  const data=result.data||{};
-  const words=data.words&&data.words.length?data.words:[];
-  let hits=[];
-  for(const word of words){
-   if(String(word.text||'').replace(/\D/g,'')!=='20')continue;
-   const r=word.bbox||{};
-   if(![r.x0,r.y0,r.x1,r.y1].every(Number.isFinite))continue;
-   const x=x0+(r.x0+r.x1)/(2*scale),y=y0+(r.y0+r.y1)/(2*scale);
-   const angle=Math.atan2((y-b.cy)/b.ry,(x-b.cx)/b.rx);
-   if(Math.abs(angle+Math.PI/2)>.60)continue;
-   hits.push({angle,conf:Number(word.confidence)||0});
-  }
-  if(!hits.length&&/\b20\b/.test(String(data.text||''))){
-   // Without a bounding box, do not invent the number's exact position.
-   throw Error('20 text found but precise orientation was not located');
-  }
-  hits.sort((a,b)=>b.conf-a.conf);
-  if(hits.length&&(!best||hits[0].conf>best.conf))best=hits[0];
-  if(best&&best.conf>=40)break;
- }
- if(!best)throw Error('Cannot read 20 on the number ring; use brighter even lighting and show full board');
- return best.angle;
-}
-function inside(x,y,r=1.03){if(!board)return false;return Math.hypot((x-board.cx)/board.rx,(y-board.cy)/board.ry)<=r}
-function changed(a,b,p){const d=a.data,e=b.data;return Math.max(Math.abs(d[p]-e[p]),Math.abs(d[p+1]-e[p+1]),Math.abs(d[p+2]-e[p+2]))}
-function diff(a,b,threshold=CFG.threshold,restrict=true){const mask=new Uint8Array(W*H);let count=0,pixels=0;for(let y=10;y<H-10;y+=1)for(let x=10;x<W-10;x+=1){if(restrict&&!inside(x,y))continue;const q=y*W+x,p=q*4;pixels++;if(changed(a,b,p)>threshold){mask[q]=1;count++}}return {mask,ratio:pixels?count/pixels:0,count,pixels}}
-function clusters(mask){const seen=new Uint8Array(W*H),stack=[],out=[];for(let y=12;y<H-12;y+=2)for(let x=12;x<W-12;x+=2){const n=y*W+x;if(!mask[n]||seen[n])continue;stack.length=0;stack.push(n);seen[n]=1;let pts=[];while(stack.length){let k=stack.pop(),px=k%W,py=(k/W)|0;pts.push({x:px,y:py});for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let xx=px+dx,yy=py+dy;if(xx<1||yy<1||xx>=W-1||yy>=H-1)continue;let q=yy*W+xx;if(mask[q]&&!seen[q]){seen[q]=1;stack.push(q)}}}if(pts.length>20)out.push(pts)}return out.sort((a,b)=>b.length-a.length).slice(0,18)}
-function findDart(mask){let possibles=[];for(const p of clusters(mask)){let sx=0,sy=0;for(const v of p){sx+=v.x;sy+=v.y}const mx=sx/p.length,my=sy/p.length;let xx=0,xy=0,yy=0;for(const v of p){let dx=v.x-mx,dy=v.y-my;xx+=dx*dx;xy+=dx*dy;yy+=dy*dy}const a=.5*Math.atan2(2*xy,xx-yy),ux=Math.cos(a),uy=Math.sin(a);let lo=1e9,hi=-1e9;for(const v of p){const t=(v.x-mx)*ux+(v.y-my)*uy;lo=Math.min(lo,t);hi=Math.max(hi,t)}const length=hi-lo;if(length<CFG.minimumDartLength||length>230)continue;
- const endpoints=[{x:mx+ux*lo,y:my+uy*lo},{x:mx+ux*hi,y:my+uy*hi}];endpoints.sort((a,b)=>Math.hypot((a.x-board.cx)/board.rx,(a.y-board.cy)/board.ry)-Math.hypot((b.x-board.cx)/board.rx,(b.y-board.cy)/board.ry));const tip=endpoints[0];if(!inside(tip.x,tip.y,1.015))continue;if(darts.some(d=>Math.hypot(d.x-tip.x,d.y-tip.y)<7))continue;
- const aspect=length/Math.max(1,p.length/length);if(aspect<1.6)continue;possibles.push({...tip,length,aspect,rank:length*Math.min(aspect,6)})}
- possibles.sort((a,b)=>b.rank-a.rank);return possibles[0]||null}
-function score(x,y){const nx=(x-board.cx)/board.rx,ny=(y-board.cy)/board.ry,r=Math.hypot(nx,ny);if(r>1.024)return {score:0,label:'MISS'};if(r<=6.35/170)return {score:50,label:'BULL'};if(r<=15.9/170)return {score:25,label:'25'};const a=Math.atan2(ny,nx),delta=((a-board.angle20+Math.PI*2)%(Math.PI*2)),index=Math.floor((delta+Math.PI/20)/(Math.PI/10))%20,value=SECTORS[index];if(r>=162/170)return {score:value*2,label:'D'+value};if(r>=99/170&&r<=107/170)return {score:value*3,label:'T'+value};return {score:value,label:'S'+value}}
-function accept(p,f,t){const value=score(p.x,p.y);darts.push({...p,...value});reference=f;previous=f;lastDartAt=t;motionSeen=false;stableCount=0;quiet=0;candidate=null;hud();if(darts.length===3){occupied=f;lastOccupiedFrame=f;removalBaselineDiff=diff(occupied,empty,48).ratio;removalRegions=[];emptyCount=0;status('VISIT COMPLETE','Remove all three darts to start next visit','green')}else status(`DART ${darts.length} LOCKED`,`${value.label} · Ready for dart ${darts.length+1}`,'green')}
-function noteMotion(t){motionSeen=true;motionAt=t;stableCount=0;candidate=null;quiet=0;}
-function patchDifference(frame,a,center,rad=17){
- let sum=0,pixels=0;
- const left=Math.max(3,Math.floor(center.x-rad)),right=Math.min(W-3,Math.ceil(center.x+rad));
- const top=Math.max(3,Math.floor(center.y-rad)),bottom=Math.min(H-3,Math.ceil(center.y+rad));
- for(let y=top;y<bottom;y+=2)for(let x=left;x<right;x+=2){
-  const p=(y*W+x)*4;sum+=Math.min(90,changed(frame,a,p));pixels++;
- }
- return pixels?sum/pixels:Infinity;
-}
-function monitor(f,t){
- if(!board||!empty||!reference)return;
- const motion=previous?diff(f,previous,62).ratio:0;previous=f;
- if(darts.length===3){
-  // First establish the occupied board as a reference. Comparing every recorded tip
-  // alone fails when an estimated tip is off by a few pixels.
-  const e=diff(f,empty,48).ratio;
-  const o=diff(f,lastOccupiedFrame||occupied||reference,48).ratio;
-  const marked=removalBaselineDiff||diff(lastOccupiedFrame||reference,empty,48).ratio;
-  const regions=darts.map(d=>({empty:patchDifference(f,empty,d,24),occupied:patchDifference(f,lastOccupiedFrame||occupied||reference,d,24)}));
-  const improved=regions.filter(r=>r.empty+5<r.occupied).length;
-  const returned=(marked>.0008&&e<marked*.64&&e+0.001<o&&improved>=2);
-  if(returned&&motion<.014)emptyCount++;else emptyCount=Math.max(0,emptyCount-1);
-  debug(`Removal ${emptyCount}/${CFG.resetFrames} | empty ${e.toFixed(4)} | occupied ${o.toFixed(4)} | regions ${improved}/3`);
-  if(emptyCount>=CFG.resetFrames){clearVisit(f);return;}
-  return;
- }
- // Never clear registered darts while a visit is incomplete.
- if(t-lastDartAt<850)return;
- const vsReference=diff(f,reference,CFG.threshold);
- if(motion>.009){noteMotion(t);return;}
- if(vsReference.ratio<.0010){motionSeen=false;stableCount=0;candidate=null;return;}
- if(vsReference.ratio>.13){noteMotion(t);return;}
- if(!motionSeen){if(motion>.0015)noteMotion(t);return;}
- if(t-motionAt<250)return;
- if(motion>.008){stableCount=0;return;}
- stableCount++;
- if(stableCount<CFG.minQuiet)return;
- const target=findDart(vsReference.mask);
- if(!target){if(t-motionAt>3600){motionSeen=false;stableCount=0;}return;}
- if(candidate&&Math.hypot(candidate.x-target.x,candidate.y-target.y)<12){candidate.n++;candidate.x=.7*candidate.x+.3*target.x;candidate.y=.7*candidate.y+.3*target.y;}
- else candidate={...target,n:1};
- debug(`Candidate ${candidate.n}/${CFG.confirmFrames} · frame change ${vsReference.ratio.toFixed(4)}`);
- if(candidate.n>=CFG.confirmFrames)accept(candidate,f,t);
-}
-function geometryStep(f,t){
- if(t>geometryDeadline){blockCalibration('Board geometry not verified; make entire scoring ring visible');return;}
- if(t-calibrationAt<450)return;
- calibrationAt=t;
- const b=boardEstimate(f);
- if(!b){calibrationSamples=[];status('FINDING BOARD','Show entire board and number ring','yellow');return}
- if(calibrationSamples.length&&!closeBoard(b,calibrationSamples[calibrationSamples.length-1],12)){
-  calibrationSamples=[];status('CAMERA STABILIZING','Hold phone steady','yellow');return;
- }
- calibrationSamples.push(b);
- if(calibrationSamples.length<7){status('VERIFYING RINGS',`Stable frames ${calibrationSamples.length}/7`,'yellow');return}
- board=averageBoard(calibrationSamples.slice(-7));
- calibrationSamples=[];
- mode='orientation';orientationDeadline=NOW()+50000;
- ocrRetryAt=t;
- ocrAttempts=0;
- status('RINGS VERIFIED','Reading board number 20 automatically','yellow');
- debug('Ring verification complete. Checking sector orientation...');
-}
-function orientationStep(f,t){
- if(t>orientationDeadline&&!ocrPending){blockCalibration('Cannot verify printed number 20');return;}
- if(ocrPending){
-  const secs=Math.max(0,Math.floor((t-ocrStarted)/1000));
-  if(secs>12&&t-ocrReportAt>1500){
-   ocrReportAt=t;
-   status('NUMBER READER LOADING',`OCR running ${secs}s. Internet required. Do not throw yet.`,'yellow');
-  }
-  return;
- }
- if(t<ocrRetryAt)return;
- tryOCR(f,board);
-}
-async function tryOCR(f,b){
- if(ocrPending)return;
- ocrPending=true;
- ocrAttempts++;
- ocrStarted=NOW();
- ocrReportAt=0;
- const id=runId;
- status('READING NUMBER 20',`Automatic sector check · attempt ${ocrAttempts}`,'yellow');
- try{
-  const a=await Promise.race([readTwenty(f,b),new Promise((_,reject)=>setTimeout(()=>reject(Error('Number reader timed out after 22 seconds')),22000))]);
-  if(id!==runId||mode!=='orientation')return;
-  board.angle20=a;
-  mode='baseline';stableCount=0;quiet=0;previous=null;readyAt=NOW();orientationError='';
-  status('SECTORS VERIFIED','Checking empty-board stability','green');
-  debug(`Number 20 verified · angle ${Math.round(a*180/Math.PI)}° · rings ${Math.round(b.support*100)}%`);
- }catch(e){
-  if(id!==runId||mode!=='orientation')return;
-  orientationError=e.message||String(e);
-  // Preserve confirmed ring geometry. Retry only OCR; do not loop through seven frames.
-  if(ocrAttempts>=3){blockCalibration('Printed number 20 could not be recognized');}else{ocrRetryAt=NOW()+900;status('RETRYING NUMBER READER',`Attempt ${ocrAttempts}/3 failed · Retrying automatically`,'yellow');debug(orientationError);}
- }finally{ocrPending=false}
-}
-function baselineStep(f,t){const d=previous?diff(f,previous,55):{ratio:0};previous=f;if(d.ratio<.005)stableCount++;else stableCount=0;if(stableCount<CFG.stableFrames){status('EMPTY BOARD CHECK',`Hold board empty and stable ${stableCount}/${CFG.stableFrames}`,'yellow');return}empty=f;reference=f;previous=f;darts=[];hud();lastDartAt=t;mode='monitoring';status('LIVE AUTO-SCORING','Board calibrated · Ready for dart 1','green')}
-function drawOverlay(){if(!board)return;ctx.save();ctx.strokeStyle=mode==='monitoring'?'#34e8a4':'#ffd173';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(board.cx,board.cy,board.rx,board.ry,0,0,Math.PI*2);ctx.stroke();if(board.angle20!==undefined&&board.angle20!==null){const x=board.cx+Math.cos(board.angle20)*board.rx,y=board.cy+Math.sin(board.angle20)*board.ry;ctx.beginPath();ctx.moveTo(board.cx,board.cy);ctx.lineTo(x,y);ctx.stroke()}for(const d of darts){ctx.beginPath();ctx.arc(d.x,d.y,9,0,Math.PI*2);ctx.strokeStyle='#34e8a4';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#34e8a4';ctx.font='bold 14px Arial';ctx.fillText(d.label,d.x+11,d.y-9)}ctx.restore()}
-function loop(t,id){if(id!==runId||!stream)return;if(drawCamera()){const sw=$('stage').clientWidth,sh=$('stage').clientHeight;if(canvas.width!==sw||canvas.height!==sh){canvas.width=sw;canvas.height=sh}ctx.drawImage(work,0,0,sw,sh);ctx.save();ctx.scale(sw/W,sh/H);drawOverlay();ctx.restore();if(t-frameLast>CFG.interval){frameLast=t;const f=grab();if(mode==='calibrating')geometryStep(f,t);else if(mode==='orientation')orientationStep(f,t);else if(mode==='baseline')baselineStep(f,t);else if(mode==='monitoring')monitor(f,t)}}requestAnimationFrame(t=>loop(t,id))}
-
-$('zoom').addEventListener('input',e=>{zoom=Number(e.target.value);$('zoomNum').textContent=zoom.toFixed(2)+'×';if(mode!=='idle'&&mode!=='error'){geometryDeadline=NOW()+14000;board=null;calibrationSamples=[];mode='calibrating';calibrationAt=NOW();ocrRetryAt=0;ocrAttempts=0;clearVisit();status('AUTO RECALIBRATING','Zoom changed · Show complete board','yellow')}});
-$('mainButton').addEventListener('click',()=>{if(mode==='blocked'&&board){startOrientationRetry()}else start()});
-$('next').addEventListener('click',()=>{if(mode!=='monitoring')return;clearVisit(grab());status('NEW VISIT','Ready for next three darts','green')});
-for(let i=0;i<3;i++)$('dart'+i).addEventListener('click',()=>{if(!darts[i])return;editIndex=i;$('edit').style.display='flex';$('editScore').value=darts[i].score});
-$('save').addEventListener('click',()=>{const v=Number($('editScore').value);if(editIndex<0||!darts[editIndex]||!Number.isInteger(v)||v<0||v>60)return;darts[editIndex].score=v;darts[editIndex].label=String(v);$('edit').style.display='none';editIndex=-1;hud();status('SCORE CORRECTED','Dart saved · Other darts remain locked','green')});
-$('cancel').addEventListener('click',()=>{$('edit').style.display='none';editIndex=-1});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='monitoring'){previous=null;motionSeen=false}});
-window.addEventListener('pagehide',stop);
-hud();start();
+(()=>{
+const $=s=>document.getElementById(s),video=$('video'),canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false}),work=document.createElement('canvas'),wc=work.getContext('2d',{willReadFrequently:true});
+const W=420,H=560;work.width=W;work.height=H;
+const nums=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+let stream=null,runId=0,mode='idle',zoom=1,board=null,calibration=[],calibrationStart=0,lastCal=0,lastAnalysis=0,lastAccepted=0;
+let empty=null,reference=null,previous=null,darts=[],candidate=null,quiet=0,motionSeen=false,motionAt=0,removed=0,visitDoneAt=0,editIndex=-1,cvReady=false,lastGlobal=0,removalArm=false,scoringReadyAt=0;
+const now=()=>performance.now();
+function status(s,t,type='yellow'){$('state').textContent=s;$('hint').textContent=t;$('dot').style.background=type==='green'?'#32eca7':type==='red'?'#ff6677':type==='blue'?'#36b9ff':'#ffd173'}
+function dbg(t){$('debug').textContent=t}
+function hud(){$('counter').textContent=darts.length+' / 3';$('count').textContent=darts.length+'/3';$('last').textContent=darts.length?darts[darts.length-1].score:0;$('total').textContent=darts.reduce((a,d)=>a+d.score,0);for(let i=0;i<3;i++){let b=$('d'+i),d=darts[i];b.textContent=d?`D${i+1} · ${d.label} ✎`:`D${i+1} · —`;b.classList.toggle('active',!!d)}}
+function openCVReady(){return typeof cv!=='undefined'&&typeof cv.Mat==='function'&&typeof cv.HoughCircles==='function'}
+function stop(){runId++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;mode='idle';board=null;empty=reference=previous=null;darts=[];candidate=null;calibration=[];hud()}
+async function start(){stop();const id=runId;status('STARTING CAMERA','Allow rear camera access');try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Use HTTPS in a mobile browser');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});if(id!==runId)return;video.srcObject=stream;await video.play();if(id!==runId)return;mode='loading';calibrationStart=now();status('LOADING OPENCV','Waiting for circle detection library');requestAnimationFrame(t=>loop(t,id))}catch(e){if(id!==runId)return;mode='error';status('CAMERA ERROR',e.message||'Camera unavailable','red')}}
+function drawCam(){if(!video.videoWidth)return false;const vw=video.videoWidth,vh=video.videoHeight,a=W/H;let sw,sh;if(vw/vh>a){sh=vh/zoom;sw=sh*a}else{sw=vw/zoom;sh=sw/a}wc.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);return true}
+function capture(){return wc.getImageData(0,0,W,H)}
+function ringPixel(d,p){const r=d[p],g=d[p+1],b=d[p+2];return (r>72&&r>g*1.35&&r>b*1.27)||(g>64&&g>r*1.22&&g>b*1.08)}
+function ringSupport(frame,cx,cy,rx,ry,radius){const data=frame.data;let hits=0,valid=0;for(let j=0;j<120;j++){let a=j*Math.PI/60,found=false;for(let offset=-.025;offset<=.025;offset+=.0125){let x=Math.round(cx+Math.cos(a)*rx*(radius+offset)),y=Math.round(cy+Math.sin(a)*ry*(radius+offset));if(x<1||y<1||x>=W-1||y>=H-1)continue;const p=(y*W+x)*4;if(ringPixel(data,p)){found=true;break}}valid++;if(found)hits++}return valid?hits/valid:0}
+function estimateBoard(){if(!openCVReady())return null;let src=null,gray=null,blur=null,circles=null;try{src=cv.imread(work);gray=new cv.Mat();blur=new cv.Mat();circles=new cv.Mat();cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);cv.GaussianBlur(gray,blur,new cv.Size(7,7),1.6);cv.HoughCircles(blur,circles,cv.HOUGH_GRADIENT,1,65,125,32,70,Math.min(W,H)*.49);const frame=capture(),opts=[];for(let i=0;i<Math.min(circles.cols,35);i++){let cx=circles.data32F[i*3],cy=circles.data32F[i*3+1],r=circles.data32F[i*3+2];if(cx-r<4||cy-r<4||cx+r>W-4||cy+r>H-4)continue;let outer=ringSupport(frame,cx,cy,r,r,1),triple=ringSupport(frame,cx,cy,r,r,103/170);let score=outer*.58+triple*.42;if(score>.24)opts.push({cx,cy,rx:r,ry:r,score})}opts.sort((a,b)=>b.score-a.score);return opts[0]||null}catch(e){dbg('OpenCV detection: '+e.message);return null}finally{[src,gray,blur,circles].forEach(m=>{try{m?.delete()}catch(e){}})}}
+function close(a,b,px=12){return a&&b&&Math.hypot(a.cx-b.cx,a.cy-b.cy)<px&&Math.abs(a.rx-b.rx)<px}
+function calStep(t){if(t-lastCal<450)return;lastCal=t;const found=estimateBoard();if(found){if(calibration.length&& !close(found,calibration[calibration.length-1],12))calibration=[];calibration.push(found);if(calibration.length>6)calibration.shift();status('CALIBRATING '+calibration.length+'/6','Detecting scoring circles using OpenCV');dbg('Circle confidence '+Math.round(found.score*100)+'%')}else{calibration=[];status('SEARCHING FOR BOARD','Entire board must fit in camera image');dbg('No verified scoring rings in current image')}
+if(calibration.length>=6){let b={cx:0,cy:0,rx:0,ry:0};for(const x of calibration){b.cx+=x.cx/6;b.cy+=x.cy/6;b.rx+=x.rx/6;b.ry+=x.ry/6}board=b;calibration=[];mode='stabilizing';quiet=0;scoringReadyAt=t;status('BOARD FOUND','Confirming empty board and stable camera','yellow');return}if(t-calibrationStart>30000){mode='blocked';status('CALIBRATION FAILED','No board circles verified. Fit full board in view, then RETRY.','red');dbg('OpenCV could not verify the rings. No scoring is enabled.')}}
+function normalized(x,y){return {x:(x-board.cx)/board.rx,y:(y-board.cy)/board.ry}}
+function inside(x,y,scale=1){if(!board)return false;const n=normalized(x,y);return n.x*n.x+n.y*n.y<=scale*scale}
+function scoreAt(x,y){const n=normalized(x,y),r=Math.hypot(n.x,n.y);if(r>1.025)return {score:0,label:'MISS'};if(r<=6.35/170)return {score:50,label:'BULL'};if(r<=15.9/170)return {score:25,label:'25'};const a=(Math.atan2(n.y,n.x)*180/Math.PI+90+360)%360,sector=nums[Math.floor((a+9)/18)%20];if(r>=162/170)return {score:sector*2,label:'D'+sector};if(r>=99/170&&r<=107/170)return {score:sector*3,label:'T'+sector};return {score:sector,label:'S'+sector}}
+function diff(a,b,threshold=44){const mask=new Uint8Array(W*H),ad=a.data,bd=b.data;let changed=0,tested=0;for(let y=10;y<H-10;y+=1)for(let x=10;x<W-10;x+=1){if(!inside(x,y,1.015))continue;let p=(y*W+x)*4,delta=Math.max(Math.abs(ad[p]-bd[p]),Math.abs(ad[p+1]-bd[p+1]),Math.abs(ad[p+2]-bd[p+2]));tested++;if(delta>threshold){mask[y*W+x]=1;changed++}}return {mask,ratio:tested?changed/tested:0,changed}}
+function fragments(mask){const visited=new Uint8Array(W*H),groups=[],stack=[];for(let y=12;y<H-12;y+=2)for(let x=12;x<W-12;x+=2){const p=y*W+x;if(!mask[p]||visited[p])continue;stack.length=0;stack.push(p);visited[p]=1;let pts=[];while(stack.length){let k=stack.pop(),px=k%W,py=(k/W)|0;pts.push([px,py]);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let xx=px+dx,yy=py+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;let n=yy*W+xx;if(mask[n]&&!visited[n]){visited[n]=1;stack.push(n)}}}if(pts.length>18&&pts.length<3500)groups.push(pts)}return groups.sort((a,b)=>b.length-a.length).slice(0,25)}
+function findDart(mask){let possibilities=[];for(const pts of fragments(mask)){let mx=0,my=0;for(let [x,y] of pts){mx+=x;my+=y}mx/=pts.length;my/=pts.length;let xx=0,xy=0,yy=0;for(let [x,y] of pts){let dx=x-mx,dy=y-my;xx+=dx*dx;xy+=dx*dy;yy+=dy*dy}const angle=.5*Math.atan2(2*xy,xx-yy),ux=Math.cos(angle),uy=Math.sin(angle);let lo=Infinity,hi=-Infinity;for(let [x,y] of pts){const p=(x-mx)*ux+(y-my)*uy;lo=Math.min(lo,p);hi=Math.max(hi,p)}let length=hi-lo;if(length<17||length>210)continue;let a={x:mx+ux*lo,y:my+uy*lo},b={x:mx+ux*hi,y:my+uy*hi};const ra=Math.hypot(normalized(a.x,a.y).x,normalized(a.x,a.y).y),rb=Math.hypot(normalized(b.x,b.y).x,normalized(b.x,b.y).y),tip=ra<rb?a:b;if(!inside(tip.x,tip.y,.995))continue;if(darts.some(d=>Math.hypot(d.x-tip.x,d.y-tip.y)<7))continue;possibilities.push({...tip,length,confidence:length+Math.min(pts.length/10,20)})}possibilities.sort((a,b)=>b.confidence-a.confidence);return possibilities[0]||null}
+function accept(hit,frame,t){let s=scoreAt(hit.x,hit.y);darts.push({...hit,...s});reference=frame;previous=frame;lastAccepted=t;motionSeen=false;quiet=0;candidate=null;removed=0;hud();if(darts.length===3){visitDoneAt=t;status('VISIT COMPLETE','Remove all three darts','green')}else{status('DART '+darts.length+' LOCKED','Ready for dart '+(darts.length+1),'green')}}
+function newVisit(frame){darts=[];reference=empty=previous=frame;candidate=null;motionSeen=false;quiet=0;removed=0;lastAccepted=now();hud();status('NEW VISIT','Board cleared, ready for dart 1','green')}
+function removalCheck(frame,t){if(!empty||!darts.length||t-lastAccepted<1300)return false;let closeToEmpty=diff(frame,empty,48),closeToOccupied=diff(frame,reference,48);let currentCloser=closeToEmpty.ratio+0.001<closeToOccupied.ratio*.68;let nearlyEmpty=closeToEmpty.ratio<.0055;let changedEnough=closeToOccupied.ratio>.002;let passed=(nearlyEmpty&&changedEnough)||currentCloser;if(passed)removed++;else removed=0;if(removed>=7){newVisit(frame);return true}return false}
+function monitor(frame,t){if(!previous){previous=frame;return}const movement=diff(frame,previous,43),against=diff(frame,reference,44);previous=frame;let highMotion=movement.ratio>.008;let stable=movement.ratio<.004;if(darts.length===3){removalCheck(frame,t);if(t-visitDoneAt>1000&&removed===0)status('VISIT COMPLETE','Waiting for dart removal','green');return}
+if(t-lastAccepted<850)return;
+if(highMotion){motionSeen=true;motionAt=t;quiet=0;candidate=null;return}
+if(stable)quiet++;else quiet=0;
+if(against.ratio<.0017){candidate=null;return}
+if(!motionSeen){if(t-lastAccepted>3500&&against.ratio>.008){motionSeen=true;motionAt=t}else{return}}
+if(quiet<3||t-motionAt<250)return;
+if(against.ratio>.13){candidate=null;return}
+const hit=findDart(against.mask);if(!hit){candidate=null;return}
+if(candidate&&Math.hypot(candidate.x-hit.x,candidate.y-hit.y)<11){candidate.count++;candidate.x=candidate.x*.6+hit.x*.4;candidate.y=candidate.y*.6+hit.y*.4}else candidate={...hit,count:1};
+if(candidate.count>=3){accept(candidate,frame,t)}else{status('VERIFYING DART','Checking dart '+(darts.length+1)+' · '+candidate.count+'/3','blue')}}
+function paint(){let sw=$('stage').clientWidth,sh=$('stage').clientHeight;if(canvas.width!==sw||canvas.height!==sh){canvas.width=sw;canvas.height=sh}ctx.drawImage(work,0,0,sw,sh);ctx.save();ctx.scale(sw/W,sh/H);if(board){ctx.strokeStyle=mode==='monitoring'?'#32eca7':'#ffd173';ctx.lineWidth=2;ctx.beginPath();ctx.arc(board.cx,board.cy,board.rx,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(board.cx,board.cy,board.rx*103/170,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(board.cx-6,board.cy);ctx.lineTo(board.cx+6,board.cy);ctx.moveTo(board.cx,board.cy-6);ctx.lineTo(board.cx,board.cy+6);ctx.stroke()}for(const d of darts){ctx.strokeStyle='#32eca7';ctx.lineWidth=2;ctx.beginPath();ctx.arc(d.x,d.y,8,0,Math.PI*2);ctx.stroke();ctx.font='bold 14px sans-serif';ctx.fillStyle='#32eca7';ctx.fillText(d.label,d.x+10,d.y-9)}ctx.restore()}
+function loop(t,id){if(id!==runId||!stream)return;try{if(drawCam()){if(mode==='loading'){if(openCVReady()){cvReady=true;mode='calibrating';calibrationStart=t;status('AUTO CALIBRATION','Searching for dartboard circles','yellow')}else if(t-calibrationStart>20000){mode='blocked';status('OPENCV LOAD FAILED','Check internet connection, then retry','red')}}if(mode==='calibrating')calStep(t);else if((mode==='stabilizing'||mode==='monitoring')&&t-lastAnalysis>160){lastAnalysis=t;const frame=capture();if(mode==='stabilizing'){const d=previous?diff(frame,previous,43):null;previous=frame;if(d&&d.ratio<.004)quiet++;else quiet=0;status('EMPTY BOARD CHECK',Math.min(quiet,8)+'/8 stable frames','yellow');if(quiet>=8){empty=frame;reference=frame;previous=frame;quiet=0;mode='monitoring';lastAccepted=t;status('LIVE · UPRIGHT BOARD','20 must be at the top. Ready for dart 1','green');dbg('OpenCV circle calibrated. Sector orientation assumes upright board.')}}else monitor(frame,t)}}paint()}catch(e){mode='blocked';status('VISION ERROR',e.message||'Image processing failure','red');dbg(String(e.stack||e).slice(0,150))}requestAnimationFrame(ts=>loop(ts,id))}
+$('zoom').addEventListener('input',e=>{zoom=Number(e.target.value);$('zoomValue').textContent=zoom.toFixed(2)+'×';if(mode!=='idle'&&mode!=='error'){board=null;calibration=[];previous=null;quiet=0;mode='calibrating';calibrationStart=now();status('ZOOM CHANGED','Automatically recalibrating','yellow')}});
+$('resetCamera').addEventListener('click',()=>start());$('clear').addEventListener('click',()=>{if(mode!=='monitoring')return;newVisit(capture())});for(let i=0;i<3;i++)$('d'+i).addEventListener('click',()=>{if(!darts[i])return;editIndex=i;$('edit').style.display='flex';$('scoreInput').value=darts[i].score});$('save').addEventListener('click',()=>{let n=Number($('scoreInput').value);if(editIndex<0||!Number.isInteger(n)||n<0||n>60)return;darts[editIndex].score=n;darts[editIndex].label=String(n);hud();$('edit').style.display='none'});$('cancel').addEventListener('click',()=>{$('edit').style.display='none'});window.addEventListener('beforeunload',stop);window.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='monitoring'){previous=capture();candidate=null;quiet=0}});hud();start();
 })();
-</script>
-</body>
-</html>
+</script></body></html>
