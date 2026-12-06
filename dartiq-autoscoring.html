@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050b16">
-<title>DARTIQ | Auto-Scoring V20</title>
+<title>DARTIQ | Auto-Scoring V21</title>
 <style>
 :root{--bg:#050b16;--blue:#27b8ff;--green:#37f5a1;--red:#ff6578;--yellow:#ffd166;--muted:#aac1d4}
 *{box-sizing:border-box}html,body{width:100%;height:100%;overflow:hidden;margin:0;background:var(--bg);color:#fff;font:14px Arial,sans-serif}
@@ -27,7 +27,7 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 </head>
 <body>
 <div id="app">
-<header><div class="brand">DARTIQ</div><div class="version">AUTO-SCORING<br>PROTOTYPE V20</div></header>
+<header><div class="brand">DARTIQ</div><div class="version">AUTO-SCORING<br>PROTOTYPE V21</div></header>
 <div id="stage">
 <video id="camera" autoplay muted playsinline></video><canvas id="view"></canvas>
 <div id="statusBox"><div class="pill"><span id="dot"></span><span id="status">READY</span></div><div class="pill" id="counter">0 / 3</div></div>
@@ -40,6 +40,7 @@ header{display:flex;align-items:center;justify-content:space-between;min-height:
 <div id="scores"><div class="scoreBox"><small>LAST DART</small><strong id="last">0</strong></div><div class="scoreBox"><small>VISIT TOTAL</small><strong id="total">0</strong></div><div class="scoreBox"><small>DARTS</small><strong id="count">0/3</strong></div></div>
 <div id="darts"><div class="dartChip" id="dart0">D1 · —</div><div class="dartChip" id="dart1">D2 · —</div><div class="dartChip" id="dart2">D3 · —</div></div>
 <div id="actions"><button id="correct">CORRECT LAST DART</button><button id="restart">RESTART CAMERA</button></div>
+<button id="clearVisit" type="button" style="width:100%;margin-top:5px;padding:7px;font-size:11px">NEW VISIT / CLEAR DARTS</button>
 <div id="correction"><input id="correctionInput" type="number" min="0" max="60" inputmode="numeric" placeholder="Correct score (0-60)"><button id="saveCorrection">SAVE</button><button id="cancelCorrection">✕</button></div>
 <div id="debug">Phone camera required · prototype</div>
 </div></div>
@@ -50,7 +51,7 @@ const video=$('camera'),view=$('view'),ctx=view.getContext('2d',{alpha:false});
 const W=420,H=560,work=document.createElement('canvas');work.width=W;work.height=H;
 const wc=work.getContext('2d',{willReadFrequently:true});
 const SECTORS=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
-const C={calibrationFrames:10,calibrationTolerance:7,calibrationTimeout:18000,analysisInterval:185,diffThreshold:44,confirmations:4,dartCooldown:700,removeConfirmations:8,removeThreshold:.012,alignmentTolerance:24};
+const C={calibrationFrames:10,calibrationTolerance:7,calibrationTimeout:18000,analysisInterval:185,diffThreshold:44,confirmations:4,dartCooldown:700,removeConfirmations:14,removeThreshold:.0018,alignmentTolerance:24};
 let stream=null,running=false,mode='idle',zoom=1.3,board=null,samples=[],calibrationStarted=0,lastCalibrationSample=0;
 let emptyFrame=null,referenceFrame=null,previousFrame=null,darts=[],candidate=null,lastAccepted=0,lastAnalysis=0,removalCount=0,alignmentFailures=0;
 // Anti-phantom scoring: the system MUST observe a real change before scoring.
@@ -58,6 +59,7 @@ let armed=false, baselineStable=0, motionAt=0, pendingMotion=false;
 let quietFrames=0, stableShape=null, noChangeFrames=0;
 let cameraStarting=false, runId=0;
 let manualStep=0, manualCenter=null, sectorOffset=0, calibrationReady=false, calibratedManually=false;
+let removalMotionSeen=false, removalEvidence=0, removalBaselineRatio=0;
 let lastCalibrationHint='', lastAlignmentCheck=0, alignmentResult=null;
 
 const params=new URLSearchParams(location.search),playerName=params.get('playername')||params.get('player')||'Player';
@@ -174,7 +176,7 @@ function beginMonitoring(){
   if(mode!=='verified'||!board||!calibrationReady)return;
   emptyFrame=capture();referenceFrame=emptyFrame;previousFrame=emptyFrame;
   darts=[];candidate=null;removalCount=0;alignmentFailures=0;
-  lastAccepted=performance.now();armed=false;baselineStable=0;
+  lastAccepted=performance.now();armed=false;baselineStable=0;removalMotionSeen=false;removalEvidence=0;removalBaselineRatio=0;
   pendingMotion=false;quietFrames=0;stableShape=null;
   mode='monitoring';$('calibrate').textContent='RECALIBRATE';hud();
   status('EMPTY BOARD CHECK','yellow','Keep the board empty and camera still until READY');
@@ -191,9 +193,56 @@ function detectCandidate(diff){const groups=components(diff.mask),possible=[];fo
   if(pts.length<18||pts.length>1700)continue;
   const a={x:mx+ux*min,y:my+uy*min},b={x:mx+ux*max,y:my+uy*max};const radius=p=>Math.hypot((p.x-board.cx)/board.rx,(p.y-board.cy)/board.ry);const tip=radius(a)<radius(b)?a:b;if(!insideBoard(tip.x,tip.y,1.025))continue;if(darts.some(d=>Math.hypot(d.x-tip.x,d.y-tip.y)<5))continue;possible.push({...tip,length,confidence:length})}possible.sort((a,b)=>b.confidence-a.confidence);return possible[0]||null}
 function scoreAt(x,y){const nx=(x-board.cx)/board.rx,ny=(y-board.cy)/board.ry,r=Math.hypot(nx,ny);if(r>1.025)return {score:0,label:'MISS'};if(r<=6.35/170)return {score:50,label:'BULL'};if(r<=15.9/170)return {score:25,label:'25'};const a=(Math.atan2(ny,nx)*180/Math.PI+90-sectorOffset+720)%360,index=Math.floor((a+9)/18)%20,v=SECTORS[index];if(r>=162/170)return {score:v*2,label:'D'+v};if(r>=99/170&&r<=107/170)return {score:v*3,label:'T'+v};return {score:v,label:'S'+v}}
-function acceptDart(point,frame,now){if(mode!=='monitoring'||darts.length>=3||!insideBoard(point.x,point.y,1.025))return;if(darts.some(d=>Math.hypot(d.x-point.x,d.y-point.y)<5))return;const result=scoreAt(point.x,point.y);darts.push({...point,...result});referenceFrame=frame;previousFrame=frame;candidate=null;lastAccepted=now;removalCount=0;hud();status('DART REGISTERED','green',`Dart ${darts.length}: ${result.label}`);if(darts.length===3){status('VISIT COMPLETE','green','Remove all three darts to begin the next visit');speakCheckoutOnly()}}
-function resetVisit(frame){darts=[];candidate=null;armed=false;baselineStable=0;pendingMotion=false;emptyFrame=frame;referenceFrame=frame;previousFrame=frame;removalCount=0;lastAccepted=performance.now();hud();status('NEW VISIT','green','Darts removed · Ready for dart 1')}
-function checkRemoval(frame,now){if(!darts.length||!emptyFrame||now-lastAccepted<1800){removalCount=0;return false}const empty=compare(frame,emptyFrame,48);if(empty.ratio<C.removeThreshold)removalCount++;else removalCount=0;if(removalCount>=C.removeConfirmations){resetVisit(frame);return true}return false}
+function acceptDart(point,frame,now){
+  if(mode!=='monitoring'||darts.length>=3||!insideBoard(point.x,point.y,1.025))return;
+  if(darts.some(d=>Math.hypot(d.x-point.x,d.y-point.y)<5))return;
+  const result=scoreAt(point.x,point.y);
+  darts.push({...point,...result});
+  // The accepted darts belong to this visit until a verified reset.
+  referenceFrame=frame;previousFrame=frame;
+  candidate=null;stableShape=null;pendingMotion=false;
+  lastAccepted=now;removalCount=0;removalMotionSeen=false;
+  hud();
+  status('DART LOCKED','green',`Dart ${darts.length}/3: ${result.label} · Score stays locked`);
+  if(darts.length===3){
+    // Store the actual visible delta at visit completion; never assume a
+    // small overall difference means that the board has been cleared.
+    removalBaselineRatio=emptyFrame?compare(frame,emptyFrame,39).ratio:0;
+    status('VISIT COMPLETE','green','3 darts locked · Remove all darts to begin next visit');
+    speakCheckoutOnly();
+  }
+}
+function resetVisit(frame){
+  darts=[];candidate=null;stableShape=null;armed=false;baselineStable=0;
+  pendingMotion=false;quietFrames=0;
+  emptyFrame=frame;referenceFrame=frame;previousFrame=frame;
+  removalCount=0;removalMotionSeen=false;removalBaselineRatio=0;
+  lastAccepted=performance.now();hud();
+  status('NEW VISIT','green','Board cleared · Ready for dart 1');
+}
+function checkRemoval(frame,now,change){
+  // CRITICAL: never clear a partial visit. A thin dart occupies too few
+  // pixels for the original V20 global percentage test to be reliable.
+  if(darts.length!==3||!emptyFrame||now-lastAccepted<2500){
+    removalCount=0;return false;
+  }
+  // Removing three darts visibly disturbs the camera view. Require that
+  // event before checking for an empty board, not only a similar frame.
+  if(change.ratio>.008){removalMotionSeen=true;removalCount=0;return false}
+  if(!removalMotionSeen)return false;
+  const fromEmpty=compare(frame,emptyFrame,39).ratio;
+  const allowance=Math.max(.0010,Math.min(.004,removalBaselineRatio*.22));
+  if(removalBaselineRatio<.0025){
+    // Indistinguishable silhouettes: fail safe, offer manual clear.
+    status('VISIT COMPLETE','yellow','3 darts locked · Use NEW VISIT after removing darts');
+    return false;
+  }
+  if(fromEmpty<allowance && fromEmpty<removalBaselineRatio*.35){
+    removalCount++;
+  }else removalCount=0;
+  if(removalCount>=C.removeConfirmations){resetVisit(frame);return true}
+  return false;
+}
 function verifyAlignment(frame){const now=performance.now();if(now-lastAlignmentCheck<1700)return alignmentResult;lastAlignmentCheck=now;const b=estimateBoard(frame);alignmentResult=b?boardDistance(b,board)<C.alignmentTolerance:null;return alignmentResult}
 function monitor(now){
   if(mode!=='monitoring'||!calibrationReady)return;
@@ -205,74 +254,79 @@ function monitor(now){
   else if(aligned===true)alignmentFailures=Math.max(0,alignmentFailures-2);
   if(alignmentFailures>=12){
     armed=false;pendingMotion=false;candidate=null;previousFrame=frame;
-    status('CAMERA MOVED','yellow','Scoring locked. Tap RECALIBRATE after positioning phone');
+    status('CAMERA MOVED','yellow',`${darts.length} dart(s) preserved · Recalibrate only if camera moved`);
     return;
   }
-  if(checkRemoval(frame,now)){
-    armed=false;baselineStable=0;pendingMotion=false;return;
-  }
+  if(checkRemoval(frame,now,change)){return}
   if(darts.length===3){previousFrame=frame;return}
-  const timeSinceDart=now-lastAccepted;
-  // Re-arm between darts on a normally still image; the original V19
-  // demanded 12 ultra-quiet frames and could remain permanently locked.
+  const elapsed=now-lastAccepted;
+  // After dart 1 or 2, keep the visit locked and establish a clean reference
+  // containing every accepted dart. This avoids treating the previous thrower's
+  // hand as the baseline or blocking later darts indefinitely.
   if(!armed){
-    if(timeSinceDart<C.dartCooldown){previousFrame=frame;return}
-    if(change.ratio<.004){baselineStable++}else{baselineStable=0}
+    if(elapsed<C.dartCooldown){previousFrame=frame;return}
+    if(change.ratio<.012){baselineStable++}else baselineStable=0;
     previousFrame=frame;
-    if(baselineStable>=4){
-      armed=true;pendingMotion=false;candidate=null;quietFrames=0;
-      status('READY FOR DART','green',`Ready for dart ${darts.length+1}/3`);
+    if(baselineStable>=2){
+      referenceFrame=frame;
+      armed=true;pendingMotion=false;candidate=null;stableShape=null;quietFrames=0;
+      status('READY FOR DART','green',`${darts.length} locked · Ready for dart ${darts.length+1}/3`);
     }else{
-      status('WAITING FOR STILL BOARD','yellow',`Preparing dart ${darts.length+1}/3`);
+      status('LOCKED · STABILIZING','yellow',`${darts.length} locked · Waiting for dart ${darts.length+1}/3`);
     }
     return;
   }
   if(!pendingMotion){
     previousFrame=frame;
-    if(timeSinceDart<C.dartCooldown)return;
-    if(change.ratio>.0009&&change.ratio<.09){
+    if(elapsed<C.dartCooldown)return;
+    if(change.ratio>.0012&&change.ratio<.14){
       pendingMotion=true;motionAt=now;quietFrames=0;stableShape=null;
       status('MOTION DETECTED','blue',`Checking dart ${darts.length+1}/3`);
     }
     return;
   }
   previousFrame=frame;
-  if(now-motionAt>3600){
+  if(now-motionAt>4200){
     pendingMotion=false;stableShape=null;candidate=null;
-    status('READY FOR DART','green',`Ready for dart ${darts.length+1}/3`);
+    status('READY FOR DART','green',`${darts.length} locked · Ready for dart ${darts.length+1}/3`);
     return;
   }
-  if(change.ratio>.11){
-    pendingMotion=false;stableShape=null;return;
-  }
-  if(change.ratio<.004)quietFrames++;
-  else quietFrames=0;
-  if(quietFrames<2||now-motionAt<300)return;
-  // Compare to the immediately preceding accepted dart's stable image.
-  const diff=compare(frame,referenceFrame,48);
-  if(diff.ratio<.0005||diff.ratio>.06){
-    if(diff.ratio>.06)pendingMotion=false;
+  if(change.ratio>.14){pendingMotion=false;stableShape=null;return}
+  if(change.ratio<.012)quietFrames++;else quietFrames=0;
+  if(quietFrames<2||now-motionAt<250)return;
+  // Reference includes all previously accepted darts. Only fresh additions
+  // should be used for detection, with existing impact points masked out.
+  const diff=compare(frame,referenceFrame,42);
+  if(diff.ratio<.00035||diff.ratio>.09){
+    if(diff.ratio>.09)pendingMotion=false;
     return;
+  }
+  for(const d of darts){
+    const minX=Math.max(0,Math.floor(d.x-7)),maxX=Math.min(W-1,Math.ceil(d.x+7));
+    const minY=Math.max(0,Math.floor(d.y-7)),maxY=Math.min(H-1,Math.ceil(d.y+7));
+    for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+      if((x-d.x)**2+(y-d.y)**2<49)diff.mask[y*W+x]=0;
+    }
   }
   const detected=detectCandidate(diff);
   if(!detected){stableShape=null;return}
-  if(stableShape&&Math.hypot(stableShape.x-detected.x,stableShape.y-detected.y)<11){
+  if(stableShape&&Math.hypot(stableShape.x-detected.x,stableShape.y-detected.y)<15){
     stableShape.confirmations++;
-    stableShape.x=(stableShape.x+detected.x)/2;
-    stableShape.y=(stableShape.y+detected.y)/2;
+    stableShape.x=.6*stableShape.x+.4*detected.x;
+    stableShape.y=.6*stableShape.y+.4*detected.y;
   }else stableShape={...detected,confirmations:1};
-  if(stableShape.confirmations>=3){
+  if(stableShape.confirmations>=2){
     const before=darts.length;
     acceptDart(stableShape,frame,now);
     if(darts.length>before){
-      armed=false;baselineStable=0;pendingMotion=false;
+      armed=false;baselineStable=0;pendingMotion=false;stableShape=null;
     }else{
       pendingMotion=false;stableShape=null;
-      status('CANDIDATE REJECTED','yellow',`Waiting for dart ${darts.length+1}/3`);
+      status('CANDIDATE REJECTED','yellow',`${darts.length} locked · Waiting for dart ${darts.length+1}/3`);
     }
     return;
   }
-  debug(`New shape ${stableShape.confirmations}/3 · ${(diff.ratio*100).toFixed(2)}% changed`);
+  debug(`New dart ${darts.length+1}/3 · ${(diff.ratio*100).toFixed(2)}% change`);
 }
 function drawAccepted(){ctx.save();for(const d of darts){ctx.beginPath();ctx.arc(d.x,d.y,8,0,Math.PI*2);ctx.strokeStyle='#37f5a1';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(d.x-12,d.y);ctx.lineTo(d.x+12,d.y);ctx.moveTo(d.x,d.y-12);ctx.lineTo(d.x,d.y+12);ctx.stroke();ctx.fillStyle='#37f5a1';ctx.font='bold 14px Arial';ctx.fillText(d.label,d.x+12,d.y-10)}ctx.restore()}
 function renderLoop(now){if(!running)return;drawCamera();const cw=$('stage').clientWidth,ch=$('stage').clientHeight;if(view.width!==cw||view.height!==ch){view.width=cw;view.height=ch}ctx.drawImage(work,0,0,cw,ch);ctx.save();ctx.scale(cw/W,ch/H);if(board&&(mode==='calibrating'||mode==='verified'||mode==='manual'))drawCalibration();if(mode==='monitoring')drawAccepted();ctx.restore();if(mode==='calibrating')calibrationStep(now);else if(mode==='monitoring'&&now-lastAnalysis>=C.analysisInterval){lastAnalysis=now;monitor(now)}requestAnimationFrame(renderLoop)}
@@ -321,13 +375,18 @@ view.addEventListener('pointerdown',e=>{
   setTimeout(()=>{if(mode==='verified')beginMonitoring()},700);
 });
 $('restart').addEventListener('click',startCamera);
+$('clearVisit').addEventListener('click',()=>{
+  if(!running||mode!=='monitoring'||!calibrationReady)return;
+  if(darts.length&&!window.confirm('Only clear this visit after removing ALL darts from the board. Clear now?'))return;
+  resetVisit(capture());
+});
 $('correct').addEventListener('click',()=>{if(!darts.length)return;$('correction').style.display='flex';$('correctionInput').value=String(darts[darts.length-1].score)});
 $('saveCorrection').addEventListener('click',()=>{if(!darts.length)return;const n=Number($('correctionInput').value);if(!Number.isInteger(n)||n<0||n>60){status('INVALID SCORE','red','Enter a score from 0 to 60');return}const d=darts[darts.length-1];d.score=n;d.label=String(n);$('correction').style.display='none';hud();status('SCORE CORRECTED','green',`Dart ${darts.length} corrected to ${n}`)});
 $('cancelCorrection').addEventListener('click',()=>{$('correction').style.display='none'});
 document.addEventListener('visibilitychange',()=>{candidate=null;if(!document.hidden&&mode==='monitoring'){previousFrame=capture();armed=false;baselineStable=0;pendingMotion=false}});
 window.addEventListener('beforeunload',stopCamera);
 hud();status('STARTING CAMERA','blue','Camera and calibration start automatically');
-debug('DARTIQ V20 · Single HTML · Anti-phantom gating');
+debug('DARTIQ V21 · Single HTML · Anti-phantom gating');
 // Page-open automatic camera request; mobile browsers can still require a permission tap.
 window.addEventListener('load',()=>{startCamera()},{once:true});
 </script>
