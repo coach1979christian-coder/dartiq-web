@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#240303"><title>DARTIQ | SWR Guided Training</title>
+<style>
+:root{color-scheme:dark;--red:#ff3636;--ink:#120303;--panel:#3c0808;--line:#b42b2b;--muted:#ffcccc}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#6f0b0b 0%,#2c0303 58%,#120202 100%);color:white;font:15px/1.5 system-ui,Arial,sans-serif}
+main{max-width:660px;margin:auto;padding:16px 14px 40px}header{text-align:center;background:linear-gradient(135deg,#610b0b,#270404);padding:19px;border:1px solid #ff33336b;border-radius:17px}h1{font-size:30px;color:#ff3636;margin:0;letter-spacing:5px}h2{font-size:21px;margin:6px 0}.muted,small{color:var(--muted)}h3{margin:8px 0 12px;font-size:17px}.panel{margin:14px 0;padding:16px;background:linear-gradient(145deg,#510909,#2e0505);border:1px solid #ff36336c;border-radius:15px;box-shadow:0 0 18px #ff101015}.warning{border-left:4px solid #ffbe45;padding:10px 12px;background:#301c09;border-radius:6px;color:#ffe0a2}.rules{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}.grade{border-left:4px solid;padding:9px 12px;margin:9px 0;background:#240505;white-space:pre-wrap;border-radius:6px}button,input,select,textarea{font:inherit;color:white;background:#5b0d0d;border:1px solid #ea55556b;padding:12px;border-radius:10px}button{cursor:pointer;min-height:43px}button:disabled{opacity:.42;cursor:not-allowed}.primary{background:linear-gradient(135deg,#f22,#aa0000);font-weight:850;width:100%}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.row button{min-width:80px}a{color:#ffb1b1}label{display:block;color:#ffdddd;font-weight:650;margin:12px 0 7px}input,select,textarea{width:100%}textarea{min-height:75px}.hide{display:none!important}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.stat{padding:9px 3px;background:#240606;border-radius:9px}.stat strong{font-size:24px;color:#ff5050;display:block}.stat small{font-size:11px}svg{width:100%;height:auto;max-width:440px;display:block;margin:10px auto;touch-action:manipulation}svg path,svg circle.hit{cursor:pointer}svg text{pointer-events:none;fill:white;font-weight:700}#visits{max-height:210px;overflow:auto;white-space:pre-wrap;font-size:13px}#resultStatus{white-space:pre-wrap}.pill{font-size:12px;font-weight:800;letter-spacing:.5px;color:#ffd9d9}.back{display:inline-block;margin:12px 0}.center{text-align:center}@media(max-width:370px){main{padding:9px}h1{font-size:24px}.row button{min-width:70px;padding:9px}}
+</style>
+</head>
+<body><main>
+<header><h1>DARTIQ</h1><h2>SWR PERFORMANCE FORGE</h2><small>Shaun Rogers · Guided Training</small></header>
+<a class="back" href="dartiq-swr-training-library-v2.html?v=6">← SWR Training Library</a>
+<section id="loading" class="panel" role="status">Loading original training instructions…</section>
+<section id="setup" class="hide">
+  <div class="panel"><div class="pill" id="routineId"></div><h2 id="routineTitle"></h2><p class="warning">GUIDED MODE: This routine does not yet have a dedicated automatic scoring engine. Follow the original rules below; use the dartboard to record throws, and enter the official result and grade manually. Dart point totals are not a substitute for the routine's own scoring rules.</p></div>
+  <div class="panel"><h3>HOW TO PLAY · ORIGINAL TRAINING RULES</h3><div id="instructions" class="rules"></div><details><summary>Full original rules and source</summary><pre id="original" class="rules"></pre></details></div>
+  <div class="panel"><h3>DARTIQ PERFORMANCE GRADING</h3><div id="grades"></div></div>
+  <button id="start" class="primary">START GUIDED TRAINING</button>
+</section>
+<section id="game" class="hide">
+  <div class="panel"><h3 id="gameTitle"></h3><div class="stats">
+    <div class="stat"><strong id="darts">0</strong><small>Darts recorded</small></div><div class="stat"><strong id="visitsCount">0</strong><small>Visits</small></div><div class="stat"><strong id="rawPoints">0</strong><small>Raw board points</small></div>
+  </div><p class="muted center">Tap where each dart lands. These are raw board points, not necessarily the drill's score.</p></div>
+  <div class="panel"><h3>Original coaching instructions</h3><details><summary>Show the original drill rules and grading</summary><div id="gameRules" class="rules"></div><div id="gameGrades"></div></details></div>
+  <svg id="board" viewBox="0 0 400 400" role="img" aria-label="Interactive dartboard for recording dart hits"></svg>
+  <div class="panel"><div class="row"><button id="miss">MISS / NO SCORE</button><button id="undo">UNDO LAST DART</button></div><p id="visitLine" class="center">Current visit: 0 / 3</p><div id="visits" class="muted"></div></div>
+  <div class="panel"><h3>Complete and record your actual drill result</h3>
+    <label for="actualResult">Result (use the unit defined in the original rules)</label>
+    <input id="actualResult" type="text" maxlength="120" placeholder="e.g. 32 hits, 46 darts, win, 4 completed rounds">
+    <label for="gradeSelection">Grade based on the original DARTIQ grading rubric</label>
+    <select id="gradeSelection"><option value="">Choose after reviewing the rubric</option><option>RED</option><option>ORANGE</option><option>YELLOW</option><option>GREEN</option><option>NOT GRADED</option></select>
+    <label for="notes">Notes / observations (optional)</label><textarea id="notes" maxlength="1000" placeholder="Targets completed, weak segments, round results, etc."></textarea>
+    <button class="primary" id="complete">FINISH &amp; SAVE ON THIS DEVICE</button>
+    <button id="quit" style="width:100%;margin-top:9px">EXIT WITHOUT SAVING</button>
+  </div>
+</section>
+<section id="summary" class="panel hide"><h2>TRAINING RECORDED</h2><p id="resultStatus"></p><button class="primary" id="again">TRAIN AGAIN</button><p><a href="dartiq-swr-training-library-v2.html?v=6">Back to SWR Academy</a></p></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search),requested=params.get('practice')||'';
+const idPattern=/^SWR\d{3}$/;
+const order=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+let routine=null,throws=[],finished=false;
+const el=(tag,txt,cls='')=>{const n=document.createElement(tag);n.textContent=txt;n.className=cls;return n};
+function grading(container){container.replaceChildren();let n=0;for(const [k,col] of [['red','#ef4444'],['orange','#f97316'],['yellow','#eab308'],['green','#22c55e']]){const value=routine[k+'_grading_source'];if(value){let box=el('div',value,'grade');box.style.borderColor=col;container.append(box);n++}}if(!n)container.append(el('p','No grading thresholds supplied; use NOT GRADED.','muted'))}
+function rulesText(){const s=routine.source_text||'';const lines=s.split('\n');const start=lines.findIndex(x=>/^(?:\s*\d+[. ]*)?(OBJECTIVE|HOW TO PLAY|DRILL INSTRUCTIONS|TRAINING RULES|ORIGINAL DRILL|STANDARD RULES|SETUP|PURPOSE)/i.test(x));const end=lines.findIndex((x,i)=>i>Math.max(0,start)&&/(DARTIQ.*GRADING|FOUR.COLOR GRADING|PERFORMANCE GRADING|PLAYER TRACKING|PLAYER EVALUATION)/i.test(x));const section=lines.slice(start<0?0:start,end<0?undefined:end).join('\n').trim();return section||s}
+async function load(){if(!idPattern.test(requested)){setError('Invalid or missing training ID. Open this page from the SWR library.');return}if(['SWR002','SWR003'].includes(requested)){location.replace('dartiq-performance-forge.html?v=4&practice='+encodeURIComponent(requested));return}
+try{const response=await fetch('dartiq-swr-training-library.html',{cache:'no-store'});if(!response.ok)throw Error('Source library unavailable ('+response.status+')');const doc=new DOMParser().parseFromString(await response.text(),'text/html');const node=doc.getElementById('swr-library');if(!node)throw Error('Original SWR source data not found');const entries=JSON.parse(node.textContent);routine=entries.find(x=>x.practice_id===requested);if(!routine)throw Error('Training ID not found in SWR library: '+requested);$('routineId').textContent=requested;$('routineTitle').textContent=(routine.title_source||requested).replace(/SWR DRILL\s*\d+\s*[|:–-]\s*/i,'');$('gameTitle').textContent=$('routineTitle').textContent;$('instructions').textContent=rulesText();$('original').textContent=routine.source_text;$('gameRules').textContent=routine.source_text;grading($('grades'));grading($('gameGrades'));$('loading').classList.add('hide');$('setup').classList.remove('hide')}
+catch(e){setError(e.message)}}
+function setError(text){$('loading').textContent=text+' Return to the SWR training library and retry.'}
+const ns='http://www.w3.org/2000/svg';function svg(tag,props){let n=document.createElementNS(ns,tag);Object.entries(props).forEach(([k,v])=>n.setAttribute(k,v));return n}function xy(r,a){return [200+r*Math.sin(a),200-r*Math.cos(a)]}function wedge(a,b,r1,r2){const p=xy(r2,a),q=xy(r2,b),s=xy(r1,b),t=xy(r1,a);return `M${p} A${r2},${r2} 0 0 1 ${q} L${s} A${r1},${r1} 0 0 0 ${t} Z`}
+function buildBoard(){const board=$('board');board.replaceChildren();board.append(svg('circle',{cx:200,cy:200,r:198,fill:'#151a20'}));order.forEach((value,i)=>{const a=(i-.5)*Math.PI/10,b=a+Math.PI/10;[[16,99,1],[99,107,3],[107,162,1],[162,170,2]].forEach(([lo,hi,m])=>{const seg=svg('path',{d:wedge(a,b,lo,hi),fill:m===1?(i%2?'#e7d9b8':'#20262c'):(i%2?'#198754':'#c92d42'),stroke:'#9ba4ad','stroke-width':.7});seg.addEventListener('click',()=>record(value,m));board.append(seg)});const [x,y]=xy(184,i*Math.PI/10);const txt=svg('text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-size':15});txt.textContent=value;board.append(txt)});[[16,1,'#198754'],[6.4,2,'#c92d42']].forEach(([r,m,fill])=>{const c=svg('circle',{cx:200,cy:200,r,fill,stroke:'#aaa',class:'hit'});c.addEventListener('click',()=>record(25,m));board.append(c)})}
+function record(n,m){if(finished)return;throws.push({n,m,points:n*m,label:n===0?'MISS':(m===1?'S':m===2?'D':'T')+(n===25?'B':n)});render()}
+function render(){const len=throws.length;const pts=throws.reduce((acc,r)=>acc+r.points,0);$('darts').textContent=len;$('visitsCount').textContent=Math.ceil(len/3);$('rawPoints').textContent=pts;$('undo').disabled=!len;$('visitLine').textContent='Current visit: '+(len%3)+' / 3';const visits=[];for(let i=0;i<len;i+=3){visits.push('Visit '+(i/3+1)+': '+throws.slice(i,i+3).map(x=>x.label).join(' · '))}$('visits').textContent=visits.slice(-12).join('\n')||'No darts recorded yet'}
+$('start').addEventListener('click',()=>{throws=[];finished=false;$('setup').classList.add('hide');$('summary').classList.add('hide');$('game').classList.remove('hide');$('actualResult').value='';$('gradeSelection').value='';$('notes').value='';render();window.scrollTo(0,0)});
+$('miss').addEventListener('click',()=>record(0,0));$('undo').addEventListener('click',()=>{throws.pop();render()});
+$('quit').addEventListener('click',()=>{if(confirm('Exit this session without saving?')){$('game').classList.add('hide');$('setup').classList.remove('hide');window.scrollTo(0,0)}});
+$('complete').addEventListener('click',()=>{const result=$('actualResult').value.trim(),grade=$('gradeSelection').value;if(!result){alert('Enter your actual training result using the original drill rules.');$('actualResult').focus();return}if(!grade){alert('Choose a grade or NOT GRADED.');$('gradeSelection').focus();return}finished=true;const recordRow={practiceId:requested,title:routine.title_source,coach:'Shaun Rogers',mode:'guided-manual',actualResult:result,grade,notes:$('notes').value.trim(),darts:throws.length,rawBoardPoints:throws.reduce((a,t)=>a+t.points,0),throws,completedAt:new Date().toISOString()};let message='';try{const key='dartiq-forge-history';const rows=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(rows))throw Error('History not an array');rows.push(recordRow);localStorage.setItem(key,JSON.stringify(rows));message='Saved on this device only. Not yet synced to the DARTIQ player profile.'}catch(e){message='Could not save on this device. Take a screenshot of your result.'}$('game').classList.add('hide');$('summary').classList.remove('hide');$('resultStatus').textContent=requested+' · '+result+'\nGrade: '+grade+'\nDarts recorded: '+throws.length+'\n'+message;window.scrollTo(0,0)});
+$('again').addEventListener('click',()=>{$('summary').classList.add('hide');$('setup').classList.remove('hide');window.scrollTo(0,0)});
+buildBoard();load();
+</script></body></html>
