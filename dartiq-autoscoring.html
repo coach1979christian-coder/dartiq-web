@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#020712">
-<title>DARTIQ | Auto-Scoring Vision V26</title>
+<title>DARTIQ | Auto-Scoring Vision V27</title>
 <style>
 :root{color-scheme:dark;--bg:#020712;--blue:#36b9ff;--green:#34e8a4;--red:#ff6677;--yellow:#ffd173;--muted:#91a9c5}
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#fff;font:14px system-ui,Arial,sans-serif}
@@ -21,9 +21,9 @@ button:disabled{opacity:.45}#app{display:flex;flex-direction:column;height:100dv
 </head>
 <body>
 <div id="app">
-<header><b>DARTIQ</b><small>AUTO-SCORING<br>VISION V26 · TEST BUILD</small></header>
+<header><b>DARTIQ</b><small>AUTO-SCORING<br>VISION V27 · TEST BUILD</small></header>
 <div id="stage"><video id="video" autoplay muted playsinline></video><canvas id="screen"></canvas><div id="top"><div class="pill"><span id="statusDot"></span><span id="state">STARTING CAMERA</span></div><div class="pill" id="visit">0 / 3</div></div><div id="hint">Allow access to the rear camera</div></div>
-<div id="controls"><div id="row"><span>ZOOM</span><input id="zoom" type="range" min="1" max="2.5" step="0.05" value="1.15"><strong id="zoomNum">1.15×</strong></div><div id="scores"><div><small>LAST DART</small><strong id="last">0</strong></div><div><small>VISIT TOTAL</small><strong id="total">0</strong></div><div><small>DARTS</small><strong id="count">0/3</strong></div></div><div id="chips"><button id="dart0">D1 · —</button><button id="dart1">D2 · —</button><button id="dart2">D3 · —</button></div><div id="actions"><button id="mainButton">RESTART CAMERA</button><button id="next">NEW VISIT / CLEAR DARTS</button></div><div id="edit"><input id="editScore" type="number" min="0" max="60" inputmode="numeric" placeholder="Correct dart score"><button id="save">SAVE</button><button id="cancel">✕</button></div><div id="debug">Board orientation must be verified before scoring.</div></div>
+<div id="controls"><div id="row"><span>ZOOM</span><input id="zoom" type="range" min="1" max="2.5" step="0.05" value="1.15"><strong id="zoomNum">1.15×</strong></div><div id="scores"><div><small>LAST DART</small><strong id="last">0</strong></div><div><small>VISIT TOTAL</small><strong id="total">0</strong></div><div><small>DARTS</small><strong id="count">0/3</strong></div></div><div id="chips"><button id="dart0">D1 · —</button><button id="dart1">D2 · —</button><button id="dart2">D3 · —</button></div><div id="actions"><button id="mainButton">RESTART CAMERA</button><button id="next">NEW VISIT / CLEAR DARTS</button></div><div id="edit"><input id="editScore" type="number" min="0" max="60" inputmode="numeric" placeholder="Correct dart score"><button id="save">SAVE</button><button id="cancel">✕</button></div><div id="debug">Automatic number recognition must verify sector orientation before scoring.</div></div>
 </div>
 <script>
 'use strict';
@@ -38,13 +38,15 @@ let stream=null,runId=0,mode='idle',zoom=1.15,board=null,calibrationSamples=[],o
 let empty=null,reference=null,previous=null,occupied=null,darts=[],candidate=null,frameLast=0,lastDartAt=0;
 let quiet=0,motionSeen=false,motionAt=0,stableCount=0,emptyCount=0,editIndex=-1,realignment=0,lastBoardCheck=0,readyAt=0;
 let lastCandidate=null,calibrationAt=0,orientationError='',latestStats='';
+let ocrAttempts=0,ocrStarted=0,ocrRetryAt=0,ocrReportAt=0;
+let lastCalibrationFailure='';
 const NOW=()=>performance.now();
 function status(s,t,level='blue'){ $('state').textContent=s;$('hint').textContent=t;$('statusDot').style.background=level==='green'?'#34e8a4':level==='red'?'#ff6677':level==='yellow'?'#ffd173':'#36b9ff'; }
 function debug(s){$('debug').textContent=s;}
 function hud(){const total=darts.reduce((a,d)=>a+d.score,0);$('count').textContent=darts.length+'/3';$('visit').textContent=darts.length+' / 3';$('last').textContent=darts.length?darts[darts.length-1].score:0;$('total').textContent=total;for(let i=0;i<3;i++){let b=$('dart'+i),d=darts[i];b.textContent=d?`D${i+1} · ${d.label} ✎`:`D${i+1} · —`;b.classList.toggle('active',!!d)}}
 function clearVisit(frame){darts=[];candidate=null;motionSeen=false;quiet=0;stableCount=0;emptyCount=0;occupied=null;lastDartAt=NOW();if(frame){empty=frame;reference=frame;previous=frame;}hud();if(mode==='monitoring')status('READY FOR DART 1','Board cleared · New visit','green')}
 function stop(){runId++;if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;video.srcObject=null;mode='idle';board=null;empty=null;reference=null;previous=null;ocrPending=false;calibrationSamples=[];darts=[];hud();}
-async function start(){stop();const id=runId;status('STARTING CAMERA','Requesting rear camera permission','yellow');try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera requires HTTPS and a supported browser');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}});if(id!==runId)return;video.srcObject=stream;await video.play();if(id!==runId)return;mode='calibrating';calibrationAt=NOW();status('AUTO CALIBRATION','Keep the entire board and number ring visible','yellow');requestAnimationFrame(t=>loop(t,id));}catch(e){if(id!==runId)return;mode='error';status('CAMERA ERROR',e.message||'Camera unavailable','red');debug('Tap RESTART CAMERA after granting permission')}}
+async function start(){stop();const id=runId;status('STARTING CAMERA','Requesting rear camera permission','yellow');try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera requires HTTPS and a supported browser');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}});if(id!==runId)return;video.srcObject=stream;await video.play();if(id!==runId)return;mode='calibrating';calibrationAt=NOW();ocrAttempts=0;ocrRetryAt=0;ocrStarted=0;status('AUTO CALIBRATION','Keep the entire board and number ring visible','yellow');requestAnimationFrame(t=>loop(t,id));}catch(e){if(id!==runId)return;mode='error';status('CAMERA ERROR',e.message||'Camera unavailable','red');debug('Tap RESTART CAMERA after granting permission')}}
 function drawCamera(){if(!video.videoWidth)return false;const vw=video.videoWidth,vh=video.videoHeight,a=W/H;let sw,sh;if(vw/vh>a){sh=vh/zoom;sw=sh*a}else{sw=vw/zoom;sh=sw/a}wc.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);return true}
 function grab(){return wc.getImageData(0,0,W,H)}
 function ringColor(d,p){const r=d[p],g=d[p+1],b=d[p+2];return (r>72&&r>g*1.35&&r>b*1.28)||(g>64&&g>r*1.25&&g>b*1.08)}
@@ -56,18 +58,31 @@ function boardEstimate(frame){const d=frame.data,xs=[],ys=[];for(let y=18;y<H-18
 function closeBoard(a,b,t){return !!(a&&b&&Math.max(Math.abs(a.cx-b.cx),Math.abs(a.cy-b.cy),Math.abs(a.rx-b.rx),Math.abs(a.ry-b.ry))<t)}
 function averageBoard(arr){return ['cx','cy','rx','ry','support'].reduce((o,k)=>(o[k]=arr.reduce((s,p)=>s+p[k],0)/arr.length,o),{})}
 async function readTwenty(frame,b){
- // The number 20 MUST be recognized above the double ring. Without it, the sector map is ambiguous.
- if(!window.Tesseract)throw Error('OCR library unavailable (internet required)');
+ // Read a printed 20 at the TOP number ring. Never assume that the frame's top is sector 20.
+ if(!window.Tesseract)throw Error('Number reader unavailable: internet connection required');
  if(!ocrWorker)ocrWorker=await window.Tesseract.createWorker('eng',1,{logger:()=>{}});
  await ocrWorker.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'11'});
- const left=Math.round(Math.max(0,b.cx-b.rx*.55)),right=Math.round(Math.min(W,b.cx+b.rx*.55));
- const top=Math.round(Math.max(0,b.cy-b.ry*1.36)),bottom=Math.round(Math.min(H,b.cy-b.ry*1.005));
- if(right-left<40||bottom-top<22)throw Error('Number ring is cropped; move the phone back');
+ // The number ring can be outside the color-estimated double ring. Use a generous crop.
+ const left=Math.round(Math.max(0,b.cx-b.rx*.66)),right=Math.round(Math.min(W,b.cx+b.rx*.66));
+ const top=Math.round(Math.max(0,b.cy-b.ry*1.52)),bottom=Math.round(Math.min(H,b.cy-b.ry*.95));
+ if(right-left<60||bottom-top<30)throw Error('Number 20 cropped: move phone farther from board');
  const scale=3;OCR.width=(right-left)*scale;OCR.height=(bottom-top)*scale;
- oc.fillStyle='white';oc.fillRect(0,0,OCR.width,OCR.height);oc.drawImage(work,left,top,right-left,bottom-top,0,0,OCR.width,OCR.height);
- const {data}=await ocrWorker.recognize(OCR);
- let hits=[];for(const w of (data.words||[])){if(w.text.replace(/\D/g,'')!=='20')continue;const bb=w.bbox||{};const cx=left+((bb.x0+bb.x1)/2)/scale,cy=top+((bb.y0+bb.y1)/2)/scale;const angle=Math.atan2((cy-b.cy)/b.ry,(cx-b.cx)/b.rx);if(Math.abs(angle+Math.PI/2)>.39)continue;hits.push({angle,conf:Number(w.confidence)||0})}
- hits.sort((a,b)=>b.conf-a.conf);if(!hits.length)throw Error('Cannot read board number 20; improve lighting / show the number ring');
+ oc.drawImage(work,left,top,right-left,bottom-top,0,0,OCR.width,OCR.height);
+ const result=await ocrWorker.recognize(OCR);
+ const data=result.data||{};
+ let hits=[];
+ for(const w of (data.words||[])){
+  const digits=String(w.text||'').replace(/\D/g,'');
+  if(digits!=='20')continue;
+  const bb=w.bbox||{};
+  if(![bb.x0,bb.x1,bb.y0,bb.y1].every(Number.isFinite))continue;
+  const x=left+(bb.x0+bb.x1)/(2*scale),y=top+(bb.y0+bb.y1)/(2*scale);
+  const angle=Math.atan2((y-b.cy)/b.ry,(x-b.cx)/b.rx);
+  if(Math.abs(angle+Math.PI/2)>.45)continue;
+  hits.push({angle,conf:Number(w.confidence)||0});
+ }
+ hits.sort((a,b)=>b.conf-a.conf);
+ if(!hits.length)throw Error('Number 20 not readable. Show the entire number ring with good lighting');
  return hits[0].angle;
 }
 function inside(x,y,r=1.03){if(!board)return false;return Math.hypot((x-board.cx)/board.rx,(y-board.cy)/board.ry)<=r}
@@ -110,12 +125,70 @@ function monitor(f,t){if(!board||!empty||!reference)return;
  debug(`Candidate ${candidate.n}/${CFG.confirmFrames} · change ${vsReference.ratio.toFixed(4)}`);
  if(candidate.n>=CFG.confirmFrames)accept(candidate,f,t);
 }
-function geometryStep(f,t){if(t-calibrationAt<450)return;calibrationAt=t;const b=boardEstimate(f);if(!b){calibrationSamples=[];status('FINDING BOARD','Show entire board, including number ring','yellow');return}if(calibrationSamples.length&&!closeBoard(b,calibrationSamples[calibrationSamples.length-1],12)){calibrationSamples=[];return}calibrationSamples.push(b);if(calibrationSamples.length<7){status('VERIFYING RINGS',`Stable frames ${calibrationSamples.length}/7`,'yellow');return}board=averageBoard(calibrationSamples.slice(-7));calibrationSamples=[];mode='orientation';status('READING NUMBER 20','Automatically identifying sector orientation','yellow');tryOCR(f,board)}
-async function tryOCR(f,b){if(ocrPending)return;ocrPending=true;const id=runId;try{const a=await readTwenty(f,b);if(id!==runId||mode!=='orientation')return;board.angle20=a;mode='baseline';stableCount=0;quiet=0;readyAt=NOW();orientationError='';status('SECTORS VERIFIED','Checking empty-board stability','green');debug(`20 angle ${Math.round(a*180/Math.PI)}° · rings ${Math.round(b.support*100)}%`)}catch(e){if(id!==runId)return;orientationError=e.message||String(e);mode='calibrating';calibrationSamples=[];calibrationAt=NOW()+800;status('ORIENTATION NOT VERIFIED',orientationError,'yellow');debug('Scoring locked until 20 is identified')}finally{ocrPending=false}}
+function geometryStep(f,t){
+ if(t-calibrationAt<450)return;
+ calibrationAt=t;
+ const b=boardEstimate(f);
+ if(!b){calibrationSamples=[];status('FINDING BOARD','Show entire board and number ring','yellow');return}
+ if(calibrationSamples.length&&!closeBoard(b,calibrationSamples[calibrationSamples.length-1],12)){
+  calibrationSamples=[];status('CAMERA STABILIZING','Hold phone steady','yellow');return;
+ }
+ calibrationSamples.push(b);
+ if(calibrationSamples.length<7){status('VERIFYING RINGS',`Stable frames ${calibrationSamples.length}/7`,'yellow');return}
+ board=averageBoard(calibrationSamples.slice(-7));
+ calibrationSamples=[];
+ mode='orientation';
+ ocrRetryAt=t;
+ ocrAttempts=0;
+ status('RINGS VERIFIED','Reading board number 20 automatically','yellow');
+ debug('Ring verification complete. Checking sector orientation...');
+}
+function orientationStep(f,t){
+ if(ocrPending){
+  const secs=Math.max(0,Math.floor((t-ocrStarted)/1000));
+  if(secs>12&&t-ocrReportAt>1500){
+   ocrReportAt=t;
+   status('NUMBER READER LOADING',`OCR running ${secs}s. Internet required. Do not throw yet.`,'yellow');
+  }
+  return;
+ }
+ if(t<ocrRetryAt)return;
+ tryOCR(f,board);
+}
+async function tryOCR(f,b){
+ if(ocrPending)return;
+ ocrPending=true;
+ ocrAttempts++;
+ ocrStarted=NOW();
+ ocrReportAt=0;
+ const id=runId;
+ status('READING NUMBER 20',`Automatic sector check · attempt ${ocrAttempts}`,'yellow');
+ try{
+  const a=await Promise.race([readTwenty(f,b),new Promise((_,reject)=>setTimeout(()=>reject(Error('Number reader timed out after 18 seconds')),18000))]);
+  if(id!==runId||mode!=='orientation')return;
+  board.angle20=a;
+  mode='baseline';stableCount=0;quiet=0;previous=null;readyAt=NOW();orientationError='';
+  status('SECTORS VERIFIED','Checking empty-board stability','green');
+  debug(`Number 20 verified · angle ${Math.round(a*180/Math.PI)}° · rings ${Math.round(b.support*100)}%`);
+ }catch(e){
+  if(id!==runId||mode!=='orientation')return;
+  orientationError=e.message||String(e);
+  // Preserve confirmed ring geometry. Retry only OCR; do not loop through seven frames.
+  if(ocrAttempts>=3){
+   mode='orientation_failed';
+   status('CALIBRATION BLOCKED','Number 20 could not be verified. Show the complete number ring and restart camera.','red');
+   debug('Rings verified, sector orientation unverified. No score will be guessed. '+orientationError);
+  }else{
+   ocrRetryAt=NOW()+4500;
+   status('NUMBER 20 NOT VERIFIED',orientationError+' · Retrying automatically','yellow');
+   debug(`Rings verified. OCR attempt ${ocrAttempts}/3 failed. No scoring until verified.`);
+  }
+ }finally{ocrPending=false}
+}
 function baselineStep(f,t){const d=previous?diff(f,previous,55):{ratio:0};previous=f;if(d.ratio<.005)stableCount++;else stableCount=0;if(stableCount<CFG.stableFrames){status('EMPTY BOARD CHECK',`Hold board empty and stable ${stableCount}/${CFG.stableFrames}`,'yellow');return}empty=f;reference=f;previous=f;darts=[];hud();lastDartAt=t;mode='monitoring';status('LIVE AUTO-SCORING','Board calibrated · Ready for dart 1','green')}
 function drawOverlay(){if(!board)return;ctx.save();ctx.strokeStyle=mode==='monitoring'?'#34e8a4':'#ffd173';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(board.cx,board.cy,board.rx,board.ry,0,0,Math.PI*2);ctx.stroke();if(board.angle20!==undefined&&board.angle20!==null){const x=board.cx+Math.cos(board.angle20)*board.rx,y=board.cy+Math.sin(board.angle20)*board.ry;ctx.beginPath();ctx.moveTo(board.cx,board.cy);ctx.lineTo(x,y);ctx.stroke()}for(const d of darts){ctx.beginPath();ctx.arc(d.x,d.y,9,0,Math.PI*2);ctx.strokeStyle='#34e8a4';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#34e8a4';ctx.font='bold 14px Arial';ctx.fillText(d.label,d.x+11,d.y-9)}ctx.restore()}
-function loop(t,id){if(id!==runId||!stream)return;if(drawCamera()){const sw=$('stage').clientWidth,sh=$('stage').clientHeight;if(canvas.width!==sw||canvas.height!==sh){canvas.width=sw;canvas.height=sh}ctx.drawImage(work,0,0,sw,sh);ctx.save();ctx.scale(sw/W,sh/H);drawOverlay();ctx.restore();if(t-frameLast>CFG.interval){frameLast=t;const f=grab();if(mode==='calibrating')geometryStep(f,t);else if(mode==='baseline')baselineStep(f,t);else if(mode==='monitoring')monitor(f,t)}}requestAnimationFrame(t=>loop(t,id))}
-$('zoom').addEventListener('input',e=>{zoom=Number(e.target.value);$('zoomNum').textContent=zoom.toFixed(2)+'×';if(mode!=='idle'&&mode!=='error'){board=null;calibrationSamples=[];mode='calibrating';calibrationAt=NOW();clearVisit();status('AUTO RECALIBRATING','Zoom changed · Show complete board','yellow')}});
+function loop(t,id){if(id!==runId||!stream)return;if(drawCamera()){const sw=$('stage').clientWidth,sh=$('stage').clientHeight;if(canvas.width!==sw||canvas.height!==sh){canvas.width=sw;canvas.height=sh}ctx.drawImage(work,0,0,sw,sh);ctx.save();ctx.scale(sw/W,sh/H);drawOverlay();ctx.restore();if(t-frameLast>CFG.interval){frameLast=t;const f=grab();if(mode==='calibrating')geometryStep(f,t);else if(mode==='orientation')orientationStep(f,t);else if(mode==='baseline')baselineStep(f,t);else if(mode==='monitoring')monitor(f,t)}}requestAnimationFrame(t=>loop(t,id))}
+$('zoom').addEventListener('input',e=>{zoom=Number(e.target.value);$('zoomNum').textContent=zoom.toFixed(2)+'×';if(mode!=='idle'&&mode!=='error'){board=null;calibrationSamples=[];mode='calibrating';calibrationAt=NOW();ocrRetryAt=0;ocrAttempts=0;clearVisit();status('AUTO RECALIBRATING','Zoom changed · Show complete board','yellow')}});
 $('mainButton').addEventListener('click',start);
 $('next').addEventListener('click',()=>{if(mode!=='monitoring')return;clearVisit(grab());status('NEW VISIT','Manual reset · Board must be empty','yellow')});
 for(let i=0;i<3;i++)$('dart'+i).addEventListener('click',()=>{if(!darts[i])return;editIndex=i;$('edit').style.display='flex';$('editScore').value=darts[i].score});
