@@ -1,1 +1,223 @@
 
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#020712">
+<title>DARTIQ | Auto-Scoring Vision V28</title>
+<style>
+:root{color-scheme:dark;--bg:#020712;--blue:#36b9ff;--green:#34e8a4;--red:#ff6677;--yellow:#ffd173;--muted:#91a9c5}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:#fff;font:14px system-ui,Arial,sans-serif}
+button,input{font:inherit}button{border:1px solid #315b85;border-radius:10px;background:#10243f;color:white;padding:10px;font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.45}#app{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}header{height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between}header b{font-size:23px;letter-spacing:2px;color:var(--blue);text-shadow:0 0 15px #36b9ff55}header small{font-size:10px;text-align:right;color:var(--muted)}
+#stage{min-height:0;flex:1;position:relative;background:black;border:1px solid #315b85;border-radius:13px;overflow:hidden}#video{display:none}#screen{width:100%;height:100%;display:block;touch-action:none}
+#top{position:absolute;inset:8px 8px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:7px;pointer-events:none}.pill{padding:7px 9px;border-radius:9px;background:#03101eec;border:1px solid #2b5b79;font-size:11px;font-weight:800}#statusDot{display:inline-block;width:8px;height:8px;border-radius:100%;background:var(--yellow);margin-right:5px}
+#hint{position:absolute;bottom:8px;left:8px;right:8px;border:1px solid #315b85;border-radius:9px;background:#03101ee8;text-align:center;padding:9px;font-size:11px;font-weight:700}#controls{flex-shrink:0;padding:7px 0 4px}#row{display:flex;gap:8px;align-items:center;margin-bottom:7px;font-size:11px;color:var(--muted)}#zoom{flex:1;accent-color:var(--blue)}#zoomNum{color:white;min-width:42px}#scores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#scores>div{text-align:center;background:#0b1c2f;border:1px solid #214668;border-radius:9px;padding:8px 2px}#scores small{display:block;color:var(--muted);font-size:10px;margin-bottom:3px}#scores strong{display:block;color:var(--blue);font-size:24px}
+#chips{display:flex;gap:6px;justify-content:center;margin:6px 0}#chips button{font-size:12px;padding:7px 8px;min-width:28%;border-color:#295071}#chips button.active{border-color:var(--green);color:var(--green)}#actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}#actions button{font-size:11px;padding:8px 5px}#mainButton{background:#087aca;border-color:#1b9cea;color:#fff}
+#edit{display:none;align-items:center;gap:6px;margin-top:6px}#edit input{background:#132843;color:#fff;border:1px solid var(--blue);border-radius:8px;min-width:0;width:100%;padding:10px}#edit button{padding:9px}#manual{display:none;align-items:center;gap:6px;margin-top:7px}#manual input{width:100%;min-width:0;background:#112942;color:#fff;border:1px solid #337db1;border-radius:9px;padding:10px;font-size:16px;text-transform:uppercase}#manual button{flex:0 0 auto;background:#0d79c7}#manualHelp{display:none;color:#ffd173;font-size:10px;text-align:center;padding-top:5px}#debug{font-size:10px;color:#99aec7;padding-top:5px;text-align:center;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<!-- One HTML file in the repository. OCR runs locally on-device after its script/model downloads. -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+</head>
+<body>
+<div id="app">
+<header><b>DARTIQ</b><small>AUTO-SCORING<br>VISION V28 · LAUNCH SAFETY</small></header>
+<div id="stage"><video id="video" autoplay muted playsinline></video><canvas id="screen"></canvas><div id="top"><div class="pill"><span id="statusDot"></span><span id="state">STARTING CAMERA</span></div><div class="pill" id="visit">0 / 3</div></div><div id="hint">Allow access to the rear camera</div></div>
+<div id="controls"><div id="row"><span>ZOOM</span><input id="zoom" type="range" min="1" max="2.5" step="0.05" value="1.15"><strong id="zoomNum">1.15×</strong></div><div id="scores"><div><small>LAST DART</small><strong id="last">0</strong></div><div><small>VISIT TOTAL</small><strong id="total">0</strong></div><div><small>DARTS</small><strong id="count">0/3</strong></div></div><div id="chips"><button id="dart0">D1 · —</button><button id="dart1">D2 · —</button><button id="dart2">D3 · —</button></div><div id="actions"><button id="mainButton">RESTART CAMERA</button><button id="next">NEW VISIT / CLEAR DARTS</button></div><div id="edit"><input id="editScore" type="number" min="0" max="60" inputmode="numeric" placeholder="Correct dart score"><button id="save">SAVE</button><button id="cancel">✕</button></div><div id="manual"><input id="manualInput" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="S20, T5, D16, 25, BULL, MISS"><button id="addDart">ADD DART</button></div><div id="manualHelp">SAFE MODE: enter each dart manually. Automatic recognition is not verified.</div><div id="debug">Automatic number recognition must verify sector orientation before scoring.</div></div>
+</div>
+<script>
+'use strict';
+(() => {
+const $=id=>document.getElementById(id);
+const video=$('video'),canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false});
+const W=540,H=720,work=document.createElement('canvas'),wc=work.getContext('2d',{willReadFrequently:true});work.width=W;work.height=H;
+const OCR=document.createElement('canvas'),oc=OCR.getContext('2d',{willReadFrequently:true});
+const SECTORS=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const CFG={interval:190,stableFrames:9,minimumDartLength:15,confirmFrames:4,minQuiet:5,resetFrames:8,threshold:44};
+let stream=null,runId=0,mode='idle',zoom=1.15,board=null,calibrationSamples=[],ocrWorker=null,ocrPending=false,lastOCR=0;
+let empty=null,reference=null,previous=null,occupied=null,darts=[],candidate=null,frameLast=0,lastDartAt=0;
+let quiet=0,motionSeen=false,motionAt=0,stableCount=0,emptyCount=0,editIndex=-1,realignment=0,lastBoardCheck=0,readyAt=0;
+let lastCandidate=null,calibrationAt=0,orientationError='',latestStats='';
+let ocrAttempts=0,ocrStarted=0,ocrRetryAt=0,ocrReportAt=0;
+let lastCalibrationFailure='';
+let cameraStartedAt=0,orientationDeadline=0,geometryDeadline=0,ocrTimedOut=false;
+function showManual(reason){mode='manual';ocrPending=false;candidate=null;board=null;calibrationSamples=[];$('manual').style.display='flex';$('manualHelp').style.display='block';$('mainButton').textContent='RETRY AUTO CALIBRATION';status('MANUAL SCORING READY',reason+' · Auto-scoring disabled','yellow');debug('Camera remains open. Manual entries are used until verified calibration succeeds.')}
+function hideManual(){$('manual').style.display='none';$('manualHelp').style.display='none';$('mainButton').textContent='RESTART CAMERA';}
+const NOW=()=>performance.now();
+function status(s,t,level='blue'){ $('state').textContent=s;$('hint').textContent=t;$('statusDot').style.background=level==='green'?'#34e8a4':level==='red'?'#ff6677':level==='yellow'?'#ffd173':'#36b9ff'; }
+function debug(s){$('debug').textContent=s;}
+function hud(){const total=darts.reduce((a,d)=>a+d.score,0);$('count').textContent=darts.length+'/3';$('visit').textContent=darts.length+' / 3';$('last').textContent=darts.length?darts[darts.length-1].score:0;$('total').textContent=total;for(let i=0;i<3;i++){let b=$('dart'+i),d=darts[i];b.textContent=d?`D${i+1} · ${d.label} ✎`:`D${i+1} · —`;b.classList.toggle('active',!!d)}}
+function clearVisit(frame){darts=[];candidate=null;motionSeen=false;quiet=0;stableCount=0;emptyCount=0;occupied=null;lastDartAt=NOW();if(frame){empty=frame;reference=frame;previous=frame;}hud();if(mode==='monitoring')status('READY FOR DART 1','Board cleared · New visit','green')}
+function stop(){runId++;if(stream)stream.getTracks().forEach(x=>x.stop());stream=null;video.srcObject=null;mode='idle';board=null;empty=null;reference=null;previous=null;ocrPending=false;calibrationSamples=[];darts=[];hud();}
+async function start(){stop();hideManual();const id=runId;status('STARTING CAMERA','Requesting rear camera permission','yellow');try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera requires HTTPS and a supported browser');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}});if(id!==runId)return;video.srcObject=stream;await video.play();if(id!==runId)return;mode='calibrating';calibrationAt=NOW();geometryDeadline=NOW()+14000;cameraStartedAt=NOW();ocrAttempts=0;ocrRetryAt=0;ocrStarted=0;status('AUTO CALIBRATION','Keep the entire board and number ring visible','yellow');requestAnimationFrame(t=>loop(t,id));}catch(e){if(id!==runId)return;mode='error';status('CAMERA ERROR',e.message||'Camera unavailable','red');debug('Tap RETRY after granting permission')}}
+function drawCamera(){if(!video.videoWidth)return false;const vw=video.videoWidth,vh=video.videoHeight,a=W/H;let sw,sh;if(vw/vh>a){sh=vh/zoom;sw=sh*a}else{sw=vw/zoom;sh=sw/a}wc.drawImage(video,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);return true}
+function grab(){return wc.getImageData(0,0,W,H)}
+function ringColor(d,p){const r=d[p],g=d[p+1],b=d[p+2];return (r>72&&r>g*1.35&&r>b*1.28)||(g>64&&g>r*1.25&&g>b*1.08)}
+function percentile(a,q){const s=a.sort((x,y)=>x-y);return s[Math.max(0,Math.min(s.length-1,Math.floor(q*(s.length-1))))]}
+function boardEstimate(frame){const d=frame.data,xs=[],ys=[];for(let y=18;y<H-18;y+=3)for(let x=18;x<W-18;x+=3){const p=(y*W+x)*4;if(ringColor(d,p)){xs.push(x);ys.push(y)}}if(xs.length<160)return null;let x0=percentile(xs,.018),x1=percentile(xs,.982),y0=percentile(ys,.018),y1=percentile(ys,.982);let cx=(x0+x1)/2,cy=(y0+y1)/2,rx=(x1-x0)/2,ry=(y1-y0)/2;if(rx<85||ry<105||rx>W*.495||ry>H*.495)return null;
+ // Validate colors on both thin scoring rings, instead of trusting unrelated red/green objects.
+ let outer=0,inner=0;for(let j=0;j<180;j++){let a=j*2*Math.PI/180;for(let [fac,kind] of [[.98,0],[.606,1]]){let hit=false;for(let v=-.04;v<=.04;v+=.02){const x=Math.round(cx+Math.cos(a)*rx*(fac+v)),y=Math.round(cy+Math.sin(a)*ry*(fac+v));if(x<1||y<1||x>=W-1||y>=H-1)continue;if(ringColor(d,(y*W+x)*4)){hit=true;break}}if(hit){if(kind===0)outer++;else inner++}}}
+ if(outer/180<.25||inner/180<.20)return null;return {cx,cy,rx,ry,support:(outer+inner)/360,angle20:null};}
+function closeBoard(a,b,t){return !!(a&&b&&Math.max(Math.abs(a.cx-b.cx),Math.abs(a.cy-b.cy),Math.abs(a.rx-b.rx),Math.abs(a.ry-b.ry))<t)}
+function averageBoard(arr){return ['cx','cy','rx','ry','support'].reduce((o,k)=>(o[k]=arr.reduce((s,p)=>s+p[k],0)/arr.length,o),{})}
+async function readTwenty(frame,b){
+ // Read a printed 20 at the TOP number ring. Never assume that the frame's top is sector 20.
+ if(!window.Tesseract)throw Error('Number reader unavailable: internet connection required');
+ if(!ocrWorker)ocrWorker=await window.Tesseract.createWorker('eng',1,{logger:()=>{}});
+ await ocrWorker.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'11'});
+ // The number ring can be outside the color-estimated double ring. Use a generous crop.
+ const left=Math.round(Math.max(0,b.cx-b.rx*.66)),right=Math.round(Math.min(W,b.cx+b.rx*.66));
+ const top=Math.round(Math.max(0,b.cy-b.ry*1.52)),bottom=Math.round(Math.min(H,b.cy-b.ry*.95));
+ if(right-left<60||bottom-top<30)throw Error('Number 20 cropped: move phone farther from board');
+ const scale=3;OCR.width=(right-left)*scale;OCR.height=(bottom-top)*scale;
+ oc.drawImage(work,left,top,right-left,bottom-top,0,0,OCR.width,OCR.height);
+ const result=await ocrWorker.recognize(OCR);
+ const data=result.data||{};
+ let hits=[];
+ for(const w of (data.words||[])){
+  const digits=String(w.text||'').replace(/\D/g,'');
+  if(digits!=='20')continue;
+  const bb=w.bbox||{};
+  if(![bb.x0,bb.x1,bb.y0,bb.y1].every(Number.isFinite))continue;
+  const x=left+(bb.x0+bb.x1)/(2*scale),y=top+(bb.y0+bb.y1)/(2*scale);
+  const angle=Math.atan2((y-b.cy)/b.ry,(x-b.cx)/b.rx);
+  if(Math.abs(angle+Math.PI/2)>.45)continue;
+  hits.push({angle,conf:Number(w.confidence)||0});
+ }
+ hits.sort((a,b)=>b.conf-a.conf);
+ if(!hits.length)throw Error('Number 20 not readable. Show the entire number ring with good lighting');
+ return hits[0].angle;
+}
+function inside(x,y,r=1.03){if(!board)return false;return Math.hypot((x-board.cx)/board.rx,(y-board.cy)/board.ry)<=r}
+function changed(a,b,p){const d=a.data,e=b.data;return Math.max(Math.abs(d[p]-e[p]),Math.abs(d[p+1]-e[p+1]),Math.abs(d[p+2]-e[p+2]))}
+function diff(a,b,threshold=CFG.threshold,restrict=true){const mask=new Uint8Array(W*H);let count=0,pixels=0;for(let y=10;y<H-10;y+=1)for(let x=10;x<W-10;x+=1){if(restrict&&!inside(x,y))continue;const q=y*W+x,p=q*4;pixels++;if(changed(a,b,p)>threshold){mask[q]=1;count++}}return {mask,ratio:pixels?count/pixels:0,count,pixels}}
+function clusters(mask){const seen=new Uint8Array(W*H),stack=[],out=[];for(let y=12;y<H-12;y+=2)for(let x=12;x<W-12;x+=2){const n=y*W+x;if(!mask[n]||seen[n])continue;stack.length=0;stack.push(n);seen[n]=1;let pts=[];while(stack.length){let k=stack.pop(),px=k%W,py=(k/W)|0;pts.push({x:px,y:py});for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){let xx=px+dx,yy=py+dy;if(xx<1||yy<1||xx>=W-1||yy>=H-1)continue;let q=yy*W+xx;if(mask[q]&&!seen[q]){seen[q]=1;stack.push(q)}}}if(pts.length>20)out.push(pts)}return out.sort((a,b)=>b.length-a.length).slice(0,18)}
+function findDart(mask){let possibles=[];for(const p of clusters(mask)){let sx=0,sy=0;for(const v of p){sx+=v.x;sy+=v.y}const mx=sx/p.length,my=sy/p.length;let xx=0,xy=0,yy=0;for(const v of p){let dx=v.x-mx,dy=v.y-my;xx+=dx*dx;xy+=dx*dy;yy+=dy*dy}const a=.5*Math.atan2(2*xy,xx-yy),ux=Math.cos(a),uy=Math.sin(a);let lo=1e9,hi=-1e9;for(const v of p){const t=(v.x-mx)*ux+(v.y-my)*uy;lo=Math.min(lo,t);hi=Math.max(hi,t)}const length=hi-lo;if(length<CFG.minimumDartLength||length>230)continue;
+ const endpoints=[{x:mx+ux*lo,y:my+uy*lo},{x:mx+ux*hi,y:my+uy*hi}];endpoints.sort((a,b)=>Math.hypot((a.x-board.cx)/board.rx,(a.y-board.cy)/board.ry)-Math.hypot((b.x-board.cx)/board.rx,(b.y-board.cy)/board.ry));const tip=endpoints[0];if(!inside(tip.x,tip.y,1.015))continue;if(darts.some(d=>Math.hypot(d.x-tip.x,d.y-tip.y)<7))continue;
+ const aspect=length/Math.max(1,p.length/length);if(aspect<1.6)continue;possibles.push({...tip,length,aspect,rank:length*Math.min(aspect,6)})}
+ possibles.sort((a,b)=>b.rank-a.rank);return possibles[0]||null}
+function score(x,y){const nx=(x-board.cx)/board.rx,ny=(y-board.cy)/board.ry,r=Math.hypot(nx,ny);if(r>1.024)return {score:0,label:'MISS'};if(r<=6.35/170)return {score:50,label:'BULL'};if(r<=15.9/170)return {score:25,label:'25'};const a=Math.atan2(ny,nx),delta=((a-board.angle20+Math.PI*2)%(Math.PI*2)),index=Math.floor((delta+Math.PI/20)/(Math.PI/10))%20,value=SECTORS[index];if(r>=162/170)return {score:value*2,label:'D'+value};if(r>=99/170&&r<=107/170)return {score:value*3,label:'T'+value};return {score:value,label:'S'+value}}
+function accept(p,f,t){const value=score(p.x,p.y);darts.push({...p,...value});reference=f;previous=f;lastDartAt=t;motionSeen=false;stableCount=0;quiet=0;candidate=null;hud();if(darts.length===3){occupied=f;emptyCount=0;status('VISIT COMPLETE','Remove all three darts to start next visit','green')}else status(`DART ${darts.length} LOCKED`,`${value.label} · Ready for dart ${darts.length+1}`,'green')}
+function noteMotion(t){motionSeen=true;motionAt=t;stableCount=0;candidate=null;quiet=0;}
+function monitor(f,t){if(!board||!empty||!reference)return;
+ // Track genuine board movement without invalidating the entire visit on small color fluctuations.
+ if(t-lastBoardCheck>3500){lastBoardCheck=t;const d=boardEstimate(f);if(d&&!closeBoard(d,board,24)){realignment++;if(realignment>=3){status('CAMERA SHIFT','Board shifted · Recalibrating automatically','yellow');mode='calibrating';board=null;calibrationSamples=[];calibrationAt=t;clearVisit();return}}else realignment=0;}
+ const frameMotion=previous?diff(f,previous,62).ratio:0;previous=f;
+ if(darts.length===3){
+  // Compare whole-board similarity to empty and occupied references; do NOT test only the detected tips.
+  const a=diff(f,empty,48),b=diff(f,occupied||reference,48),occupiedDifference=diff(occupied||reference,empty,48).ratio;
+  if(occupiedDifference>.0007&&a.ratio<occupiedDifference*.53&&a.ratio<b.ratio*.70&&frameMotion<.009){emptyCount++}else emptyCount=Math.max(0,emptyCount-1);
+  debug(`Remove check ${emptyCount}/${CFG.resetFrames} · empty ${a.ratio.toFixed(4)} · occupied ${occupiedDifference.toFixed(4)}`);
+  if(emptyCount>=CFG.resetFrames)clearVisit(f);return;
+ }
+ if(t-lastDartAt<850)return;
+ const vsReference=diff(f,reference,CFG.threshold);
+ if(frameMotion>.009){noteMotion(t);return;}
+ if(vsReference.ratio<.0012){motionSeen=false;stableCount=0;candidate=null;quiet++;return;}
+ if(vsReference.ratio>.13){noteMotion(t);return;}
+ if(!motionSeen){ // Must observe the arrival, not a lingering changed frame or exposure shift.
+  if(frameMotion>.0015){noteMotion(t);}return;
+ }
+ if(t-motionAt<300)return;
+ if(frameMotion>.008){stableCount=0;return;}
+ stableCount++;
+ if(stableCount<CFG.minQuiet)return;
+ const target=findDart(vsReference.mask);
+ if(!target){if(t-motionAt>3600){motionSeen=false;stableCount=0}return;}
+ if(candidate&&Math.hypot(candidate.x-target.x,candidate.y-target.y)<10){candidate.n++;candidate.x=.7*candidate.x+.3*target.x;candidate.y=.7*candidate.y+.3*target.y;}else candidate={...target,n:1};
+ debug(`Candidate ${candidate.n}/${CFG.confirmFrames} · change ${vsReference.ratio.toFixed(4)}`);
+ if(candidate.n>=CFG.confirmFrames)accept(candidate,f,t);
+}
+function geometryStep(f,t){
+ if(t>geometryDeadline){showManual('Board geometry not verified');return;}
+ if(t-calibrationAt<450)return;
+ calibrationAt=t;
+ const b=boardEstimate(f);
+ if(!b){calibrationSamples=[];status('FINDING BOARD','Show entire board and number ring','yellow');return}
+ if(calibrationSamples.length&&!closeBoard(b,calibrationSamples[calibrationSamples.length-1],12)){
+  calibrationSamples=[];status('CAMERA STABILIZING','Hold phone steady','yellow');return;
+ }
+ calibrationSamples.push(b);
+ if(calibrationSamples.length<7){status('VERIFYING RINGS',`Stable frames ${calibrationSamples.length}/7`,'yellow');return}
+ board=averageBoard(calibrationSamples.slice(-7));
+ calibrationSamples=[];
+ mode='orientation';orientationDeadline=NOW()+13000;
+ ocrRetryAt=t;
+ ocrAttempts=0;
+ status('RINGS VERIFIED','Reading board number 20 automatically','yellow');
+ debug('Ring verification complete. Checking sector orientation...');
+}
+function orientationStep(f,t){
+ if(t>orientationDeadline){showManual('Automatic number recognition timed out');return;}
+ if(ocrPending){
+  const secs=Math.max(0,Math.floor((t-ocrStarted)/1000));
+  if(secs>12&&t-ocrReportAt>1500){
+   ocrReportAt=t;
+   status('NUMBER READER LOADING',`OCR running ${secs}s. Internet required. Do not throw yet.`,'yellow');
+  }
+  return;
+ }
+ if(t<ocrRetryAt)return;
+ tryOCR(f,board);
+}
+async function tryOCR(f,b){
+ if(ocrPending)return;
+ ocrPending=true;
+ ocrAttempts++;
+ ocrStarted=NOW();
+ ocrReportAt=0;
+ const id=runId;
+ status('READING NUMBER 20',`Automatic sector check · attempt ${ocrAttempts}`,'yellow');
+ try{
+  const a=await Promise.race([readTwenty(f,b),new Promise((_,reject)=>setTimeout(()=>reject(Error('Number reader timed out after 9 seconds')),9000))]);
+  if(id!==runId||mode!=='orientation')return;
+  board.angle20=a;
+  hideManual();mode='baseline';stableCount=0;quiet=0;previous=null;readyAt=NOW();orientationError='';
+  status('SECTORS VERIFIED','Checking empty-board stability','green');
+  debug(`Number 20 verified · angle ${Math.round(a*180/Math.PI)}° · rings ${Math.round(b.support*100)}%`);
+ }catch(e){
+  if(id!==runId||mode!=='orientation')return;
+  orientationError=e.message||String(e);
+  // Preserve confirmed ring geometry. Retry only OCR; do not loop through seven frames.
+  showManual('Sector orientation not verified');
+ }finally{ocrPending=false}
+}
+function baselineStep(f,t){const d=previous?diff(f,previous,55):{ratio:0};previous=f;if(d.ratio<.005)stableCount++;else stableCount=0;if(stableCount<CFG.stableFrames){status('EMPTY BOARD CHECK',`Hold board empty and stable ${stableCount}/${CFG.stableFrames}`,'yellow');return}empty=f;reference=f;previous=f;darts=[];hud();lastDartAt=t;mode='monitoring';status('LIVE AUTO-SCORING','Board calibrated · Ready for dart 1','green')}
+function drawOverlay(){if(!board)return;ctx.save();ctx.strokeStyle=mode==='monitoring'?'#34e8a4':'#ffd173';ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(board.cx,board.cy,board.rx,board.ry,0,0,Math.PI*2);ctx.stroke();if(board.angle20!==undefined&&board.angle20!==null){const x=board.cx+Math.cos(board.angle20)*board.rx,y=board.cy+Math.sin(board.angle20)*board.ry;ctx.beginPath();ctx.moveTo(board.cx,board.cy);ctx.lineTo(x,y);ctx.stroke()}for(const d of darts){ctx.beginPath();ctx.arc(d.x,d.y,9,0,Math.PI*2);ctx.strokeStyle='#34e8a4';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#34e8a4';ctx.font='bold 14px Arial';ctx.fillText(d.label,d.x+11,d.y-9)}ctx.restore()}
+function loop(t,id){if(id!==runId||!stream)return;if(drawCamera()){const sw=$('stage').clientWidth,sh=$('stage').clientHeight;if(canvas.width!==sw||canvas.height!==sh){canvas.width=sw;canvas.height=sh}ctx.drawImage(work,0,0,sw,sh);ctx.save();ctx.scale(sw/W,sh/H);drawOverlay();ctx.restore();if(t-frameLast>CFG.interval){frameLast=t;const f=grab();if(mode==='calibrating')geometryStep(f,t);else if(mode==='orientation')orientationStep(f,t);else if(mode==='baseline')baselineStep(f,t);else if(mode==='monitoring')monitor(f,t)}}requestAnimationFrame(t=>loop(t,id))}
+
+function parseManual(value){
+ const v=String(value||'').trim().toUpperCase().replace(/\s+/g,'');
+ if(v==='MISS'||v==='M'||v==='0')return {score:0,label:'MISS'};
+ if(v==='BULL'||v==='DB'||v==='50')return {score:50,label:'BULL'};
+ if(v==='25'||v==='SB')return {score:25,label:'25'};
+ const m=/^([STD])([1-9]|1[0-9]|20)$/.exec(v);
+ if(m){const n=Number(m[2]),mul=m[1]==='T'?3:m[1]==='D'?2:1;return {score:n*mul,label:m[1]+n};}
+ return null;
+}
+function addManual(){
+ if(mode!=='manual')return;
+ if(darts.length===3){status('VISIT COMPLETE','Tap NEW VISIT after removing your darts','yellow');return;}
+ const val=parseManual($('manualInput').value);
+ if(!val){status('INVALID DART','Enter S20, T5, D16, 25, BULL, or MISS','red');return;}
+ darts.push(val);hud();$('manualInput').value='';$('manualInput').focus();
+ if(darts.length===3)status('VISIT COMPLETE','Remove darts, then tap NEW VISIT','yellow');
+ else status('DART '+darts.length+' SAVED',val.label+' · Enter dart '+(darts.length+1),'yellow');
+}
+$('addDart').addEventListener('click',addManual);
+$('manualInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addManual();}});
+
+$('zoom').addEventListener('input',e=>{zoom=Number(e.target.value);$('zoomNum').textContent=zoom.toFixed(2)+'×';if(mode==='manual'){return;}if(mode!=='idle'&&mode!=='error'){geometryDeadline=NOW()+14000;board=null;calibrationSamples=[];mode='calibrating';calibrationAt=NOW();ocrRetryAt=0;ocrAttempts=0;clearVisit();status('AUTO RECALIBRATING','Zoom changed · Show complete board','yellow')}});
+$('mainButton').addEventListener('click',start);
+$('next').addEventListener('click',()=>{if(mode!=='monitoring'&&mode!=='manual')return;clearVisit(grab());status('NEW VISIT','Ready for next three darts',mode==='manual'?'yellow':'green')});
+for(let i=0;i<3;i++)$('dart'+i).addEventListener('click',()=>{if(!darts[i])return;editIndex=i;$('edit').style.display='flex';$('editScore').value=darts[i].score});
+$('save').addEventListener('click',()=>{const v=Number($('editScore').value);if(editIndex<0||!darts[editIndex]||!Number.isInteger(v)||v<0||v>60)return;darts[editIndex].score=v;darts[editIndex].label=String(v);$('edit').style.display='none';editIndex=-1;hud();status('SCORE CORRECTED','Dart saved · Other darts remain locked','green')});
+$('cancel').addEventListener('click',()=>{$('edit').style.display='none';editIndex=-1});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='monitoring'){previous=null;motionSeen=false}});
+window.addEventListener('pagehide',stop);
+hud();start();
+})();
+</script>
+</body>
+</html>
