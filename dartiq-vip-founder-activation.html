@@ -13,6 +13,7 @@
 <ul><li>VIP Founder annual membership</li><li>Personalized AI darts coaching</li><li>Match performance insights and training</li></ul>
 <div id="loginPanel"><form id="loginForm"><label for="email">Your verified VIP email</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"><label for="password">Your DARTIQ password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password"><button type="submit" id="activate">Sign in &amp; start my 7-day free trial</button></form></div>
 <div id="newPasswordPanel" class="hidden"><p class="muted">Your secure VIP invitation is ready. Choose a password for your DARTIQ account.</p><form id="passwordForm"><label for="newPassword">Create password (minimum 12 characters)</label><input id="newPassword" type="password" minlength="12" autocomplete="new-password" required><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" minlength="12" autocomplete="new-password" required><button type="submit" id="savePassword">Save my DARTIQ password</button></form></div>
+<div id="membershipPanel" class="success hidden"><h2 id="membershipTitle">VIP Founder Membership</h2><p id="membershipText">Your DARTIQ VIP Founder membership already exists. No second checkout is needed.</p></div>
 <div id="readyPanel" class="hidden"><p class="muted">Your password is saved. Your subscription does not start until you complete Stripe checkout.</p><button id="continueButton" type="button">Start My 7-Day Free Trial</button></div>
 <p id="status" role="status" aria-live="polite"></p>
 <p class="note">Payment details are entered securely on Stripe. No charge during the 7-day trial.</p>
@@ -41,6 +42,18 @@ async function startCheckout(button){
   const fn=sandbox?'dartiq-create-checkout-test':'dartiq-create-checkout';
   const res=await fetch(`${BASE}/functions/v1/${fn}`,{method:'POST',headers:{apikey:KEY,Authorization:`Bearer ${sessionInfo.session.access_token}`,'Content-Type':'application/json'},body:'{}'});
   const out=await res.json().catch(()=>({}));
+  if(res.status===409 && out.membership_status){
+   const state=String(out.membership_status).toUpperCase();
+   $('loginPanel').classList.add('hidden');
+   $('readyPanel').classList.add('hidden');
+   $('membershipPanel').classList.remove('hidden');
+   $('title').textContent='Welcome back, VIP Founder';
+   $('subtitle').textContent='Your existing Founder membership is recognized.';
+   $('membershipTitle').textContent=state==='TRIALING'?'Your VIP Founder Trial Is Active':state==='ACTIVE'?'Your VIP Founder Membership Is Active':'Your VIP Founder Membership';
+   $('membershipText').textContent=state==='TRIALING'?'Your seven-day trial has already started. You do not need to activate another subscription.':state==='ACTIVE'?'Your annual VIP Founder membership is already active. No second payment is necessary.':'Membership status: '+state+'. Contact DARTIQ support if you need help with your subscription.';
+   status('');
+   return;
+  }
   if(!res.ok)throw new Error(out.error||`Checkout failed (${res.status})`);
   if(typeof out.url!=='string'||!out.url.startsWith('https://checkout.stripe.com/'))throw new Error('Stripe checkout URL was not returned.');
   location.assign(out.url);
@@ -52,16 +65,24 @@ if(success){
 } else if(invite){
  $('title').textContent='Create your DARTIQ password';$('subtitle').textContent='Finish your exclusive VIP Founder account activation.';
  $('loginPanel').classList.add('hidden');$('newPasswordPanel').classList.remove('hidden');
+ let invitationVerified=false;
  $('passwordForm').addEventListener('submit',async e=>{
   e.preventDefault();const button=$('savePassword');button.disabled=true;
   const pwd=$('newPassword').value,confirm=$('confirmPassword').value;
   if(pwd!==confirm){status('Passwords do not match.',true);button.disabled=false;return;}
   status('Verifying your invitation…');
   try{
-   const {error}=await client.auth.verifyOtp({token_hash,type:inviteType});
-   if(error)throw new Error('This link is invalid or expired. Request a new DARTIQ invitation.');
+   if(!invitationVerified){
+    const {error}=await client.auth.verifyOtp({token_hash,type:inviteType});
+    if(error)throw new Error('This link is invalid or expired. Request a new DARTIQ invitation.');
+    invitationVerified=true;
+    history.replaceState(null,'',location.pathname+(sandbox?'?sandbox=1':''));
+   }
    const {error:saveError}=await client.auth.updateUser({password:pwd});
-   if(saveError)throw saveError;
+   if(saveError){
+    if(saveError.message?.toLowerCase().includes('different from the old password')) throw new Error('Choose a different password from your current one, then try saving again.');
+    throw saveError;
+   }
    history.replaceState(null,'',location.pathname+(sandbox?'?sandbox=1':''));
    $('newPasswordPanel').classList.add('hidden');$('readyPanel').classList.remove('hidden');
    status('Password saved successfully.');
