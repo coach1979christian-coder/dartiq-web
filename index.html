@@ -1,233 +1,167 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050b16">
+<title>DARTIQ | Public Access</title>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+:root{--bg:#050b16;--blue:#00bbff;--muted:#a6bdd5;--border:#245078;--gold:#ffdb8b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0%,#12365f,transparent 55%),var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif;padding:20px}
+.container{max-width:960px;margin:25px auto;background:rgba(9,19,36,.97);border:1px solid var(--border);border-radius:24px;padding:32px 25px;box-shadow:0 0 45px rgba(0,164,255,.14)}
+.logo{text-align:center;font-size:45px;font-weight:900;letter-spacing:4px;text-shadow:0 0 22px rgba(0,190,255,.45)}
+.logo span,.highlight{color:var(--blue)}
+.tagline{text-align:center;color:var(--muted);font-size:11px;letter-spacing:3px;margin-top:8px}
+.language{display:flex;justify-content:center;gap:10px;margin:28px 0}
+.language button{background:#11243a;color:var(--muted);border:1px solid var(--border);border-radius:25px;padding:10px 20px;cursor:pointer}
+.language button.active{background:#0879e6;color:#fff;border-color:var(--blue)}
+h1{text-align:center;font-size:30px;line-height:1.2}
+.eyebrow{text-align:center;color:var(--gold);font-weight:900;letter-spacing:2px;font-size:13px;margin:12px 0}
+.launch{text-align:center;color:var(--blue);font-size:13px;font-weight:800;letter-spacing:1px;margin-top:15px}
+.description{color:var(--muted);text-align:center;font-size:15px;line-height:1.7;margin:22px 0}
+.offer{background:linear-gradient(135deg,#102c4c,#0b182b);border:1px solid #168de1;border-radius:17px;padding:23px;text-align:center;margin:26px 0}
+.offer-title{color:var(--gold);letter-spacing:2px;font-weight:900;font-size:13px}
+.price{font-size:43px;font-weight:900;margin:14px 0 4px}
+.price small{font-size:15px;color:var(--muted);font-weight:normal}
+.trial{color:#8fe8ff;font-size:13px;margin-top:12px}
+.features{margin-top:22px;display:grid;gap:12px}
+.feature{display:flex;gap:11px;color:#d4e5f7;font-size:14px;line-height:1.45;text-align:left}
+.check{color:var(--blue);font-weight:bold}
+.referral{display:none;background:#102c4b;border:1px solid #22699a;padding:13px;border-radius:10px;text-align:center;color:#93e1ff;margin:20px 0;font-size:13px}
+h2{font-size:19px;margin:28px 0 18px;text-align:center}
+label{display:block;color:#b7cce2;font-size:13px;margin:15px 0 8px}
+input[type=text],input[type=email]{width:100%;padding:16px;border-radius:10px;border:1px solid var(--border);background:#102037;color:#fff;font-size:16px}
+input:focus{outline-color:var(--blue)}
+.consent{display:flex;align-items:flex-start;gap:10px;margin:22px 0;color:var(--muted);font-size:12px;line-height:1.7}
+.consent input{margin-top:4px;flex-shrink:0}
+.consent label{display:inline;margin:0}
+.consent a{color:#39caff;font-weight:bold;text-decoration:underline}
+.turnstile-wrapper{display:flex;justify-content:center;margin:22px 0;min-height:65px}
+.submit{width:100%;background:linear-gradient(90deg,#0879e6,#00b9f4);border:none;border-radius:11px;padding:17px;color:#fff;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 0 24px rgba(0,168,255,.25)}
+.submit:disabled{opacity:.55;cursor:not-allowed}
+.status{display:none;margin-top:15px;padding:14px;border-radius:10px;text-align:center;font-size:14px;line-height:1.5}
+.status.visible{display:block;background:#122b46;border:1px solid #2688c5;color:#b4eaff}
+.status.error{background:#361d2a;border-color:#a14d60;color:#ffced7}
+.notice{background:#102239;border-radius:10px;padding:14px;font-size:12px;line-height:1.7;color:#a9bfd8;margin-top:20px;text-align:center}
+.window-status{text-align:center;padding:24px 16px;margin:24px 0;border:1px solid #168de1;border-radius:14px;background:#102239;line-height:1.7}
+.hp{position:absolute;left:-9999px;opacity:0}
+footer{text-align:center;margin-top:30px;font-size:12px;color:#748da9}
+[hidden]{display:none!important}
+@media(max-width:420px){.container{padding:28px 18px}.logo{font-size:38px}h1{font-size:27px}.price{font-size:38px}}
 
-html,body{
-  width:100%;
-  height:220px;
-  margin:0;
-  background:#020712;
-  color:white;
-  overflow:hidden;
-}
-
-.card{
-  width:100%;
-  height:220px;
-  padding:16px 16px 8px;
-  border-radius:24px;
-  background:linear-gradient(180deg,#06172b,#020712);
-  border:1px solid rgba(59,71,198,.55);
-  box-shadow:0 0 28px rgba(59,71,198,.35);
-  overflow:hidden;
-}
-.top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:12px;
-}
-
-.label{
-  font-size:12px;
-  letter-spacing:2px;
-  color:#9CA6FF;
-  font-weight:900;
-}
-
-.badge{
-  font-size:10px;
-  color:#9CA6FF;
-  border:1px solid rgba(59,71,198,.75);
-  border-radius:999px;
-  padding:5px 10px;
-  font-weight:900;
-}
-
-.main{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  margin-top:6px;
-}
-
-.ring{
-  position:relative;
-  width:120px;
-  height:120px;
-  flex:0 0 120px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  filter:
-    drop-shadow(0 0 8px rgba(59,71,198,.35))
-    drop-shadow(0 0 18px rgba(59,71,198,.55))
-    drop-shadow(0 0 34px rgba(59,71,198,.25));
-}
-
-.ring::before{
-  content:"";
-  position:absolute;
-  inset:22px;
-  border-radius:50%;
-  background:#3B47C6;
-  opacity:.18;
-  filter:blur(26px);
-  z-index:0;
-}
-
-svg{
-  position:relative;
-  z-index:1;
-  transform:rotate(-90deg);
-}
-
-.seg{
-  fill:none;
-  stroke-width:9;
-  stroke-linecap:round;
-  opacity:.22;
-}
-
-.bg{
-  stroke:rgba(59,71,198,.25);
-}
-
-.on{
-  stroke:#3B47C6;
-  stroke-width:9;
-  stroke-linecap:round;
-  opacity:1;
-  filter:
-    drop-shadow(0 0 6px #3B47C6)
-    drop-shadow(0 0 12px rgba(59,71,198,.95))
-    drop-shadow(0 0 20px rgba(59,71,198,.75))
-    drop-shadow(0 0 36px rgba(59,71,198,.45));
-}
-
-.center{
-  position:absolute;
-  inset:0;
-  z-index:2;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-
-.score{
-  font-size:38px;
-  font-weight:900;
-}
-
-.info{
-  flex:1;
-  min-width:0;
-}
-
-.grade{
-  color:#9CA6FF;
-  font-size:20px;
-  font-weight:900;
-  margin-bottom:6px;
-}
-
-.row{
-  padding:5px 0;
-  border-top:1px solid rgba(255,255,255,.10);
-}
-}
-
-.row span{
-  display:block;
-  color:#9fb2d3;
-  font-size:10px;
-  opacity:.85;
-  margin-bottom:3px;
-}
-
-.row strong{
-  display:block;
-  color:white;
-  font-size:15px;
-  font-weight:800;
-  line-height:1.05;
-}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:25px 0}.plan{display:flex;flex-direction:column;gap:12px;background:#102239;border:1px solid var(--border);border-radius:16px;padding:20px;cursor:pointer}.plan:has(input:checked){border-color:var(--blue);box-shadow:0 0 20px #00bbff33}.plan input{accent-color:#00bbff}.plan strong{font-size:20px}.plan .price{font-size:30px}.plan p{margin:0;color:var(--muted);line-height:1.6}.plan ul{padding-left:18px;color:#d4e5f7;line-height:1.6;font-size:14px}.registration-inner,#registration{max-width:520px;margin:auto}.countdown{font-size:22px;font-weight:bold;color:var(--blue)}@media(max-width:700px){.plans{grid-template-columns:1fr}}
+.intro{margin:24px 0 32px;padding:24px;background:linear-gradient(145deg,#102744,#0b182b);border:1px solid var(--border);border-radius:18px}.intro h2{margin:0 0 16px;color:#fff;font-size:23px}.intro p{color:#d4e5f7;line-height:1.7}.intro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.intro-item{padding:15px;background:#0b192c;border:1px solid #245078;border-radius:12px}.intro-item strong{color:#8fe8ff}.intro-item p{margin:7px 0 0;font-size:14px}.intro .footnote{font-size:12px;color:var(--muted)}.intro .motto{text-align:center;color:var(--blue);font-weight:900;letter-spacing:2px}.intro .closing{text-align:center;font-weight:bold}@media(max-width:600px){.intro-grid{grid-template-columns:1fr}.intro{padding:17px}}
 </style>
 </head>
-
 <body>
-<div class="card">
-  <div class="top">
-    <div class="label">AI COACH SCORE</div>
-    <div class="badge">AI ANALYSIS</div>
-  </div>
-
-  <div class="main">
-    <div class="ring">
-      <svg width="120" height="120" viewBox="0 0 150 150" id="svg"></svg>
-      <div class="center">
-        <div class="score" id="score">0</div>
-      </div>
-    </div>
-
-    <div class="info">
-      <div class="grade" id="grade">GREAT</div>
-      <div class="row"><span>Main Issue</span><strong id="issue">Release Timing</strong></div>
-      <div class="row"><span>Recommended Drill</span><strong id="drill">Straight Line Drill</strong></div>
-    </div>
-  </div>
+<main class="container">
+<div class="logo">DART<span>IQ</span></div>
+<div class="tagline">AI DARTS COACH</div>
+<div class="language">
+  <button id="enBtn" class="active" type="button" onclick="setLanguage('en')">ENGLISH</button>
+  <button id="nlBtn" type="button" onclick="setLanguage('nl')">NEDERLANDS</button>
 </div>
-
+<div class="eyebrow" id="special"></div><h1 id="headline"></h1><div id="launch" class="launch"></div><p id="description" class="description"></p>
+<section class="intro" id="intro" aria-label="About DARTIQ"></section>
+<h2 id="choosePlan"></h2>
+<section class="plans" id="plans" aria-label="Membership plans"></section>
+<div id="referralBox" class="referral"></div>
+<div id="windowStatus" class="window-status" hidden></div>
+<section id="registration" hidden>
+  <h2 id="formTitle">Create your DARTIQ registration</h2>
+  <form id="publicForm">
+    <label id="nameLabel" for="fullName">FULL NAME</label>
+    <input id="fullName" type="text" maxlength="100" autocomplete="name" placeholder="Enter your full name" required>
+    <label id="emailLabel" for="email">EMAIL ADDRESS</label>
+    <input id="email" type="email" maxlength="254" autocomplete="email" placeholder="Enter your email address" required>
+    <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <div class="consent">
+      <input id="consent" type="checkbox" required>
+      <label id="consentText" for="consent">I acknowledge the <a href="privacy.html?lang=en" target="_blank" rel="noopener noreferrer">DARTIQ Privacy Policy</a>.</label>
+    </div>
+    <div class="turnstile-wrapper"><div class="cf-turnstile" data-sitekey="0x4AAAAAAFnBmZTL4Ma2oxeF" data-theme="dark" data-callback="turnstileSuccess" data-expired-callback="turnstileExpired" data-error-callback="turnstileExpired"></div></div>
+    <button id="submitBtn" class="submit" type="submit">REGISTER FOR PUBLIC ACCESS</button>
+  </form>
+</section>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<div id="notice" class="notice">No payment details are collected during registration.</div>
+<footer id="footer">Built with players, for players.</footer>
+</main>
 <script>
-const p = new URLSearchParams(location.search);
-const clean = v => decodeURIComponent((v || "").replace(/\+/g," "));
-
-const scoreParam = p.get("score");
-const finalScore = scoreParam !== null
-  ? Math.max(0, Math.min(100, Math.round(parseFloat(scoreParam) || 0)))
-  : 0;
-console.log("Score from URL:", scoreParam);
-const grade = clean(p.get("grade")) || "GREAT";
-const issue = clean(p.get("issue")) || "Release Timing";
-const drill = clean(p.get("drill")) || "Straight Line Drill";
-
-document.getElementById("grade").textContent = grade.toUpperCase();
-document.getElementById("issue").textContent = issue;
-document.getElementById("drill").textContent = drill;
-
-const svg = document.getElementById("svg");
-const total = 16;
-const cx = 75, cy = 75, r = 58;
-const segments = [];
-
-for(let i=0;i<total;i++){
-  const start=(i*360/total)+3;
-  const end=((i+1)*360/total)-5;
-  const a1=start*Math.PI/180;
-  const a2=end*Math.PI/180;
-  const x1=cx+r*Math.cos(a1), y1=cy+r*Math.sin(a1);
-  const x2=cx+r*Math.cos(a2), y2=cy+r*Math.sin(a2);
-
-  const path=document.createElementNS("http://www.w3.org/2000/svg","path");
-  path.setAttribute("d",`M ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2}`);
-  path.setAttribute("class","seg bg");
-  svg.appendChild(path);
-  segments.push(path);
-}
-
-let current = 0;
-const scoreText = document.getElementById("score");
-
-const count = setInterval(()=>{
-  current++;
-  scoreText.textContent = current;
-  const lit = Math.round((current / 100) * total);
-  segments.forEach((s,i)=>s.setAttribute("class", i < lit ? "seg on" : "seg bg"));
-  if(current >= finalScore) clearInterval(count);
-}, 12);
+"use strict";
+// Preserve the original Turnstile site key and legacy QR referral parameters.
+// Public and VIP registration must use different server endpoints.
+// Set only after a dedicated PUBLIC registration endpoint is deployed and verified.
+// Never point public registrations to dartiq-vip-register: it assigns VIP Founder entitlements.
+const PUBLIC_REGISTRATION_ENDPOINT = "";
+// Registration availability switch.
+const OPEN_AT = Date.parse("2027-01-10T00:00:00+01:00");
+const params = new URLSearchParams(window.location.search);
+function cleanCode(value){const code=String(value||"").trim().toUpperCase();return /^[A-Z0-9_-]{1,40}$/.test(code)?code:"DIRECT";}
+const referralCode = cleanCode(params.get("ref") || params.get("referral") || params.get("code"));
+// Preserve explicit campaigns; legacy ambassador codes without a campaign default to PPP.
+const knownPPPCodes = new Set(["CHRIS001","DOKTOR001","HAMMER001","SHARP001"]);
+const requestedCampaign = params.get("campaign");
+const campaignCode = cleanCode(requestedCampaign || (knownPPPCodes.has(referralCode) ? "PPP" : "PUBLIC2027"));
+let currentLanguage="en",turnstileToken="",submitting=false,completed=false;
+window.turnstileSuccess=function(token){turnstileToken=token;};
+window.turnstileExpired=function(){turnstileToken="";};
+try{if(referralCode!=="DIRECT"){sessionStorage.setItem("dartiq_referral_code",referralCode);sessionStorage.setItem("dartiq_campaign_code",campaignCode);}}catch(e){}
+const translations={
+ en:{
+  special:"PUBLIC RELEASE",headline:'YOUR GAME.<br><span class="highlight">DECODED.</span>',
+  launch:"PUBLIC ACCESS • JANUARY 10, 2027",description:"AI-powered darts performance and coaching.",
+  formTitle:"Register for DARTIQ public access",nameLabel:"FULL NAME",emailLabel:"EMAIL ADDRESS",
+  namePlaceholder:"Enter your full name",emailPlaceholder:"Enter your email address",
+  consent:'I have read the <a href="privacy.html?lang=en" target="_blank" rel="noopener noreferrer">DARTIQ Privacy Policy</a> and understand how my information is used.',
+  button:"REGISTER FOR PUBLIC ACCESS",processing:"Processing registration...",
+  verification:"Please complete the security check.",
+  success:"Registration received. Check your email for next steps. A 7-day paid-tier trial begins only when activated.",
+  error:"Registration could not be completed. Please try again later.",
+  notice:"DARTIQ Free costs €0. Premium and Elite offer a 7-day free trial upon activation. Subscription prices are monthly; daily equivalents assume 30 days. No payment is collected on this page. Performance Academy and selected Vision features are in development.",
+  referral:"Ambassador referral code: ",pre:"PUBLIC ACCESS OPENS IN",post:"PUBLIC ACCESS IS OPEN",
+  pending:"Public registration is being prepared. Sign-up is not yet available.",footer:"Built with players, for players."
+ },
+ nl:{
+  special:"PUBLIEKE LANCERING",headline:'JOUW SPEL.<br><span class="highlight">ONTCIJFERD.</span>',
+  launch:"PUBLIEKE TOEGANG • 10 JANUARI 2027",description:"AI-gestuurde dartsprestaties en coaching.",
+  formTitle:"Registreer voor DARTIQ",nameLabel:"VOLLEDIGE NAAM",emailLabel:"E-MAILADRES",
+  namePlaceholder:"Vul je volledige naam in",emailPlaceholder:"Vul je e-mailadres in",
+  consent:'Ik heb de <a href="privacy.html?lang=nl" target="_blank" rel="noopener noreferrer">DARTIQ Privacyverklaring</a> gelezen en begrijp hoe mijn gegevens worden verwerkt.',
+  button:"REGISTREER VOOR PUBLIEKE TOEGANG",processing:"Registratie verwerken...",
+  verification:"Voltooi eerst de beveiligingscontrole.",
+  success:"Registratie ontvangen. Controleer je e-mail voor de volgende stappen. De proefperiode van 7 dagen begint pas bij activering van een betaald abonnement.",
+  error:"Registratie kon niet worden voltooid. Probeer het later opnieuw.",
+  notice:"DARTIQ Free kost €0. Premium en Elite bieden 7 dagen gratis bij activering. Abonnementen hebben maandprijzen; dagprijzen zijn berekend op basis van 30 dagen. Op deze pagina wordt geen betaling uitgevoerd. Performance Academy en bepaalde Vision-functies zijn nog in ontwikkeling.",
+  referral:"Ambassadeurcode: ",pre:"PUBLIEKE TOEGANG OPENT OVER",post:"PUBLIEKE TOEGANG IS OPEN",
+  pending:"Publieke registratie wordt voorbereid. Inschrijven is nog niet mogelijk.",footer:"Gemaakt met spelers, voor spelers."
+ }
+};
+const introCopy={"en": {"hook": "Stop guessing. Start understanding. Become a better darts player.", "body": "DARTIQ is an AI-powered darts performance and coaching platform designed to help players of every skill level understand their game, identify their weaknesses and improve through structured, personalised training. Whether you are a beginner, a competitive league player or an aspiring professional, DARTIQ gives your practice a purpose.", "heading": "What does DARTIQ offer?", "items": [["AI Performance Dashboard", "Understand your statistics, strengths, weaknesses and personal bests."], ["Intelligent Match Play", "Play matches and turn your results into meaningful performance insights."], ["Personalised AI Coaching", "Receive coaching recommendations based on your individual performance."], ["Performance Lab", "Train with targeted, interactive exercises designed to address your weaknesses."], ["Training History", "Track your development and measure your improvement over time."], ["Performance Academy*", "Structured training programmes developed by experienced darts coaches."], ["DARTIQ Vision Systems*", "Discover AI Throw Analysis, Autoscoring and Flight Vision."]], "closing": "One platform. One purpose. Your improvement.", "journey": "DARTIQ connects playing, analysing, coaching and training into one continuous performance development journey.", "motto": "IDENTIFY. TRAIN. EVOLVE.", "note": "*Performance Academy and selected Vision Systems are currently in development. Feature availability depends on your membership.", "choose": "Choose the membership that matches your ambition"}, "nl": {"hook": "Stop met gokken. Begrijp je spel. Word een betere darter.", "body": "DARTIQ is een AI-gestuurd dartsplatform voor prestatieanalyse en coaching. Het helpt spelers van elk niveau hun spel te begrijpen, zwakke punten te ontdekken en te verbeteren met gestructureerde, persoonlijke training. Van beginner tot competitiespeler of ambitieuze professional: DARTIQ geeft je training een doel.", "heading": "Wat biedt DARTIQ?", "items": [["AI Performance Dashboard", "Ontdek je statistieken, sterke en zwakke punten en persoonlijke records."], ["Intelligent Match Play", "Speel wedstrijden en zet resultaten om in waardevolle inzichten."], ["Persoonlijke AI-coaching", "Ontvang coachingadvies op basis van je eigen prestaties."], ["Performance Lab", "Train met gerichte, interactieve oefeningen voor je zwakke punten."], ["Training History", "Volg je ontwikkeling en meet je vooruitgang."], ["Performance Academy*", "Gestructureerde trainingsprogramma’s van ervaren dartscoaches."], ["DARTIQ Vision Systems*", "Ontdek AI Throw Analysis, Autoscoring en Flight Vision."]], "closing": "Eén platform. Eén doel. Jouw vooruitgang.", "journey": "DARTIQ verbindt spelen, analyseren, coaching en trainen in één doorlopend ontwikkelingstraject.", "motto": "IDENTIFY. TRAIN. EVOLVE.", "note": "*Performance Academy en bepaalde Vision Systems zijn nog in ontwikkeling. Beschikbaarheid hangt af van je lidmaatschap.", "choose": "Kies het lidmaatschap dat past bij jouw ambitie"}};
+function renderIntro(){const c=introCopy[currentLanguage];document.getElementById("intro").innerHTML=`<h2>${c.hook}</h2><p>${c.body}</p><h2>${c.heading}</h2><div class="intro-grid">${c.items.map(([name,desc])=>`<div class="intro-item"><strong>${name}</strong><p>${desc}</p></div>`).join("")}</div><p class="closing">${c.closing}</p><p>${c.journey}</p><p class="motto">${c.motto}</p><p class="footnote">${c.note}</p>`;document.getElementById("choosePlan").textContent=c.choose;}
+let selectedPlan="free";
+const plans=[{id:"free",name:"Free",price:0,en:["Basic match play","Limited statistics and training","Advertising supported","No trial needed"],nl:["Basis wedstrijdmodus","Beperkte statistieken en training","Met advertenties","Geen proefperiode nodig"]},{id:"premium",name:"Premium",price:19.99,en:["Ad-free experience","AI coaching and Performance Lab","Advanced statistics","Performance Academy when available","7-day free trial upon activation"],nl:["Zonder advertenties","AI-coaching en Performance Lab","Uitgebreide statistieken","Performance Academy zodra beschikbaar","7 dagen gratis bij activatie"]},{id:"elite",name:"Elite",price:33.79,en:["Everything in Premium","Advanced coaching programmes","Vision Systems when available","Priority access to new developments","7-day free trial upon activation"],nl:["Alles van Premium","Geavanceerde coachingprogramma’s","Vision Systems zodra beschikbaar","Voorrang bij nieuwe ontwikkelingen","7 dagen gratis bij activatie"]}];
+function renderPlans(){const nl=currentLanguage==="nl";const money=n=>new Intl.NumberFormat(nl?"nl-BE":"en-IE",{style:"currency",currency:"EUR"}).format(n);document.getElementById("plans").innerHTML=plans.map(p=>`<label class="plan"><strong>DARTIQ ${p.name}</strong><div class="price">${money(p.price)} <small>/ ${nl?"maand":"month"}</small></div><p>${money(p.price/30)} / ${nl?"dag":"day"}</p><ul>${p[currentLanguage].map(x=>`<li>${x}</li>`).join("")}</ul><span><input type="radio" name="membership" value="${p.id}" ${selectedPlan===p.id?"checked":""}> ${nl?"Selecteer":"Select plan"}</span></label>`).join("");document.querySelectorAll('input[name="membership"]').forEach(el=>el.addEventListener("change",()=>{selectedPlan=el.value;}));}
+function campaignOpen(){return Date.now()>=OPEN_AT;}
+function refreshWindow(){const t=translations[currentLanguage],open=campaignOpen(),info=document.getElementById("windowStatus");document.getElementById("registration").hidden=!open||completed||!PUBLIC_REGISTRATION_ENDPOINT;info.hidden=completed;if(!completed){const seconds=Math.max(0,Math.ceil((OPEN_AT-Date.now())/1000));const d=Math.floor(seconds/86400),h=Math.floor(seconds/3600)%24,m=Math.floor(seconds/60)%60,z=seconds%60;info.textContent=open?(PUBLIC_REGISTRATION_ENDPOINT?t.post:t.pending):t.pre+" • "+d+"d "+h+"h "+m+"m "+z+"s";}}
+function setLanguage(lang){currentLanguage=translations[lang]?lang:"en";document.documentElement.lang=currentLanguage;const t=translations[currentLanguage];document.getElementById("headline").innerHTML=t.headline;["special","launch","description","formTitle","nameLabel","emailLabel","notice","footer"].forEach(id=>document.getElementById(id).textContent=t[id]);document.getElementById("consentText").innerHTML=t.consent;document.getElementById("fullName").placeholder=t.namePlaceholder;document.getElementById("email").placeholder=t.emailPlaceholder;document.getElementById("submitBtn").textContent=t.button;document.getElementById("enBtn").classList.toggle("active",currentLanguage==="en");document.getElementById("nlBtn").classList.toggle("active",currentLanguage==="nl");const box=document.getElementById("referralBox");box.style.display=referralCode==="DIRECT"?"none":"block";box.textContent=t.referral+referralCode;renderIntro();renderPlans();refreshWindow();}
+document.getElementById("publicForm").addEventListener("submit",async function(event){
+ event.preventDefault();if(submitting||completed)return;const status=document.getElementById("status"),button=document.getElementById("submitBtn"),t=translations[currentLanguage];
+ if(!campaignOpen()){refreshWindow();return;}
+ if(!turnstileToken){status.className="status visible error";status.textContent=t.verification;return;}
+ submitting=true;button.disabled=true;status.className="status visible";status.textContent=t.processing;
+ try{
+  if(!PUBLIC_REGISTRATION_ENDPOINT){throw new Error("Public registration service not connected");}
+  const response=await fetch(PUBLIC_REGISTRATION_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({full_name:document.getElementById("fullName").value.trim(),email:document.getElementById("email").value.trim(),referral_code:referralCode,campaign:campaignCode,membership_tier:selectedPlan,registration_type:"public",language:currentLanguage.toUpperCase(),turnstile_token:turnstileToken,website:document.getElementById("website").value})});
+  if(!response.ok)throw new Error("Registration request failed: "+response.status);
+  const result=await response.json();if(result.success!==true)throw new Error("Registration not confirmed");
+  completed=true;status.className="status visible";status.textContent=t.success;document.getElementById("publicForm").reset();refreshWindow();
+ }catch(error){console.error("DARTIQ public registration:",error);status.className="status visible error";status.textContent=t.error;}
+ finally{submitting=false;turnstileToken="";if(window.turnstile)window.turnstile.reset();if(!completed)button.disabled=false;}
+});
+setLanguage(params.get("lang")==="nl"?"nl":"en");setInterval(refreshWindow,1000);
 </script>
 </body>
 </html>
