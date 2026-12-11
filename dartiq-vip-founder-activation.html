@@ -39,7 +39,7 @@ async function startCheckout(button){
  try{
   const {data:sessionInfo,error:sessionError}=await client.auth.getSession();
   if(sessionError||!sessionInfo?.session?.access_token)throw new Error('You must sign in to start the VIP trial.');
-  const fn=sandbox?'dartiq-membership-checkout-sandbox':'dartiq-create-checkout';
+  const fn=sandbox?'dartiq-membership-checkout-sandbox':'dartiq-membership-checkout-live';
   const res=await fetch(`${BASE}/functions/v1/${fn}`,{method:'POST',headers:{apikey:KEY,Authorization:`Bearer ${sessionInfo.session.access_token}`,'Content-Type':'application/json'},body:'{}'});
   const out=await res.json().catch(()=>({}));
   if(res.status===409 && out.membership_status){
