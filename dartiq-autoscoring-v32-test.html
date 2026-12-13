@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#020712">
-<title>DARTIQ | Auto-Scoring V35 Blue Grid Calibration</title>
+<title>DARTIQ | Auto-Scoring V36 Calibration Diagnostics</title>
 <style>
-:root{color-scheme:dark;--blue:#36b9ff;--green:#32eca7;--red:#ff6677;--yellow:#ffd173;--muted:#91a9c5}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020712;color:#fff;font:13px system-ui,Arial,sans-serif}#app{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}header{display:flex;align-items:center;justify-content:space-between;height:41px;flex-shrink:0}header strong{color:var(--blue);font-size:23px;letter-spacing:2px;text-shadow:0 0 14px #36b9ff77}header small{font-size:10px;text-align:right;color:var(--muted)}#stage{flex:1;min-height:0;position:relative;background:black;border:1px solid #2c5575;border-radius:12px;overflow:hidden}#video{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:fill;max-width:none;max-height:none;pointer-events:none}#screen{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}#top{position:absolute;inset:8px 8px auto;display:flex;justify-content:space-between;pointer-events:none;gap:4px}.pill{border:1px solid #335c80;border-radius:8px;background:#020e1de9;padding:7px 8px;font-size:10px;font-weight:800}#dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--yellow);margin-right:5px}#hint{position:absolute;bottom:8px;left:8px;right:8px;border-radius:8px;border:1px solid #2c5575;background:#020e1de9;padding:8px;text-align:center;font-size:11px;font-weight:700}#controls{flex-shrink:0;padding:7px 0 3px}#zoomLine{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-bottom:6px}#zoom{flex:1;accent-color:var(--blue)}#zoomValue{color:white;min-width:40px}#scores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#scores>div{text-align:center;border:1px solid #294968;background:#0a1a2e;padding:7px;border-radius:9px}#scores small{display:block;color:var(--muted);font-size:9px}#scores strong{display:block;color:var(--blue);font-size:23px}#chips{display:flex;gap:6px;margin:6px 0}button{border:1px solid #2f608c;border-radius:9px;background:#102842;color:#fff;font:700 11px system-ui;padding:9px;touch-action:manipulation}#chips button{flex:1;padding:8px 2px}#chips .active{border-color:var(--green);color:var(--green)}#actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}#resetCamera{background:#087aca}#edit{display:none;align-items:center;gap:6px;margin-top:5px}#edit input{background:#102842;border:1px solid var(--blue);border-radius:8px;color:white;font-size:16px;padding:8px;min-width:0;flex:1}#debug{font-size:10px;color:#99aec7;padding-top:5px;min-height:17px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+:root{color-scheme:dark;--blue:#36b9ff;--green:#32eca7;--red:#ff6677;--yellow:#ffd173;--muted:#91a9c5}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020712;color:#fff;font:13px system-ui,Arial,sans-serif}#app{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}header{display:flex;align-items:center;justify-content:space-between;height:41px;flex-shrink:0}header strong{color:var(--blue);font-size:23px;letter-spacing:2px;text-shadow:0 0 14px #36b9ff77}header small{font-size:10px;text-align:right;color:var(--muted)}#stage{flex:1;min-height:0;position:relative;background:black;border:1px solid #2c5575;border-radius:12px;overflow:hidden}#video{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:fill;max-width:none;max-height:none;pointer-events:none}#screen{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}#top{position:absolute;inset:8px 8px auto;display:flex;justify-content:space-between;pointer-events:none;gap:4px}.pill{border:1px solid #335c80;border-radius:8px;background:#020e1de9;padding:7px 8px;font-size:10px;font-weight:800}#dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--yellow);margin-right:5px}#hint{position:absolute;bottom:8px;left:8px;right:8px;border-radius:8px;border:1px solid #2c5575;background:#020e1de9;padding:8px;text-align:center;font-size:11px;font-weight:700}#controls{flex-shrink:0;padding:7px 0 3px}#zoomLine{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-bottom:6px}#zoom{flex:1;accent-color:var(--blue)}#zoomValue{color:white;min-width:40px}#scores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#scores>div{text-align:center;border:1px solid #294968;background:#0a1a2e;padding:7px;border-radius:9px}#scores small{display:block;color:var(--muted);font-size:9px}#scores strong{display:block;color:var(--blue);font-size:23px}#chips{display:flex;gap:6px;margin:6px 0}button{border:1px solid #2f608c;border-radius:9px;background:#102842;color:#fff;font:700 11px system-ui;padding:9px;touch-action:manipulation}#chips button{flex:1;padding:8px 2px}#chips .active{border-color:var(--green);color:var(--green)}#actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}#resetCamera{background:#087aca}#edit{display:none;align-items:center;gap:6px;margin-top:5px}#edit input{background:#102842;border:1px solid var(--blue);border-radius:8px;color:white;font-size:16px;padding:8px;min-width:0;flex:1}#debug{font-size:10px;color:#99aec7;padding-top:5px;min-height:17px;text-align:center;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
 </style>
 
 </head>
 <body>
-<div id="app"><header><strong>DARTIQ</strong><small>BLUE GRID CALIBRATION<br>V35 · BLUE GRID TEST</small></header>
+<div id="app"><header><strong>DARTIQ</strong><small>BLUE GRID CALIBRATION<br>V36 · CALIBRATION DIAGNOSTICS</small></header>
 <div id="stage"><video id="video" autoplay playsinline muted></video><canvas id="screen"></canvas><div id="top"><span class="pill"><span id="dot"></span><span id="state">STARTING</span></span><span class="pill" id="counter">0 / 3</span></div><div id="hint">Allow access to the rear camera</div></div>
-<div id="controls"><div id="zoomLine"><span>ZOOM</span><input id="zoom" type="range" min="1" max="2.3" step="0.05" value="1.0"><b id="zoomValue">1.00×</b></div><div id="scores"><div><small>LAST DART</small><strong id="last">0</strong></div><div><small>VISIT TOTAL</small><strong id="total">0</strong></div><div><small>DARTS</small><strong id="count">0/3</strong></div></div><div id="chips"><button id="d0">D1 · —</button><button id="d1">D2 · —</button><button id="d2">D3 · —</button></div><div id="actions"><button id="resetCamera">RETRY AUTO CALIBRATION</button><button id="clear">NEW VISIT / CLEAR</button></div><div id="edit"><input id="scoreInput" type="number" min="0" max="60" inputmode="numeric"><button id="save">SAVE</button><button id="cancel">CANCEL</button></div><div id="debug">Starting automatic board geometry detection</div></div></div>
+<div id="controls"><div id="zoomLine"><span>ZOOM</span><input id="zoom" type="range" min="1" max="2.3" step="0.05" value="1.0"><b id="zoomValue">1.00×</b></div><div id="scores"><div><small>LAST DART</small><strong id="last">0</strong></div><div><small>VISIT TOTAL</small><strong id="total">0</strong></div><div><small>DARTS</small><strong id="count">0/3</strong></div></div><div id="chips"><button id="d0">D1 · —</button><button id="d1">D2 · —</button><button id="d2">D3 · —</button></div><div id="actions"><button id="resetCamera">RETRY AUTO CALIBRATION</button><button id="clear">NEW VISIT / CLEAR</button></div><div id="edit"><input id="scoreInput" type="number" min="0" max="60" inputmode="numeric"><button id="save">SAVE</button><button id="cancel">CANCEL</button></div><button id="captureFrame" style="width:100%;margin-top:5px;border-color:#28baff">CAPTURE FRAME FOR DIAGNOSIS</button><div id="debug">Starting automatic board geometry detection</div></div></div>
 <script>
 'use strict';
 (()=>{
@@ -153,12 +153,19 @@ function unproject(b,x,y){
   const a=(b.angle||0)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);
   return {x:(u*ca+v*sa)/den,y:(-u*sa+v*ca)/den};
 }
+let calibrationDiagnostic='Starting',previewBoard=null;
 function estimateBoard(){
   const frame=capture(),rough=estimateLegacyBoard(frame);
-  if(!rough||rough.confidence<55)return null;
+  previewBoard=rough?{...rough,p:0,q:0,angle:0}:null;
+  if(!rough){calibrationDiagnostic='RING SEARCH: no double/triple ring candidate';return null}
+  const prefix='Rings '+rough.confidence+'%';
+  if(rough.confidence<55){calibrationDiagnostic=prefix+' · need 55%';return null}
   const fit=refineBoard(frame,W,H,rough);
-  if(!fit||!Number.isFinite(fit.quality)||fit.quality<.78)return null;
-  for(let j=0;j<80;j++){const a=j*Math.PI/40,p=project(fit,Math.cos(a),Math.sin(a));if(p.x<3||p.x>W-4||p.y<3||p.y>H-4)return null;}
+  if(!fit||!Number.isFinite(fit.quality)){calibrationDiagnostic=prefix+' · BULL NOT VERIFIED';return null}
+  previewBoard=fit;
+  calibrationDiagnostic=prefix+' · Grid '+Math.round(fit.quality*100)+'% / 78%';
+  if(fit.quality<.78)return null;
+  for(let j=0;j<80;j++){const a=j*Math.PI/40,p=project(fit,Math.cos(a),Math.sin(a));if(p.x<3||p.x>W-4||p.y<3||p.y>H-4){calibrationDiagnostic+=' · BOARD CLIPPED';return null;}}
   return fit;
 }
 function close(a,b){return a&&b&&Math.hypot(a.cx-b.cx,a.cy-b.cy)<=5&&Math.abs(a.rx-b.rx)<=5&&Math.abs(a.ry-b.ry)<=5&&Math.abs(a.p-b.p)<.04&&Math.abs(a.q-b.q)<.04&&Math.abs(a.angle-b.angle)<=3}
@@ -177,11 +184,11 @@ function calStep(t){
       status('BOARD FOUND','Hold still; keep board empty','blue');return;
     }
   }else{
-    calibration=[];board=null;
-    status('SEARCHING FOR BOARD','Entire double ring visible, 20 upright, no darts','blue');
-    dbg('No reliable full-grid fit');
+    calibration=[];board=previewBoard;
+    status('SEARCHING FOR BOARD','Unverified grid · scoring remains locked','blue');
+    dbg(calibrationDiagnostic+' · '+Math.round(performance.now()-started)+' ms');
   }
-  if(t-calibrationStart>12000){mode='blocked';board=null;status('CALIBRATION FAILED','Check framing and lighting, then tap retry','red');}
+  if(t-calibrationStart>8000){mode='blocked';status('CALIBRATION NOT VERIFIED','Tap CAPTURE FRAME below to save the exact image for diagnosis','red');dbg(calibrationDiagnostic);}
 }
 function normalized(x,y){return unproject(board,x,y)}
 function inside(x,y,scale=1){if(!board)return false;const n=normalized(x,y);return n.x*n.x+n.y*n.y<=scale*scale}
@@ -266,6 +273,18 @@ function paint(){let sw=$('stage').clientWidth,sh=$('stage').clientHeight;if(can
 let lastPaint=0;
 function loop(t,id){if(id!==runId||!stream)return;try{if(syncPreview()){if(mode==='loading'){if(openCVReady()){cvReady=true;mode='calibrating';calibrationStart=t;status('AUTO CALIBRATION','Searching for dartboard circles','yellow')}else if(t-calibrationStart>20000){mode='blocked';status('OPENCV LOAD FAILED','Check internet connection, then retry','red')}}if(mode==='calibrating')calStep(t);else if((mode==='stabilizing'||mode==='monitoring')&&t-lastAnalysis>160){lastAnalysis=t;const started=performance.now();const frame=capture();if(mode==='stabilizing'){const d=previous?diff(frame,previous,43,false):null;previous=frame;if(d&&d.ratio<.004)quiet++;else quiet=0;status('EMPTY BOARD CHECK',Math.min(quiet,5)+'/5 stable frames','yellow');if(quiet>=5){empty=frame;reference=frame;previous=frame;quiet=0;mode='monitoring';lastAccepted=t;status('LIVE · UPRIGHT BOARD','20 must be at the top. Ready for dart 1','green');dbg('Blue grid calibrated. Number 20 must be upright.')}}else {monitor(frame,t);if(t-lastGlobal>1000){lastGlobal=t;dbg('Analysis '+Math.round(performance.now()-started)+' ms · Native camera preview')}}} }if(t-lastPaint>=100){lastPaint=t;paint()}}catch(e){mode='blocked';status('VISION ERROR',e.message||'Image processing failure','red');dbg(String(e.stack||e).slice(0,150))}requestAnimationFrame(ts=>loop(ts,id))}
 $('zoom').addEventListener('input',e=>{if(darts.length){e.target.value=zoom;status('ZOOM LOCKED','Finish the visit and remove darts first','yellow');return}zoom=Number(e.target.value);$('zoomValue').textContent=zoom.toFixed(2)+'×';if(mode!=='idle'&&mode!=='error'){board=null;calibration=[];previous=null;quiet=0;mode='calibrating';calibrationStart=now();status('ZOOM CHANGED','Automatically recalibrating','yellow')}});
+$('captureFrame').addEventListener('click',()=>{
+  try{
+    capture();
+    work.toBlob(blob=>{
+      if(!blob){dbg('Capture failed');return}
+      const url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='dartiq-calibration-frame.png';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),15000);
+      dbg(calibrationDiagnostic+' · frame saved');
+    },'image/png');
+  }catch(e){dbg('Capture failed: '+e.message)}
+});
 $('resetCamera').addEventListener('click',()=>start());$('clear').addEventListener('click',()=>{if(mode!=='monitoring')return;newVisit(capture())});for(let i=0;i<3;i++)$('d'+i).addEventListener('click',()=>{if(!darts[i])return;editIndex=i;$('edit').style.display='flex';$('scoreInput').value=darts[i].score});$('save').addEventListener('click',()=>{let n=Number($('scoreInput').value);if(editIndex<0||!Number.isInteger(n)||n<0||n>60)return;darts[editIndex].score=n;darts[editIndex].label=String(n);hud();$('edit').style.display='none'});$('cancel').addEventListener('click',()=>{$('edit').style.display='none'});window.addEventListener('beforeunload',stop);window.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='monitoring'){previous=capture();candidate=null;quiet=0}});hud();start();
 })();
 </script></body></html>
