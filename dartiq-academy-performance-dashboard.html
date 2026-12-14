@@ -1072,16 +1072,17 @@ function unavailable(message){
   cloudRows=[];
   show();
   for(const id of ['total','unique','coaches','topgrade']) $(id).textContent='—';
-  dashboardSections.forEach(el=>{el.hidden=true;});
+  dashboardSections.forEach(el=>{el.hidden=false;});
+  for(const id of ['grades','coachActivity','history','drillProgress']) $(id).replaceChildren(text('p','Personal statistics unavailable until player connection is verified.','empty'));
   statusText.textContent=message;
   statusPanel.hidden=false;
 }
 async function loadCloud(){
   const generation=++requestGeneration;
   unavailable('Loading your personal Academy training history…');
-  if(!academyToken||academyToken==='TOKEN'){unavailable('No personal Academy token received. Open this dashboard from your DARTIQ player profile.');return;}
+  if(!academyToken||academyToken==='TOKEN'){unavailable('Personal training history is not connected yet.');return;}
   if(academyToken.length>2000||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(academyToken)){
-    unavailable('Glide supplied an invalid Academy token format. The API response must contain the signed token, not a player ID or email.');return;
+    unavailable('Personal training history could not be connected.');return;
   }
   try{
     let offset=0,all=[];
