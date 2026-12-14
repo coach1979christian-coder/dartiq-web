@@ -1,0 +1,69 @@
+name: DARTIQ BullTrack Android test
+on:
+  push:
+    branches: ['integration/bulltrack-native']
+    paths:
+      - 'integrations/bulltrack/**'
+      - '.github/workflows/bulltrack-native-test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/integration/bulltrack-native'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: Thomasff/BullTrack
+          ref: c3ab227185db1f03cdb4f8c1b2076802d9db6aea
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Apply isolated DARTIQ native bridge
+        run: node integrations/bulltrack/prepare-build.cjs upstream
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006" "cmake;3.22.1" > /dev/null
+      - name: Download OpenCV and ncnn
+        working-directory: upstream
+        run: node scripts/fetch-native-deps.js
+      - name: Download and verify trained model
+        working-directory: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p bulltrack-core/src/main/assets/ncnn
+          cd bulltrack-core/src/main/assets/ncnn
+          gh release download model-v1 --repo Thomasff/BullTrack --pattern 'model.ncnn.*'
+          printf '%s\n' '454a5a2c040c966149dc7785d30731a213b7ff381812509ea5f46e1f7c87de8c  model.ncnn.param' 'bc04f7cc77d19471d8885ec350335819f250f44fb05977c91dc2dbbd20ebc913  model.ncnn.bin' | sha256sum -c -
+      - name: Install and typecheck mobile application
+        working-directory: upstream/mobile
+        run: |
+          npm install
+          npx tsc --noEmit
+      - name: Build ARM64 test APK
+        working-directory: upstream/mobile/android
+        run: bash gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+      - name: Verify APK and archive corresponding source
+        run: |
+          mkdir -p dist
+          cp upstream/mobile/android/app/build/outputs/apk/release/app-release.apk dist/DARTIQ-BullTrack-Test-arm64.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify dist/DARTIQ-BullTrack-Test-arm64.apk
+          (cd dist && sha256sum DARTIQ-BullTrack-Test-arm64.apk > SHA256SUMS)
+          (cd upstream && { git ls-files -z; printf '%s\0' mobile/src/ui/components/DartiqLivePanel.tsx mobile/src/ui/components/dartiqLiveHtml.ts bulltrack-core/src/main/assets/ncnn/model.ncnn.param bulltrack-core/src/main/assets/ncnn/model.ncnn.bin; } | sort -zu | tar --null -T - -czf ../dist/BullTrack-DARTIQ-corresponding-source.tar.gz)
+          cp integrations/bulltrack/README.md dist/INTEGRATION-README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DARTIQ-BullTrack-Android-Test
+          path: dist/
+          retention-days: 7
+          if-no-files-found: error
