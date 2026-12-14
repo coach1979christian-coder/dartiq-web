@@ -13,7 +13,7 @@
 <ul><li>VIP Founder annual membership</li><li>Personalized AI darts coaching</li><li>Match performance insights and training</li></ul>
 <div id="loginPanel"><form id="loginForm"><label for="email">Your verified VIP email</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"><label for="password">Your DARTIQ password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password"><button type="submit" id="activate">Sign in &amp; start my 7-day free trial</button></form></div>
 <div id="newPasswordPanel" class="hidden"><p class="muted">Your secure VIP invitation is ready. Choose a password for your DARTIQ account.</p><form id="passwordForm"><label for="newPassword">Create password (minimum 12 characters)</label><input id="newPassword" type="password" minlength="12" autocomplete="new-password" required><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" minlength="12" autocomplete="new-password" required><button type="submit" id="savePassword">Save my DARTIQ password</button></form></div>
-<div id="membershipPanel" class="success hidden"><h2 id="membershipTitle">VIP Founder Membership</h2><p id="membershipText">Your DARTIQ VIP Founder membership already exists. No second checkout is needed.</p></div>
+<div id="membershipPanel" class="success hidden"><h2 id="membershipTitle">VIP Founder Membership</h2><p id="membershipText">Your DARTIQ VIP Founder membership already exists. No second checkout is needed.</p><a id="openDartiq" class="hidden" href="https://dartiq-core-vision-kqwm.glide.page" style="display:block;margin-top:18px;padding:15px;border-radius:11px;background:linear-gradient(100deg,#0066ed,#00b7f2);color:white;font-weight:800;text-decoration:none">OPEN DARTIQ</a></div>
 <div id="readyPanel" class="hidden"><p class="muted">Your password is saved. Continue to check your existing membership or activate your Founder trial.</p><button id="continueButton" type="button">Start My 7-Day Free Trial</button></div>
 <p id="status" role="status" aria-live="polite"></p>
 <p class="note">Payment details are entered securely on Stripe. No charge during the 7-day trial.</p>
@@ -47,6 +47,7 @@ async function startCheckout(button){
    $('loginPanel').classList.add('hidden');
    $('readyPanel').classList.add('hidden');
    $('membershipPanel').classList.remove('hidden');
+   $('openDartiq').classList.toggle('hidden', !['ACTIVE','TRIALING'].includes(state));
    $('title').textContent='Welcome back, VIP Founder';
    $('subtitle').textContent='Your existing Founder membership is recognized.';
    $('membershipTitle').textContent=state==='TRIALING'?'Your VIP Founder Trial Is Active':state==='ACTIVE'?'Your VIP Founder Membership Is Active':'Your VIP Founder Membership';
