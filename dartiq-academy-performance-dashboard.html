@@ -1045,7 +1045,17 @@ window.addEventListener('storage',e=>{
 // A raw player email or ID is never accepted as authorization.
 const endpoint='https://usglrseckxwcdykrwuvh.supabase.co/functions/v1/dartiq-academy-results';
 const fragment=new URLSearchParams(location.hash.slice(1));
-function readAcademyToken(){return (new URLSearchParams(location.hash.slice(1)).get('academy_token')||new URLSearchParams(location.search).get('academy_token')||'').trim();}
+function readAcademyToken(){
+  let raw=(new URLSearchParams(location.hash.slice(1)).get('academy_token')||new URLSearchParams(location.search).get('academy_token')||'').trim();
+  for(let i=0;i<3;i++){
+    if(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(raw))return raw;
+    try{const parsed=JSON.parse(raw); if(typeof parsed==='string'){raw=parsed.trim();continue;} if(parsed&&typeof parsed.token==='string'){raw=parsed.token.trim();continue;}}catch{}
+    if(/^Bearer\s+/i.test(raw)){raw=raw.replace(/^Bearer\s+/i,'').trim();continue;}
+    try{const decoded=decodeURIComponent(raw);if(decoded!==raw){raw=decoded.trim();continue;}}catch{}
+    break;
+  }
+  return raw;
+}
 let academyToken=readAcademyToken();
 let requestGeneration=0;
 const statusPanel=document.createElement('section');
@@ -1071,7 +1081,7 @@ async function loadCloud(){
   unavailable('Loading your personal Academy training history…');
   if(!academyToken||academyToken==='TOKEN'){unavailable('No personal Academy token received. Open this dashboard from your DARTIQ player profile.');return;}
   if(academyToken.length>2000||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(academyToken)){
-    unavailable('Academy access could not be verified. Reopen this dashboard from DARTIQ.');return;
+    unavailable('Glide supplied an invalid Academy token format. The API response must contain the signed token, not a player ID or email.');return;
   }
   try{
     let offset=0,all=[];
