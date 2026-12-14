@@ -455,8 +455,10 @@ select:focus-visible{
 
 </main>
 
-<script>
-'use strict';
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+const db=createClient('https://usglrseckxwcdykrwuvh.supabase.co','sb_publishable_mSQ3imYCnUspBJdpl6ybQA__TdZtZ2a',{auth:{persistSession:false}});
+let cloudRows=[];
 
 const FORGE_KEY='dartiq-forge-history';
 const LEGACY_KEY='legacy-history';
@@ -586,7 +588,8 @@ function normalize(r,index,prefix){
   };
 }
 
-function records(){
+function records(){ return cloudRows; }
+function legacyRecordsDisabled(){
   const inputs=[
     [FORGE_KEY,'forge'],
     [LEGACY_KEY,'legacy'],
@@ -1049,6 +1052,11 @@ window.addEventListener('storage',e=>{
 show();
 $('storageStatus').textContent='Training history is temporarily unavailable while secure individual player synchronization is being implemented. Existing records have not been deleted.';
 for(const id of ['toggleForm','export','import','clearManual']) $(id).disabled=true;
+const authPanel=document.createElement('section');authPanel.className='panel';authPanel.innerHTML='<h2>Secure player login</h2><form id="cloudLogin"><input type="email" id="cloudEmail" placeholder="DARTIQ email" required style="width:100%;margin-bottom:8px"><input type="password" id="cloudPassword" placeholder="DARTIQ password" required style="width:100%;margin-bottom:8px"><button class="primary" type="submit">Sign in</button></form><button id="cloudLogout" hidden>Sign out</button><p id="cloudMessage"></p>';document.querySelector('header').after(authPanel);
+async function loadCloud(){cloudRows=[];show();const {data:{user},error}=await db.auth.getUser();if(error||!user)return;const {data,error:err}=await db.from('dartiq_academy_training_results').select('*').eq('user_id',user.id).order('completed_at',{ascending:false});if(err)throw err;cloudRows=(data||[]).map((r,i)=>normalize({...r,title:r.practice_title,practiceId:r.practice_id},i,'cloud')).filter(Boolean);show();$('storageStatus').textContent='Secure personal cloud history. Older unassigned browser results are preserved separately.';}
+$('cloudLogin').onsubmit=async e=>{e.preventDefault();$('cloudMessage').textContent='Signing in…';const {error}=await db.auth.signInWithPassword({email:$('cloudEmail').value.trim(),password:$('cloudPassword').value});$('cloudPassword').value='';if(error){$('cloudMessage').textContent=error.message;return;}try{await loadCloud();$('cloudLogin').hidden=true;$('cloudLogout').hidden=false;$('cloudMessage').textContent='Signed in securely.';}catch(err){$('cloudMessage').textContent=err.message;}};
+$('cloudLogout').onclick=async()=>{cloudRows=[];show();await db.auth.signOut();$('cloudLogin').hidden=false;$('cloudLogout').hidden=true;$('cloudMessage').textContent='Signed out.';};
+$('refresh').onclick=()=>loadCloud().catch(e=>$('cloudMessage').textContent=e.message);
 </script>
 </body>
 </html>
