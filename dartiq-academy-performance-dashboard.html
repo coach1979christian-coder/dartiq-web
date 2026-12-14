@@ -1045,7 +1045,8 @@ window.addEventListener('storage',e=>{
 // A raw player email or ID is never accepted as authorization.
 const endpoint='https://usglrseckxwcdykrwuvh.supabase.co/functions/v1/dartiq-academy-results';
 const fragment=new URLSearchParams(location.hash.slice(1));
-let academyToken=fragment.get('academy_token')||'';
+function readAcademyToken(){return (new URLSearchParams(location.hash.slice(1)).get('academy_token')||new URLSearchParams(location.search).get('academy_token')||'').trim();}
+let academyToken=readAcademyToken();
 let requestGeneration=0;
 const statusPanel=document.createElement('section');
 statusPanel.className='panel';
@@ -1068,7 +1069,7 @@ function unavailable(message){
 async function loadCloud(){
   const generation=++requestGeneration;
   unavailable('Loading your personal Academy training history…');
-  if(!academyToken){unavailable(unavailableText);return;}
+  if(!academyToken||academyToken==='TOKEN'){unavailable('No personal Academy token received. Open this dashboard from your DARTIQ player profile.');return;}
   if(academyToken.length>2000||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(academyToken)){
     unavailable('Academy access could not be verified. Reopen this dashboard from DARTIQ.');return;
   }
@@ -1098,7 +1099,7 @@ async function loadCloud(){
 }
 for(const id of ['toggleForm','export','import','clearManual']) $(id).disabled=true;
 $('refresh').onclick=loadCloud;
-window.addEventListener('hashchange',()=>{academyToken=new URLSearchParams(location.hash.slice(1)).get('academy_token')||'';loadCloud();});
+window.addEventListener('hashchange',()=>{academyToken=readAcademyToken();loadCloud();});
 window.addEventListener('pagehide',()=>{requestGeneration++;cloudRows=[];});
 window.addEventListener('pageshow',e=>{if(e.persisted)loadCloud();});
 loadCloud();
