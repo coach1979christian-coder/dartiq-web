@@ -1,0 +1,27 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>DARTIQ BullTrack Native Test</title>
+<style>body{margin:0;padding:12px;background:#020712;color:#f1f8ff;font:13px system-ui}header{display:flex;justify-content:space-between;align-items:center;color:#36b9ff;font-weight:800;letter-spacing:1px}.state{font-size:10px;color:#a8bdd8;letter-spacing:0}.total{display:flex;align-items:center;justify-content:space-between;margin:9px 0}.total b{font-size:30px;color:#36b9ff}.darts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.dart{border:1px solid #264567;border-radius:8px;background:#0b1c31;text-align:center;padding:6px}.dart b{display:block;font-size:19px;color:#32eca7}.dart.warn b{color:#ffd173}small{color:#a8bdd8}#detail{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:8px;color:#a8bdd8;font-size:10px}</style>
+</head><body><header>DARTIQ <span class="state" id="state">WAITING FOR NATIVE ENGINE</span></header>
+<div class="total"><span>LIVE VISIT TOTAL</span><b id="total">0</b><small id="visits">0 confirmed visits</small></div>
+<div class="darts" id="darts"><div class="dart"><small>DART 1</small><b>—</b></div><div class="dart"><small>DART 2</small><b>—</b></div><div class="dart"><small>DART 3</small><b>—</b></div></div>
+<div id="detail">Android native test only · no simulated detection</div>
+<script>
+'use strict';
+window.dartiqReceiveBullTrack=function(raw){
+ let s;try{s=JSON.parse(raw)}catch{return false}
+ if(!s||s.version!==1||s.engine!=='bulltrack-native'||!Array.isArray(s.darts)||s.darts.length>3)return false;
+ const darts=s.darts;
+ if(darts.some(d=>!d||!Number.isInteger(d.score)||d.score<0||d.score>60||typeof d.label!=='string'))return false;
+ document.getElementById('state').textContent=s.error?'ENGINE ERROR':s.status==='roundInProgress'?(s.captureReady?'LIVE · BULLTRACK':'CALIBRATING'):s.status==='showingResult'?'REVIEW VISIT':s.status==='gameOver'?'GAME COMPLETE':'READY / BETWEEN VISITS';
+ document.getElementById('total').textContent=String(darts.reduce((a,d)=>a+d.score,0));
+ document.getElementById('visits').textContent=String(s.confirmedVisits)+' confirmed visits';
+ const slots=document.getElementById('darts').children;
+ for(let i=0;i<3;i++){const d=darts[i];slots[i].classList.toggle('warn',!!d?.needsCheck);slots[i].querySelector('b').textContent=d?(d.label+(d.needsCheck?' ?':'')):'—';}
+ document.getElementById('detail').textContent=s.error||('Native score snapshot · '+(darts.some(d=>d.needsCheck)?'check uncertain dart':'no uncertain darts')+' · '+new Date(s.receivedAt).toLocaleTimeString());
+ window.dispatchEvent(new CustomEvent('dartiq:bulltrack',{detail:s}));
+ return true;
+};
+</script></body></html>
