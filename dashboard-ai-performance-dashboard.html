@@ -381,13 +381,30 @@ body{
 
 const p=new URLSearchParams(window.location.search);
 
-function safe(key,fallback){
-  const raw=p.get(key);
-  if(raw===null||raw.trim()==="")return fallback;
-  const cleaned=raw.replace(/[{}]/g,"").trim();
-  return cleaned||fallback;
+/* DARTIQ unified embed parameter reader: legacy keys remain preferred. */
+const embedAliases={"score":["aiscore","aiCoachScore","latestAIScore","latestCoachScore"],"aiscore":["score","aiCoachScore","latestAIScore","latestCoachScore"],"average":["currentavg","avg","latestAvg","latestAverage"],"currentavg":["average","avg","latestAvg","latestAverage"],"bestavg":["bestAverage","personalBestAverage"],"highcheckout":["highestCheckout","bestCheckout","checkout"],"checkout":["highcheckout","highestCheckout","bestCheckout"],"checkoutpct":["checkoutPercentage","checkoutPercent","latestCheckoutPct","latestCheckoutPercentage"],"first9":["first9avg","firstNineAverage","latestFirst9"],"sessions":["sessionCount","totalSessions","completedSessions"],"total180":["total180s","count180","180s"],"total140":["total140s","count140","140s"],"grade":["aiGrade","latestGrade"],"name":["playername","firstName","playerName","fullName"],"goal":["nextGoal","trainingGoal"],"weakness":["mainIssue","currentMainIssue","latestMainIssue"],"focus":["trainingFocus","weeklyFocus","mainIssue","weakness","latestMainIssue"],"insight":["aiInsight","latestInsight","coachInsight"],"summary":["reportSummary","aiSummary"],"observation":["aiObservation","mainIssue","weakness","latestMainIssue"],"advice":["coachAdvice","latestCoachAdvice"]};
+const embedNumeric={"score":100,"aiscore":100,"average":180,"currentavg":180,"bestavg":180,"highcheckout":170,"checkout":170,"checkoutpct":100,"first9":180,"sessions":9007199254740991,"total180":9007199254740991,"total140":9007199254740991};
+function readEmbed(params,key,fallback,aliases,numeric){
+ const cleanKey=k=>k.toLowerCase().replace(/[\s_-]/g,"");
+ const isNumber=Object.prototype.hasOwnProperty.call(numeric,key);
+ for(const alias of [key,...(aliases[key]||[])]){
+   const entries=[...params.entries()].filter(([k])=>cleanKey(k)===cleanKey(alias));
+   entries.sort((a,b)=>Number(b[0]===alias)-Number(a[0]===alias));
+   for(const [,raw] of entries){
+     const v=raw.trim();
+     if(!v||/^(?:--|—|…|\.\.\.|null|undefined|nan|n\/a|none)$/i.test(v)||/\{[^{}]*\}/.test(v))continue;
+     if(!isNumber)return v;
+     const nraw=v.replace(/\s/g,"").replace(/%$/,"").replace(",",".");
+     if(!/^\d+(?:\.\d+)?$/.test(nraw))continue;
+     const n=Number(nraw);
+     if(!Number.isFinite(n)||n<0||n>numeric[key])continue;
+     if(["sessions","total180","total140","highcheckout","checkout"].includes(key)&&!Number.isInteger(n))continue;
+     return String(n);
+   }
+ }
+ return fallback;
 }
-
+function safe(key,fallback){return readEmbed(p,key,fallback,embedAliases,embedNumeric)}
 function getPlayerName(){
   const keys=[
     "playername","playerName","player_name",
@@ -451,7 +468,7 @@ const get=id=>document.getElementById(id);
 const set=(id,value)=>{get(id).textContent=value;};
 
 set("score",d.score);
-set("grade",d.grade.toUpperCase());
+set("grade",d.score==="--"?"NO DATA":d.grade.toUpperCase());
 set("bestavg",d.bestavg);
 set("sessions",d.sessions);
 set("highcheckout",d.highcheckout);
