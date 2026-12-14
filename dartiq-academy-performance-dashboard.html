@@ -500,6 +500,10 @@ const colors={
 };
 
 function arrayRead(key){
+  // Unattributed browser history must not be exposed across player accounts.
+  return [];
+}
+function legacyArrayReadDisabled(key){
   try{
     const v=JSON.parse(localStorage.getItem(key)||'[]');
     return Array.isArray(v)?v:[];
@@ -1043,6 +1047,8 @@ window.addEventListener('storage',e=>{
 });
 
 show();
+$('storageStatus').textContent='Training history is temporarily unavailable while secure individual player synchronization is being implemented. Existing records have not been deleted.';
+for(const id of ['toggleForm','export','import','clearManual']) $(id).disabled=true;
 </script>
 </body>
 </html>
