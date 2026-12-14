@@ -1,0 +1,7 @@
+# DARTIQ × BullTrack native evaluation
+
+Experimental Android companion, not a replacement for the deployed DARTIQ browser autoscoring page. This isolated branch builds an APK from BullTrack's pinned upstream source (https://github.com/Thomasff/BullTrack/tree/c3ab227185db1f03cdb4f8c1b2076802d9db6aea) and connects the genuine native detector's game-store snapshots to a bundled local DARTIQ HTML panel. No remote page, camera upload, Supabase write or simulated recognition. BullTrack still owns calibration, camera, dart correction and visit controls. The panel displays live dart labels, visit sum, uncertainty and confirmed visit count. This is not a measured latency claim.
+
+Build: use the branch's GitHub Actions workflow. Download the APK artifact and extract it, install on Android ARM64, select steel-tip and 501, mount the phone as upstream describes and start a round. Check all three native dart results, corrections, confirmation and removal; the DARTIQ panel must mirror the native results. The test APK has a separate application ID and uses a debug signing key, not production signing.
+
+License: upstream BullTrack code and model are AGPL-3.0-or-later; the new isolated integration files are AGPL-3.0-or-later. Preserve upstream copyright and notices and provide corresponding source with any distributed APK. The workflow retains an accompanying source archive. Do not merge this into or distribute with DARTIQ's proprietary production stack before commercial licensing review. No existing DARTIQ production code is changed.
