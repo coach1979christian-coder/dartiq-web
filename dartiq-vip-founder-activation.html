@@ -14,7 +14,7 @@
 <div id="loginPanel"><form id="loginForm"><label for="email">Your verified VIP email</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"><label for="password">Your DARTIQ password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Password"><button type="submit" id="activate">Sign in &amp; start my 7-day free trial</button></form></div>
 <div id="newPasswordPanel" class="hidden"><p class="muted">Your secure VIP invitation is ready. Choose a password for your DARTIQ account.</p><form id="passwordForm"><label for="newPassword">Create password (minimum 12 characters)</label><input id="newPassword" type="password" minlength="12" autocomplete="new-password" required><label for="confirmPassword">Confirm password</label><input id="confirmPassword" type="password" minlength="12" autocomplete="new-password" required><button type="submit" id="savePassword">Save my DARTIQ password</button></form></div>
 <div id="membershipPanel" class="success hidden"><h2 id="membershipTitle">VIP Founder Membership</h2><p id="membershipText">Your DARTIQ VIP Founder membership already exists. No second checkout is needed.</p></div>
-<div id="readyPanel" class="hidden"><p class="muted">Your password is saved. Your subscription does not start until you complete Stripe checkout.</p><button id="continueButton" type="button">Start My 7-Day Free Trial</button></div>
+<div id="readyPanel" class="hidden"><p class="muted">Your password is saved. Continue to check your existing membership or activate your Founder trial.</p><button id="continueButton" type="button">Start My 7-Day Free Trial</button></div>
 <p id="status" role="status" aria-live="polite"></p>
 <p class="note">Payment details are entered securely on Stripe. No charge during the 7-day trial.</p>
 <div id="successPanel" class="success hidden"><h2>Checkout complete</h2><p>Your VIP Founder trial checkout was submitted. Your membership activates when Stripe confirms the subscription.</p><p class="note">Your trial details are available in your DARTIQ membership account.</p></div>
@@ -51,6 +51,8 @@ async function startCheckout(button){
    $('subtitle').textContent='Your existing Founder membership is recognized.';
    $('membershipTitle').textContent=state==='TRIALING'?'Your VIP Founder Trial Is Active':state==='ACTIVE'?'Your VIP Founder Membership Is Active':'Your VIP Founder Membership';
    $('membershipText').textContent=state==='TRIALING'?'Your seven-day trial has already started. You do not need to activate another subscription.':state==='ACTIVE'?'Your annual VIP Founder membership is already active. No second payment is necessary.':'Membership status: '+state+'. Contact DARTIQ support if you need help with your subscription.';
+   document.querySelector('.offer').classList.add('hidden');
+   document.querySelector('.note').classList.add('hidden');
    status('');
    return;
   }
@@ -85,6 +87,7 @@ if(success){
    }
    history.replaceState(null,'',location.pathname+(sandbox?'?sandbox=1':''));
    $('newPasswordPanel').classList.add('hidden');$('readyPanel').classList.remove('hidden');
+   $('continueButton').textContent='Continue to my VIP membership';
    status('Password saved successfully.');
   }catch(err){status(err.message||'Account activation failed.',true);button.disabled=false;}
  });
