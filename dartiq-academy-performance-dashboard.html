@@ -182,7 +182,7 @@ select:focus-visible{
 .gradeRow>label{width:66px;font-size:12px}
 .gradeRow>small{width:35px;text-align:right}
 .empty{text-align:center;padding:25px 10px;color:#9fb9d2}
-.hidden{display:none!important}
+.hidden,[hidden]{display:none!important}
 .formGrid{
   display:grid;
   gap:10px;
@@ -249,7 +249,7 @@ select:focus-visible{
   <p>One performance history. Every Academy coach.</p>
 </header>
 
-<section class="stats" aria-label="Training statistics">
+<section class="stats" aria-label="Training statistics" hidden>
   <div class="stat">
     <span>Completed Sessions</span>
     <strong id="total">0</strong>
@@ -272,8 +272,8 @@ select:focus-visible{
   </div>
 </section>
 
-<div class="two">
-  <section class="panel">
+<div class="two" hidden>
+  <section class="panel" hidden>
     <h2>Performance Grades</h2>
     <div id="grades"></div>
     <p class="hint">
@@ -282,7 +282,7 @@ select:focus-visible{
     </p>
   </section>
 
-  <section class="panel">
+  <section class="panel" hidden>
     <h2>My Coach Activity</h2>
     <div id="coachActivity"></div>
     <p class="hint">
@@ -291,7 +291,7 @@ select:focus-visible{
   </section>
 </div>
 
-<section class="panel">
+<section class="panel" hidden>
   <div class="row">
     <h2>Completed Training History</h2>
     <button id="refresh" type="button" class="outline">
@@ -317,7 +317,7 @@ select:focus-visible{
   <div id="history" class="results"></div>
 </section>
 
-<section class="panel">
+<section class="panel" hidden>
   <div class="row">
     <h2>Drill Progress</h2>
     <span class="eyebrow">REPEAT ATTEMPTS</span>
@@ -331,7 +331,7 @@ select:focus-visible{
   </p>
 </section>
 
-<section class="panel">
+<section class="panel" hidden>
   <div class="row">
     <h2>Record Academy Training</h2>
     <button type="button" id="toggleForm" class="primary">
@@ -415,7 +415,7 @@ select:focus-visible{
   </form>
 </section>
 
-<section class="panel">
+<section class="panel" hidden>
   <h2>Training Data</h2>
 
   <p class="note">
