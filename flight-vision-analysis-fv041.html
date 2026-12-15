@@ -325,6 +325,26 @@ button:not(:disabled):hover{filter:brightness(1.09)}
 .metric{border-color:#364257}
 .metric b{color:#B9DCFF}
 .section-title{color:#D5DCE8;border-left:2px solid #A78BFA;padding-left:9px}
+
+/* Compact player view; technical diagnostics remain available on demand. */
+.brand{margin:4px 0 12px}
+.brand .signature{margin:7px 0 4px}
+.brand .version{margin-top:2px}
+.flight-overview{padding:10px}
+.flight-illustration{max-height:160px;margin-bottom:8px}
+.flight-tile{min-height:70px;gap:7px;padding:8px 5px}
+.overview-note{margin-top:9px;font-size:11px}
+#analyseBtn{margin-top:10px}
+.video-title{margin-top:15px}
+.player-results .section-title{margin-top:14px}
+.player-results .result-row{padding:8px 0}
+.technical-details{margin-top:14px;border:1px solid #364257;border-radius:12px;background:#10141C;padding:0 12px}
+.technical-details>summary{cursor:pointer;padding:13px 0;font-size:13px;font-weight:700;color:#D5DCE8}
+.technical-details>summary:focus-visible{outline:2px solid #36D9FF;outline-offset:3px}
+.technical-details[open]{padding-bottom:12px}
+.technical-details .meta{margin-top:0}
+.technical-details .section-title{font-size:12px}
+@media(min-width:650px){.flight-illustration{max-height:190px}.flight-tile{min-height:84px}}
 </style>
 </head>
 
@@ -336,7 +356,7 @@ button:not(:disabled):hover{filter:brightness(1.09)}
   <h1>DARTIQ FLIGHT VISION</h1>
   <p class="signature">OBSIDIAN SIGNATURE EDITION</p>
   <div class="version">
-    FV-04.1 · DART DETECTION CALIBRATION
+    FV-04.1
   </div>
 </div>
 
@@ -361,7 +381,7 @@ button:not(:disabled):hover{filter:brightness(1.09)}
 <div class="flight-tile"><strong aria-label="Not measured">—</strong><span>Velocity</span></div>
 <div class="flight-tile"><strong aria-label="Not measured">—</strong><span>Oscillation</span></div>
   </div>
-  <p class="overview-note">Illustrative flight path. Advanced measurements are not yet available in FV-04.1; validated capture and calibration are required.</p>
+  <p class="overview-note">Illustration only · Advanced metrics pending validation.</p>
 </section>
 <button id="analyseBtn" disabled>
   ANALYZE FLIGHT
@@ -389,6 +409,23 @@ button:not(:disabled):hover{filter:brightness(1.09)}
   <div id="progressBar"></div>
 </div>
 
+<section class="player-results" aria-labelledby="playerResultsTitle"><h2 id="playerResultsTitle" class="section-title">THROW SUMMARY</h2><div class="results"><div class="result-row">
+<span>Throw detected</span>
+<b id="throwDetected">NOT ANALYSED</b>
+</div>
+<div class="result-row">
+<span>Estimated release</span>
+<b id="releaseTime">—</b>
+</div>
+<div class="result-row">
+<span>Dart candidate</span>
+<b id="dartDetected">NOT ANALYSED</b>
+</div>
+<div class="result-row">
+<span>Candidate confidence</span>
+<b id="dartConfidence">—</b>
+</div></div></section>
+<details class="technical-details"><summary>Technical details &amp; calibration</summary>
 <div class="meta">
 
 <div class="metric">
@@ -462,10 +499,7 @@ FV-03 · THROW EVENT ANALYSIS
 
 <div class="results">
 
-<div class="result-row">
-<span>Throw event detected</span>
-<b id="throwDetected">NOT ANALYSED</b>
-</div>
+
 
 <div class="result-row">
 <span>Motion start</span>
@@ -477,10 +511,7 @@ FV-03 · THROW EVENT ANALYSIS
 <b id="peakMotionTime">—</b>
 </div>
 
-<div class="result-row">
-<span>Probable release</span>
-<b id="releaseTime">—</b>
-</div>
+
 
 <div class="result-row">
 <span>Post-release</span>
@@ -510,15 +541,9 @@ FV-04 · DART CANDIDATE DETECTION
 
 <div class="results">
 
-<div class="result-row">
-<span>Dart candidate detected</span>
-<b id="dartDetected">NOT ANALYSED</b>
-</div>
 
-<div class="result-row">
-<span>Detection confidence</span>
-<b id="dartConfidence">—</b>
-</div>
+
+
 
 <div class="result-row">
 <span>First dart candidate</span>
@@ -640,6 +665,7 @@ are displayed even when the final dart detector
 rejects them.
 </p>
 
+</details>
 <canvas id="canvas"></canvas>
 
 </div>
