@@ -9,12 +9,12 @@
 <style>
 :root{
   color-scheme:dark;
-  --bg:#03070d;
-  --panel:#08111c;
-  --line:#12324d;
-  --blue:#18a8ff;
-  --text:#f4f8fb;
-  --muted:#8fa5b8;
+  --bg:#07090D;
+  --panel:#151922;
+  --line:#323A47;
+  --blue:#F0F4FA;
+  --text:#F0F4FA;
+  --muted:#8B9AAF;
   --ok:#35e58a;
   --bad:#ff6474;
   --warn:#ffc857;
@@ -32,7 +32,7 @@ html,body{
 body{
   font-family:Arial,Helvetica,sans-serif;
   background:
-    radial-gradient(circle at 50% 0,#0a2842 0,#06111d 35%,var(--bg) 72%);
+    radial-gradient(circle at 50% 0,#202631 0,#10141C 35%,var(--bg) 72%);
   color:var(--text);
   padding:12px;
 }
@@ -53,7 +53,7 @@ body{
   font-size:clamp(26px,6vw,42px);
   letter-spacing:3px;
   color:var(--blue);
-  text-shadow:0 0 20px #168edb;
+  text-shadow:0 0 20px #8B9AAF66;
 }
 
 .brand p{
@@ -66,19 +66,19 @@ body{
   display:inline-block;
   margin-top:5px;
   padding:5px 11px;
-  border:1px solid #14507a;
+  border:1px solid #505A6A;
   border-radius:20px;
-  color:#8fd5ff;
+  color:#D5DCE8;
   font-size:11px;
   letter-spacing:1px;
 }
 
 .card{
-  background:rgba(8,17,28,.95);
+  background:rgba(21,25,34,.97);
   border:1px solid var(--line);
   border-radius:18px;
   padding:13px;
-  box-shadow:0 0 30px rgba(24,168,255,.09);
+  box-shadow:0 0 30px rgba(213,220,232,.06);
 }
 
 .video-shell{
@@ -87,7 +87,7 @@ body{
   overflow:hidden;
   border-radius:13px;
   background:#000;
-  border:1px solid #164b70;
+  border:1px solid #505A6A;
 }
 
 video{
@@ -104,15 +104,15 @@ video{
   margin-top:13px;
   padding:13px;
   border-radius:12px;
-  background:#050b12;
-  border:1px solid #132b3d;
+  background:#10141C;
+  border:1px solid #323A47;
 }
 
 .dot{
   width:11px;
   height:11px;
   border-radius:50%;
-  background:#778896;
+  background:#8B9AAF;
   box-shadow:0 0 10px currentColor;
   flex:0 0 auto;
 }
@@ -131,10 +131,10 @@ button{
   width:100%;
   margin-top:13px;
   padding:15px;
-  border:1px solid #1679b7;
+  border:1px solid #D5DCE8;
   border-radius:12px;
-  background:linear-gradient(180deg,#169be9,#0875ba);
-  color:#fff;
+  background:linear-gradient(135deg,#F0F4FA,#B7C1D0);
+  color:#07090D;
   font-weight:800;
   font-size:14px;
   cursor:pointer;
@@ -148,8 +148,8 @@ button:disabled{
 .progress{
   height:9px;
   border-radius:20px;
-  background:#04101a;
-  border:1px solid #12324d;
+  background:#07090D;
+  border:1px solid #323A47;
   overflow:hidden;
   margin-top:12px;
 }
@@ -170,8 +170,8 @@ button:disabled{
 
 .metric{
   padding:11px 7px;
-  background:#050b12;
-  border:1px solid #10283a;
+  background:#10141C;
+  border:1px solid #323A47;
   border-radius:10px;
   text-align:center;
   min-width:0;
@@ -201,8 +201,8 @@ button:disabled{
 }
 
 .results{
-  background:#050b12;
-  border:1px solid #10283a;
+  background:#10141C;
+  border:1px solid #323A47;
   border-radius:12px;
   padding:12px;
 }
@@ -212,7 +212,7 @@ button:disabled{
   justify-content:space-between;
   gap:12px;
   padding:9px 0;
-  border-bottom:1px solid #10202d;
+  border-bottom:1px solid #323A47;
 }
 
 .result-row:last-child{
@@ -240,8 +240,8 @@ button:disabled{
   margin-top:8px;
   padding:10px;
   border-radius:10px;
-  border:1px solid #12324d;
-  background:#07101a;
+  border:1px solid #323A47;
+  background:#151922;
 }
 
 .candidate-head{
@@ -283,6 +283,13 @@ canvas{
   body{padding:8px}
   .card{padding:10px}
 }
+
+/* OBSIDIAN Signature Edition */
+:root{--primary:#F0F4FA;--secondary:#8B9AAF;--highlight:#D5DCE8}
+.card{background:linear-gradient(145deg,#1B202A,var(--panel));box-shadow:0 6px 24px #00000029}
+button:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+button:not(:disabled):hover{filter:brightness(1.09)}
+.progress > div{background:linear-gradient(90deg,var(--secondary),var(--primary))}
 </style>
 </head>
 
