@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#02070e">
-<title>DARTIQ | Match Engine V8.7 R2 · Live Autoscoring</title>
+<title>DARTIQ | Match Engine V8.7 R3 · Smartphone Pairing</title>
 <style>
 :root{--bg:#02070e;--panel:#071522;--panel2:#091b2b;--blue:#39a9ff;--blue2:#27b8ff;--white:#f4f9ff;--muted:#8fa7bb;--line:#17364c;--danger:#ff4d61;--success:#39e58c}
 *{box-sizing:border-box}
@@ -93,6 +93,7 @@ h1{font-size:23px}
 .checkout-route{font-size:9px}
 }
 #cameraPanel{margin:12px 0}#cameraFrame{width:100%;height:clamp(480px,75dvh,720px);border:1px solid #27506c;border-radius:12px;background:#020712;display:block}#cameraTurn{margin:7px 0}#cameraNotice{margin:6px 0;text-align:center}.mode-row{display:flex;flex-wrap:wrap}.mode-row button{flex:1;min-width:85px}
+#phonePairPanel{padding:10px;border:1px solid #27506c;border-radius:12px;margin:10px 0;text-align:center}#phoneQr{width:min(100%,290px);height:auto;display:block;margin:10px auto;border-radius:6px}#phoneLink{display:block;color:#62c7ff;overflow-wrap:anywhere;font-size:12px;margin:6px 0}#phoneStatus{font-size:12px;line-height:1.5;color:#b9d9ed}.camera-source-row{display:flex;gap:6px;margin:8px 0}.camera-source-row button{flex:1}
 </style>
 </head>
 <body>
@@ -199,6 +200,8 @@ h1{font-size:23px}
 
 <div id="cameraPanel" class="hidden">
 <div class="eyebrow">DARTIQ V62 · MATCH CAMERA</div>
+<div class="camera-source-row"><button id="localCameraBtn" class="secondary" onclick="useLocalCamera()">THIS DEVICE</button><button id="phoneCameraBtn" class="secondary" onclick="pairPhone()">CONNECT SMARTPHONE</button></div>
+<div id="phonePairPanel" class="hidden"><div class="eyebrow">SMARTPHONE CAMERA</div><div id="phoneStatus" role="status">Creating secure connection…</div><div id="phoneQrWrap"><canvas id="phoneQr" aria-label="Scan this QR code using your phone camera"></canvas><p class="small">Scan the QR code on your phone. Open the link, allow camera access and aim at the empty dartboard.</p><button id="copyPhoneLink" class="secondary" onclick="copyPhonePairLink()">COPY PAIRING LINK</button><a id="phoneLink" target="_blank" rel="noopener noreferrer">Open camera link</a></div><p class="small">Keep the phone screen open and the phone stationary. Scores appear here on the laptop.</p></div>
 <button id="cameraTurn" class="primary" onclick="toggleCameraTurn()">PAUSE / OPPONENT TURN</button>
 <button class="secondary" style="width:100%;margin-bottom:6px" onclick="cancelCameraTurn()">CANCEL EMPTY TURN / MANUAL FALLBACK</button>
 <div id="cameraSync" class="small center" role="status"></div><div id="cameraNotice" class="small">Allow camera access. Calibrate with an empty board.</div>
@@ -275,7 +278,7 @@ h1{font-size:23px}
 <footer>DARTIQ • INTELLIGENT DARTS PERFORMANCE</footer>
 </div>
 
-<script>
+<script src="dartiq-phone-relay.js?v=1"></script><script src="dartiq-local-qr.js?v=1"></script><script>
 "use strict";
 
 const params=new URLSearchParams(location.search);
@@ -341,6 +344,51 @@ let matchStartedAt="";
 let completionSyncConfirmed=false;
 let selectedCoaching=null;
 let cameraChannel="",cameraVisit="",cameraLoaded=false,cameraArmed=false,cameraBusy=false,cameraPending=false,cameraPausing=false,cameraAccepts=new Map();
+let cameraSource="local",phoneRelay=null,phoneLink="",pairGeneration=0,pairCreating=false,phoneOnline=false;
+function cameraSourceLocked(){return cameraBusy||cameraPending||cameraPausing||saving||currentDarts.length>0}
+function endPhonePair(){
+ pairGeneration++;pairCreating=false;phoneOnline=false;phoneLink="";
+ const old=phoneRelay;phoneRelay=null;if(old)old.close();
+ $("phonePairPanel").classList.add("hidden");$("phoneLink").removeAttribute("href");
+ $("phoneQrWrap").classList.remove("hidden");
+}
+function useLocalCamera(){
+ if(mode!=="auto"||finished||cameraSourceLocked()){message("Finish your current visit before changing camera.");return}
+ if(cameraSource==="local"&&cameraChannel)return;
+ closeCamera();openCamera();
+}
+async function copyPhonePairLink(){
+ if(!phoneLink)return;
+ try{await navigator.clipboard.writeText(phoneLink);$("phoneStatus").textContent="Pairing link copied. Open it on your smartphone."}
+ catch(e){$("phoneStatus").textContent="Copy unavailable. Scan the QR code instead."}
+}
+async function pairPhone(){
+ if(mode!=="auto"||finished||cameraSourceLocked()||pairCreating){message("Finish your current visit before changing camera.");return}
+ if(!window.DARTIQPair||!window.DARTIQQR){message("Pairing resources unavailable. Reload Match Play.");return}
+ closeCamera();cameraSource="phone";pairCreating=true;
+ const gen=++pairGeneration;
+ $("cameraFrame").classList.add("hidden");$("phonePairPanel").classList.remove("hidden");$("phoneQrWrap").classList.add("hidden");
+ $("phoneStatus").textContent="Creating secure pairing…";cameraUi();
+ try{
+  const p=await DARTIQPair.create();
+  if(gen!==pairGeneration||mode!=="auto"||finished){DARTIQPair.connect({id:p.id,token:p.laptop,role:"laptop",onMessage:()=>{}}).close();return}
+  cameraChannel=p.id;
+  const u=new URL("dartiq-phone-camera.html",location.href);u.search="";u.hash=new URLSearchParams({pair:p.id,token:p.phone}).toString();
+  phoneLink=u.href;$("phoneLink").href=phoneLink;DARTIQQR.draw($("phoneQr"),phoneLink);
+  $("phoneQrWrap").classList.remove("hidden");$("phoneStatus").textContent="Scan with your phone to connect.";
+  phoneRelay=DARTIQPair.connect({id:p.id,token:p.laptop,role:"laptop",
+   onStatus:(state,error)=>{
+    if(gen!==pairGeneration)return;
+    phoneOnline=state==="online";
+    if(state==="closed"){cameraLoaded=false;$("phoneStatus").textContent="Pairing expired or disconnected. Finish or cancel the visit and connect again."}
+    else if(state==="offline")$("phoneStatus").textContent="Connection interrupted. Stop throwing until reconnected.";
+    else $("phoneStatus").textContent=cameraLoaded?"Phone connected · scoring ready":"Scan the QR code to connect your phone.";
+    cameraUi();
+   },onMessage:async m=>{if(gen===pairGeneration&&cameraSource==="phone"&&m?.protocol==="DARTIQ_MATCH_CAMERA_1"&&m.channel===cameraChannel)await handleCamera(m)}
+  });
+ }catch(e){if(gen===pairGeneration){$("phoneStatus").textContent="Unable to pair: "+(e.message||"Try again");message("Smartphone pairing unavailable. Retry or use this device.")}}
+ finally{if(gen===pairGeneration){pairCreating=false;cameraUi()}}
+}
 let visitSyncTail=Promise.resolve(),pendingVisitSync=0,failedVisitSync=0;
 function renderSync(){
  $("cameraSync").textContent=failedVisitSync?failedVisitSync+" visit(s) not confirmed by Glide"+(pendingVisitSync?" · "+pendingVisitSync+" pending":""):pendingVisitSync?pendingVisitSync+" visit(s) syncing to Glide":"";
@@ -359,10 +407,13 @@ function liveRemaining(){
 }
 function cameraPost(type,extra={}){
  if(!cameraChannel)return;
- $("cameraFrame").contentWindow?.postMessage({protocol:"DARTIQ_MATCH_CAMERA_1",channel:cameraChannel,type,...extra},location.origin);
+ const payload={protocol:"DARTIQ_MATCH_CAMERA_1",channel:cameraChannel,type,...extra};
+ if(cameraSource==="phone"){phoneRelay?.send(payload);return}
+ $("cameraFrame").contentWindow?.postMessage(payload,location.origin);
 }
 function cameraUi(){
- $("cameraTurn").disabled=!cameraLoaded||cameraBusy||cameraPending||cameraPausing||saving||finished||matchLaunching||(cameraArmed&&currentDarts.length>0);
+ $("localCameraBtn").disabled=cameraSourceLocked()||pairCreating; $("phoneCameraBtn").disabled=cameraSourceLocked()||pairCreating;
+ $("cameraTurn").disabled=!cameraLoaded||(cameraSource==="phone"&&!phoneOnline)||cameraBusy||cameraPending||cameraPausing||saving||finished||matchLaunching||(cameraArmed&&currentDarts.length>0);
  $("cameraTurn").textContent=cameraPausing?"PAUSING…":cameraArmed?"PAUSE / OPPONENT TURN":"RESUME CAMERA";
 }
 function toggleCameraTurn(){
@@ -372,6 +423,7 @@ function toggleCameraTurn(){
  cameraPausing=true;cameraUi();cameraPost("pause");
 }
 function openCamera(){
+ cameraSource="local";$("cameraFrame").classList.remove("hidden");$("phonePairPanel").classList.add("hidden");
  cameraChannel=crypto.randomUUID?.()||String(Date.now())+"-"+Math.random().toString(36).slice(2);
  cameraVisit="";cameraLoaded=false;cameraArmed=false;cameraBusy=false;cameraPending=false;cameraPausing=false;cameraAccepts.clear();
  const u=new URL("dartiq-autoscoring-v62-match-r2.html",location.href);u.searchParams.set("channel",cameraChannel);
@@ -380,11 +432,12 @@ function openCamera(){
  cameraUi();
 }
 function closeCamera(){
+ endPhonePair();cameraSource="local";
  cameraChannel="";cameraVisit="";cameraLoaded=false;cameraArmed=false;cameraBusy=false;cameraPending=false;cameraPausing=false;
  $("cameraFrame").src="about:blank";cameraUi();
 }
 function armCamera(){
- if(mode!=="auto"||finished||saving||matchLaunching||cameraBusy||cameraArmed||!cameraLoaded||currentDarts.length)return;
+ if(mode!=="auto"||finished||saving||matchLaunching||cameraBusy||cameraArmed||!cameraLoaded||currentDarts.length||cameraSource==="phone"&&!phoneOnline)return;
  cameraVisit=String(currentLeg)+":"+String(visitNumber+1);
  cameraArmed=true;cameraPausing=false;cameraUi();
  $("cameraNotice").textContent="Waiting for clear board. Throw only when camera shows READY FOR DART 1.";
@@ -416,10 +469,12 @@ function cameraTerminal(list,before){
  return list.length===3;
 }
 async function receiveCamera(e){
- if(e.origin!==location.origin||e.source!==$("cameraFrame").contentWindow||e.data?.protocol!=="DARTIQ_MATCH_CAMERA_1"||e.data.channel!==cameraChannel||!cameraChannel)return;
- const m=e.data;
+ if(cameraSource!=="local"||e.origin!==location.origin||e.source!==$("cameraFrame").contentWindow||e.data?.protocol!=="DARTIQ_MATCH_CAMERA_1"||e.data.channel!==cameraChannel||!cameraChannel)return;
+ return handleCamera(e.data);
+}
+async function handleCamera(m){
  if(mode!=="auto"||finished)return;
- if(m.type==="hello"){cameraLoaded=true;cameraUi();armCamera();return}
+ if(m.type==="hello"){cameraLoaded=true;if(cameraSource==="phone"){$("phoneQrWrap").classList.add("hidden");$("phoneLink").removeAttribute("href");phoneLink="";$("phoneStatus").textContent="Phone connected · calibrate the empty dartboard."}cameraUi();armCamera();return}
  if(m.type==="calibrated"){if(!cameraArmed&&!cameraPausing)armCamera();return}
  if(m.type==="paused"){if(cameraPausing){cameraPausing=false;cameraArmed=false;cameraVisit="";cameraUi();$("cameraNotice").textContent="Opponent turn. Resume only after the board is clear.";}return}
  if(m.type==="pauseRejected"){cameraPausing=false;cameraUi();message("Finish your visit before pausing.");return}
@@ -451,6 +506,7 @@ async function receiveCamera(e){
  }finally{cameraBusy=false;cameraPending=false;cameraUi()}
 }
 window.addEventListener("message",receiveCamera);
+window.addEventListener("pagehide",()=>{phoneRelay?.stop()});
 
 const coachingLibrary={
 "Missing Right":{
