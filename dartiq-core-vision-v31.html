@@ -895,6 +895,9 @@ body.camera-expanded{overflow:hidden}
     Consistency depends on sample size, camera visibility and movement detection. These are not verified dart-release measurements.
   </div>
 
+  <button type="button" id="downloadPerformanceReport" style="margin-top:16px">DOWNLOAD PERFORMANCE REPORT (PDF)</button>
+  <p id="performanceReportStatus" role="status" aria-live="polite" style="font-size:12px;color:var(--muted);text-align:center">Includes coaching advice, plain-English explanations and every analyzed dart. Download before starting a new analysis.</p>
+
   <div id="saveStatus"></div>
 
   <button id="retrySaveBtn" class="secondary hidden">
@@ -7782,6 +7785,125 @@ if(document.readyState==="loading"){
  }
  button.addEventListener('click',()=>setExpanded(!stage.classList.contains('camera-expanded')));
  document.addEventListener('keydown',e=>{if(e.key==='Escape')setExpanded(false)});
+})();
+</script>
+
+<script>
+"use strict";
+function buildDartiqPerformancePDF(r,profile,target,stamp){
+  const ascii=v=>String(v??"Not measured").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/°/g," deg").replace(/[–—−]/g,"-").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,"...").replace(/[^\x20-\x7e\n]/g,"?");
+  const literal=v=>ascii(v).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+  const val=(v,unit="")=>Number.isFinite(v)?`${v}${unit}`:"Not measured";
+  const score=v=>val(v,"/100");
+  const short=v=>Number.isFinite(v)?String(v):"-";
+  const pages=[];let commands=[],y=0;
+  function ink(t,x,baseline,font="F1",size=10,color="0.10 0.16 0.23"){
+    commands.push(`${color} rg BT /${font} ${size} Tf 1 0 0 1 ${x} ${baseline} Tm (${literal(t)}) Tj ET\n`);
+  }
+  function page(){
+    if(commands.length)pages.push(commands.join(""));
+    commands=[];y=744;
+    commands.push("0.04 0.15 0.25 rg 0 770 595 72 re f\n");
+    ink("DARTIQ",42,807,"F2",23,"1 1 1");
+    ink("CORE VISION | PERFORMANCE REPORT",42,785,"F2",11,"0.69 0.88 1");
+  }
+  function ensure(height){if(y-height<55)page();}
+  function wrapped(t,width=81){
+    const words=ascii(t).replace(/\s+/g," ").trim().split(" ");
+    const lines=[];let line="";
+    for(let word of words){
+      while(word.length>width){if(line){lines.push(line);line="";}lines.push(word.slice(0,width));word=word.slice(width);}
+      if(line&&line.length+1+word.length>width){lines.push(line);line=word;}
+      else if(word)line+=(line?" ":"")+word;
+    }
+    if(line)lines.push(line);return lines.length?lines:["-"];
+  }
+  function para(t){for(const line of wrapped(t)){ensure(15);ink(line,42,y);y-=15;}y-=5;}
+  function section(t){ensure(43);y-=7;ink(t,42,y,"F2",13,"0.02 0.31 0.52");y-=7;commands.push(`0.77 0.85 0.91 RG 42 ${y} m 553 ${y} l S\n`);y-=19;}
+  function metric(label,value,meaning){para(`${label}: ${value}${meaning?" | "+meaning:""}`);}
+  const m=r.movement||{},c=r.coaching||{},throws=Array.isArray(r.throws)?r.throws:[],cons=r.consistency||{};
+  page();
+  para("Profile: "+(profile||"Not supplied")+" | Report generated: "+stamp);
+  para(`Analysis: ${target===3?"Quick":"Advanced"} | ${throws.length}/${target} throwing movements analyzed`);
+  para("Profile identifies the account used for the analysis, not a verified identity of the thrower.");
+  section("01  Session overview");
+  metric("Technique estimate",score(r.techniqueScore),"Composite movement score; higher indicates stronger measured mechanics.");
+  metric("Consistency estimate",score(cons.score),"Repeatability across captured throws, not scoring accuracy.");
+  metric("Detection quality",`${r.quality||"Unknown"} (${val(r.detectionPercentage,"%")})`,"Camera pose detection, not a measure of skill.");
+  metric("Throwing arm",m.arm||"Not detected");
+  metric("Pose frames",`${val(r.framesWithPose)} / ${val(r.framesChecked)}`,"Frames with usable pose data.");
+  section("02  Coaching priorities");
+  metric("Main issue",c.mainIssue||"Not identified");
+  metric("Observation",c.observation||"Not available");
+  metric("Coach advice",c.advice||"Not available");
+  metric("Recommended drill",c.drill||"Not available");
+  metric("Why this drill",c.why||"Not available");
+  const strengths=[["Body stability",m.bodyStabilityScore],["Follow-through",m.followThroughScore],["Head stability",m.headStabilityScore],["Shoulder stability",m.shoulderMovementScore],["Delivery tempo",m.tempoScore],["Elbow movement",m.elbowMovementScore]].filter(x=>Number.isFinite(x[1])&&x[1]>=80).sort((a,b)=>b[1]-a[1]);
+  para("Measured strengths (engine scores of 80+): "+(strengths.length?strengths.map(x=>`${x[0]} ${score(x[1])}`).join("; "):"No measured component reached this report threshold; review the individual values."));
+  section("03  Understand your measurements");
+  metric("Elbow angle",val(m.elbowAngle," deg"),"Angle at the estimated movement peak. Prioritize a comfortable, repeatable action rather than a universal ideal angle.");
+  metric("Elbow movement",val(m.elbowMovement,"% torso"),"Delivery-phase elbow displacement relative to measured torso length.");
+  metric("Shoulder movement",val(m.shoulderMovement,"% torso"),"Movement relative to torso length; unnecessary movement can reduce repeatability.");
+  metric("Shoulder orientation",val(m.shoulderAngle," deg"),"Estimated shoulder angle in the recorded camera view.");
+  metric("Wrist angle",val(m.wristAngle," deg"),"Estimated wrist position; compare your own throws.");
+  metric("Delivery tempo",val(m.tempoMs," ms"),"Estimated forward-arm movement duration, not exact dart release time.");
+  metric("Head movement",val(m.headMovement,"% torso"),"Movement relative to the shoulders and torso scale.");
+  metric("Body stability",score(m.bodyStabilityScore),"Engine estimate of a stable throwing foundation.");
+  metric("Follow-through",score(m.followThroughScore),"Engine estimate of the finishing movement.");
+  metric("Arm landmark visibility",val(m.confidence,"%"),"Visibility of detected arm landmarks.");
+  section("04  Consistency breakdown");
+  if(Array.isArray(cons.metrics)&&cons.metrics.length){
+    for(const item of cons.metrics)metric(item.label||"Metric",score(item.score),`Observed range: ${val(item.spread,ascii(item.unit||""))}`);
+  }else para("Not enough comparable measurements.");
+  section("05  Individual darts");
+  para("Angles in degrees; tempo in ms; movement values in % torso; scores out of 100. A dash means not measured. Peak is estimated time from recording start (seconds).");
+  const hdr=["Dart","Peak","Elbow","Wrist","Tempo","Elb mv","Sh mv","Head","Body","Finish","Score"];
+  const widths=[4,6,6,6,6,6,6,6,6,6,6];
+  const tableLine=items=>items.map((v,i)=>ascii(v).slice(0,widths[i]).padStart(widths[i])).join(" ");
+  function tableHeader(){ensure(34);ink(tableLine(hdr),42,y,"F1",10,"0.02 0.31 0.52");y-=16;commands.push(`0.77 0.85 0.91 RG 42 ${y+4} m 553 ${y+4} l S\n`);}
+  tableHeader();
+  for(let i=0;i<throws.length;i++){
+    if(y<76){page();section("05  Individual darts (continued)");tableHeader();}
+    const t=throws[i];
+    ink(tableLine([t.number??i+1,Number.isFinite(t.releaseTimeMs)?(t.releaseTimeMs/1000).toFixed(2):"-",short(t.elbowAngle),short(t.wristAngle),short(t.tempoMs),short(t.elbowMovement),short(t.shoulderMovement),short(t.headMovement),short(t.bodyStabilityScore),short(t.followThroughScore),short(t.techniqueScore)]),42,y);y-=15;
+  }
+  if(!throws.length)para("No measured darts.");
+  section("06  Reading your report");
+  para("Use the coaching priority for your next practice session. Repeat the same analysis with a similar camera angle and compare your results over time. Do not force a new throwing style based on a single session.");
+  para("Camera-based pose estimates are provisional. CORE Vision detects arm movement, not the dart itself. Release timing, angles and consistency depend on camera position, visibility and sample size. They are not verified dart-release measurements.");
+  pages.push(commands.join(""));
+  const objects=[null,"<< /Type /Catalog /Pages 2 0 R >>",null,"<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>","<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"];
+  const kids=[];
+  for(let i=0;i<pages.length;i++){
+    const pid=objects.length,cid=pid+1;kids.push(`${pid} 0 R`);
+    const foot=`0.35 0.45 0.54 rg BT /F1 9 Tf 1 0 0 1 42 28 Tm (DARTIQ CORE VISION | Page ${i+1} of ${pages.length}) Tj ET\n`;
+    const stream=pages[i]+foot;
+    objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cid} 0 R >>`,`<< /Length ${stream.length} >>\nstream\n${stream}endstream`);
+  }
+  objects[2]=`<< /Type /Pages /Kids [${kids.join(" ")}] /Count ${kids.length} >>`;
+  let pdf="%PDF-1.4\n",offsets=[0];
+  for(let i=1;i<objects.length;i++){offsets.push(pdf.length);pdf+=`${i} 0 obj\n${objects[i]}\nendobj\n`;}
+  const xref=pdf.length;pdf+=`xref\n0 ${objects.length}\n0000000000 65535 f \n`;
+  for(let i=1;i<offsets.length;i++)pdf+=`${String(offsets[i]).padStart(10,"0")} 00000 n \n`;
+  pdf+=`trailer\n<< /Size ${objects.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return pdf;
+}
+(function(){
+  const button=document.getElementById("downloadPerformanceReport");
+  const message=document.getElementById("performanceReportStatus");
+  button.addEventListener("click",function(){
+    if(!result||!Array.isArray(result.throws)||!result.throws.length){message.textContent="Complete an analysis before downloading a report.";return;}
+    try{
+      const now=new Date();
+      const pdf=buildDartiqPerformancePDF(result,playerName||"DARTIQ player",CONFIG.targetThrows,now.toISOString().replace("T"," ").slice(0,16)+" UTC");
+      const url=URL.createObjectURL(new Blob([pdf],{type:"application/pdf"}));
+      const a=document.createElement("a");
+      a.href=url;a.download="DARTIQ-Performance-Report-"+now.toISOString().slice(0,10)+"-"+result.throws.length+"-darts.pdf";
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      message.textContent="PDF generated. Open it from your downloads to read or print. If your app blocks downloads, open this analysis in your browser.";
+    }catch(error){message.textContent="Could not generate the report. Try downloading again in your browser.";console.error("DARTIQ report:",error);}
+  });
 })();
 </script>
 </body>
