@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#020712"><title>DARTIQ · Smartphone Camera</title><style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#020712;color:#fff;font:14px system-ui}body{display:flex;flex-direction:column;padding:8px;gap:8px}header{color:#36b9ff;font-weight:900;letter-spacing:1px}#status{font-size:12px;color:#b5d3ec}iframe{border:1px solid #28486d;border-radius:12px;flex:1;min-height:0;width:100%}button{background:#102842;color:#fff;border:1px solid #315d83;border-radius:9px;padding:10px;font-weight:bold}
+</style><script src="dartiq-phone-relay.js?v=1"></script></head><body><header>DARTIQ · CONNECTED SMARTPHONE</header><div id="status">Connecting to your laptop…</div><button id="stop" type="button">DISCONNECT CAMERA</button><iframe id="cam" allow="camera" referrerpolicy="no-referrer" title="DARTIQ scoring camera"></iframe><script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id),fragment=new URLSearchParams(location.hash.slice(1)),id=fragment.get("pair"),token=fragment.get("token");
+history.replaceState(null,"",location.pathname);
+let relay=null,closed=false,started=false;
+const valid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function halt(text){closed=true;relay?.stop();$("cam").src="about:blank";$("status").textContent=text}
+$("stop").onclick=()=>halt("Camera disconnected. Create a new pairing on your laptop.");
+if(!valid.test(id||"")||!/^[a-f0-9]{64}$/.test(token||"")){halt("Scan a new QR code from DARTIQ Match Play.");return}
+try{if(sessionStorage.getItem("dartiq-pair-"+id)){halt("This connection has already been opened. Pair again on your laptop.");return}sessionStorage.setItem("dartiq-pair-"+id,"1")}catch(e){}
+const protocol="DARTIQ_MATCH_CAMERA_1";
+window.addEventListener("message",e=>{
+ if(closed||e.origin!==location.origin||e.source!==$("cam").contentWindow||e.data?.protocol!==protocol||e.data.channel!==id)return;
+ if(["hello","calibrated","preview","commit","paused","pauseRejected"].includes(e.data.type))relay?.send(e.data);
+});
+relay=DARTIQPair.connect({id,token,role:"phone",onStatus:(state,error)=>{
+ if(closed)return;
+ if(state==="closed"){halt(error||"Pairing ended.");return}
+ $("status").textContent=state==="online"?"Connected to laptop · Keep this screen open":"Connection interrupted · keep camera stationary; wait for reconnection";
+ if(state==="online"&&!started){
+  started=true;const u=new URL("dartiq-autoscoring-v62-match-r2.html",location.href);u.searchParams.set("channel",id);$("cam").src=u.href;
+ }
+},onMessage:m=>{
+ if(!closed&&m?.protocol===protocol&&m.channel===id&&["arm","ack","pause"].includes(m.type))$("cam").contentWindow?.postMessage(m,location.origin);
+}});
+window.addEventListener("pagehide",()=>{relay?.stop()});
+})();</script></body></html>
