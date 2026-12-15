@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#02070e">
-<title>DARTIQ | Match Engine V8.7 · Autoscoring</title>
+<title>DARTIQ | Match Engine V8.7 R2 · Live Autoscoring</title>
 <style>
 :root{--bg:#02070e;--panel:#071522;--panel2:#091b2b;--blue:#39a9ff;--blue2:#27b8ff;--white:#f4f9ff;--muted:#8fa7bb;--line:#17364c;--danger:#ff4d61;--success:#39e58c}
 *{box-sizing:border-box}
@@ -199,11 +199,11 @@ h1{font-size:23px}
 
 <div id="cameraPanel" class="hidden">
 <div class="eyebrow">DARTIQ V62 · MATCH CAMERA</div>
-<button id="cameraTurn" class="primary" onclick="armCamera()">MY TURN · START SCORING</button>
+<button id="cameraTurn" class="primary" onclick="toggleCameraTurn()">PAUSE / OPPONENT TURN</button>
 <button class="secondary" style="width:100%;margin-bottom:6px" onclick="cancelCameraTurn()">CANCEL EMPTY TURN / MANUAL FALLBACK</button>
-<div id="cameraNotice" class="small">Allow camera access. Calibrate with an empty board.</div>
+<div id="cameraSync" class="small center" role="status"></div><div id="cameraNotice" class="small">Allow camera access. Calibrate with an empty board.</div>
 <iframe id="cameraFrame" title="DARTIQ Autoscoring camera" allow="camera" referrerpolicy="no-referrer"></iframe>
-<p class="small">Remove darts after your visit to submit automatically. Use ADD MISS for bounce-outs. Start MY TURN only when the opponent has cleared the board. Correct a score in the camera before removing darts.</p>
+<p class="small">Remove darts after your visit to submit automatically. Use ADD MISS for bounce-outs. Camera continues automatically. Pause BEFORE the opponent throws; resume after their board is clear. Correct a score in the camera before removing darts.</p>
 </div>
 <div id="dartboardLayout" class="dartboard-layout">
 <div class="board-wrap">
@@ -340,36 +340,58 @@ let matchResult="";
 let matchStartedAt="";
 let completionSyncConfirmed=false;
 let selectedCoaching=null;
-let cameraChannel="",cameraVisit="",cameraLoaded=false,cameraArmed=false,cameraBusy=false,cameraPending=false,cameraAccepts=new Set();
+let cameraChannel="",cameraVisit="",cameraLoaded=false,cameraArmed=false,cameraBusy=false,cameraPending=false,cameraPausing=false,cameraAccepts=new Map();
+let visitSyncTail=Promise.resolve(),pendingVisitSync=0,failedVisitSync=0;
+function renderSync(){
+ $("cameraSync").textContent=failedVisitSync?failedVisitSync+" visit(s) not confirmed by Glide"+(pendingVisitSync?" · "+pendingVisitSync+" pending":""):pendingVisitSync?pendingVisitSync+" visit(s) syncing to Glide":"";
+}
+function queueCameraVisit(record){
+ pendingVisitSync++;renderSync();
+ visitSyncTail=visitSyncTail.then(async()=>{
+  let ok=false;try{ok=await sendEvent("match_visit",record)}catch(e){}
+  pendingVisitSync--;if(!ok)failedVisitSync++;
+  renderSync();return ok;
+ });
+}
+function liveRemaining(){
+ if(mode!=="auto")return remaining;
+ let left=remaining;for(const d of currentDarts){left-=d.score;if(left<0||left===1||left===0&&d.multiplier!==2)return remaining}return left;
+}
 function cameraPost(type,extra={}){
  if(!cameraChannel)return;
  $("cameraFrame").contentWindow?.postMessage({protocol:"DARTIQ_MATCH_CAMERA_1",channel:cameraChannel,type,...extra},location.origin);
 }
 function cameraUi(){
- $("cameraTurn").disabled=!cameraLoaded||cameraArmed||cameraBusy||saving||finished||matchLaunching;
- $("cameraTurn").textContent=cameraArmed?"YOUR TURN · CAMERA ACTIVE":"MY TURN · START SCORING";
+ $("cameraTurn").disabled=!cameraLoaded||cameraBusy||cameraPending||cameraPausing||saving||finished||matchLaunching||(cameraArmed&&currentDarts.length>0);
+ $("cameraTurn").textContent=cameraPausing?"PAUSING…":cameraArmed?"PAUSE / OPPONENT TURN":"RESUME CAMERA";
+}
+function toggleCameraTurn(){
+ if(mode!=="auto"||finished||saving||cameraBusy||cameraPending||cameraPausing)return;
+ if(!cameraArmed){armCamera();return}
+ if(currentDarts.length){message("Finish your visit before pausing.");return}
+ cameraPausing=true;cameraUi();cameraPost("pause");
 }
 function openCamera(){
  cameraChannel=crypto.randomUUID?.()||String(Date.now())+"-"+Math.random().toString(36).slice(2);
- cameraVisit="";cameraLoaded=false;cameraArmed=false;cameraBusy=false;cameraPending=false;cameraAccepts.clear();
- const u=new URL("dartiq-autoscoring-v62-match.html",location.href);u.searchParams.set("channel",cameraChannel);
+ cameraVisit="";cameraLoaded=false;cameraArmed=false;cameraBusy=false;cameraPending=false;cameraPausing=false;cameraAccepts.clear();
+ const u=new URL("dartiq-autoscoring-v62-match-r2.html",location.href);u.searchParams.set("channel",cameraChannel);
  $("cameraFrame").src=u.href;
  $("cameraNotice").textContent="Allow camera access and calibrate an empty board.";
  cameraUi();
 }
 function closeCamera(){
- cameraChannel="";cameraVisit="";cameraLoaded=false;cameraArmed=false;cameraBusy=false;cameraPending=false;
+ cameraChannel="";cameraVisit="";cameraLoaded=false;cameraArmed=false;cameraBusy=false;cameraPending=false;cameraPausing=false;
  $("cameraFrame").src="about:blank";cameraUi();
 }
 function armCamera(){
  if(mode!=="auto"||finished||saving||matchLaunching||cameraBusy||cameraArmed||!cameraLoaded||currentDarts.length)return;
  cameraVisit=String(currentLeg)+":"+String(visitNumber+1);
- cameraArmed=true;cameraUi();
+ cameraArmed=true;cameraPausing=false;cameraUi();
  $("cameraNotice").textContent="Waiting for clear board. Throw only when camera shows READY FOR DART 1.";
  cameraPost("arm",{visit:cameraVisit,remaining});
 }
 function cancelCameraTurn(){
- if(mode!=="auto"||cameraBusy||cameraPending||currentDarts.length||saving){message("Finish the recorded darts first.");return}
+ if(mode!=="auto"||cameraBusy||cameraPending||cameraPausing||currentDarts.length||saving){message("Finish the recorded darts first.");return}
  cameraArmed=false;cameraVisit="";setMode("board");message("Manual dartboard ready.");
 }
 function cameraSegment(label){
@@ -397,14 +419,17 @@ async function receiveCamera(e){
  if(e.origin!==location.origin||e.source!==$("cameraFrame").contentWindow||e.data?.protocol!=="DARTIQ_MATCH_CAMERA_1"||e.data.channel!==cameraChannel||!cameraChannel)return;
  const m=e.data;
  if(mode!=="auto"||finished)return;
- if(m.type==="hello"){cameraLoaded=true;cameraUi();return}
- if(m.type==="commit"&&cameraAccepts.has(m.visit)){cameraPost("ack",{visit:m.visit,accepted:true});return}
+ if(m.type==="hello"){cameraLoaded=true;cameraUi();armCamera();return}
+ if(m.type==="calibrated"){if(!cameraArmed&&!cameraPausing)armCamera();return}
+ if(m.type==="paused"){if(cameraPausing){cameraPausing=false;cameraArmed=false;cameraVisit="";cameraUi();$("cameraNotice").textContent="Opponent turn. Resume only after the board is clear.";}return}
+ if(m.type==="pauseRejected"){cameraPausing=false;cameraUi();message("Finish your visit before pausing.");return}
+ if(m.type==="commit"&&cameraAccepts.has(m.visit)){cameraPost("ack",cameraAccepts.get(m.visit));return}
  if(m.visit!==cameraVisit||!cameraArmed)return;
  if(m.type==="preview"){
   if(cameraBusy)return;
   const list=cameraEntries(m.darts);if(!list)return;
   currentDarts=list;cameraPending=!!m.pending;
-  updateInput();
+  updateInput();cameraUi();
   $("cameraNotice").textContent=m.ready?"Your turn · "+currentDarts.length+"/3 darts":"Waiting for a clear board";
   return;
  }
@@ -417,10 +442,12 @@ async function receiveCamera(e){
  try{
   const accepted=await confirmVisit(true);
   if(accepted!==true){cameraPost("ack",{visit:acceptedVisit,accepted:false});return}
-  cameraAccepts.add(acceptedVisit);
-  cameraPost("ack",{visit:acceptedVisit,accepted:true});
-  cameraArmed=false;cameraVisit="";
-  $("cameraNotice").textContent="Visit recorded locally. Tap MY TURN after the opponent.";
+  if(finished)return;
+  cameraVisit=String(currentLeg)+":"+String(visitNumber+1);cameraArmed=true;cameraPausing=false;
+  const ack={visit:acceptedVisit,accepted:true,nextVisit:cameraVisit,remaining};
+  cameraAccepts.set(acceptedVisit,ack);
+  cameraPost("ack",ack);
+  $("cameraNotice").textContent="Next visit ready · "+remaining+" remaining. Pause for opponent.";
  }finally{cameraBusy=false;cameraPending=false;cameraUi()}
 }
 window.addEventListener("message",receiveCamera);
@@ -641,6 +668,7 @@ const url =
 
  try{
   const response=await fetch(url,{
+   signal:AbortSignal.timeout(8000),
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({
@@ -973,7 +1001,7 @@ async function startMatch(){
  });
 
  matchLaunching=false;
- cameraUi();
+ cameraUi();if(mode==="auto"&&cameraLoaded&&!cameraArmed)armCamera();
 
  if(!ok){
   message("Match started. Glide sync not confirmed.");
@@ -1081,6 +1109,7 @@ function updateInput(){
  mode!=="keypad"?score:Number(keyInput||0);
 
  $("keyValue").textContent=keyInput||"0";
+ $("boardRemaining").textContent=liveRemaining();
 
  for(let i=0;i<3;i++){
   $("dart"+(i+1)).textContent=
@@ -1129,7 +1158,7 @@ function undoVisitEntry(){
 }
 
 function setMode(next){
- if(saving||finished||cameraBusy||cameraPending)return;
+ if(saving||finished||cameraBusy||cameraPending||cameraPausing)return;
  if(!["board","keypad","auto"].includes(next))return;
  if(mode==="auto"&&cameraArmed){message("Finish your camera visit before switching modes.");return}
  if(mode===next&&next==="auto")return;
@@ -1386,7 +1415,7 @@ const checkoutPct=()=>checkoutAttempts?
  checkoutHits/checkoutAttempts*100:0;
 
 function updateStats(){
- $("boardRemaining").textContent=remaining;
+ $("boardRemaining").textContent=liveRemaining();
  $("boardLegs").textContent=legsWon+"–"+opponentLegs;
  $("legInfo").textContent="LEG "+currentLeg;
  $("visitInfo").textContent="VISIT "+(visitNumber+1);
@@ -1492,7 +1521,8 @@ async function confirmVisit(fromCamera=false){
  saving=true;
  $("confirmVisitButton").disabled=true;
 
- const ok=await sendEvent("match_visit",record);
+ let ok=true;
+ if(mode==="auto"){queueCameraVisit(record)}else{await visitSyncTail;ok=await sendEvent("match_visit",record)}
 
  saving=false;
  $("confirmVisitButton").disabled=false;
@@ -1557,7 +1587,7 @@ async function confirmVisit(fromCamera=false){
 }
 
 async function opponentWonLeg(){
- if(finished||saving||matchLaunching||cameraBusy||cameraPending||mode==="auto"&&cameraArmed){message("Finish your own visit first.");return;}
+ if(finished||saving||matchLaunching||cameraBusy||cameraPending||cameraPausing||mode==="auto"&&cameraArmed){message("Finish your own visit first.");return;}
 
  if(!confirm("Confirm opponent won leg "+currentLeg+"?")){
   return;
@@ -1565,6 +1595,7 @@ async function opponentWonLeg(){
 
  saving=true;
 
+ await visitSyncTail;
  const ok=await sendEvent("match_visit",{
   sessionID,
   email,
@@ -1677,6 +1708,7 @@ async function completeMatch(){
 
  $("completionMessage").textContent="Saving match results...";
 
+ await visitSyncTail;
  const ok=await sendEvent("match_complete",{
   matchStatus:"Completed",
   matchResult,
@@ -1726,7 +1758,7 @@ if (ok) {
  saveRecovery("completed");
 
  $("completionMessage").textContent=ok?
-  "Match completion sent to Glide.":
+  (failedVisitSync?"Match completion sent; "+failedVisitSync+" visit(s) not confirmed.":"Match completion sent to Glide.") :
   "Match completed locally. Glide sync not confirmed.";
 }
 
