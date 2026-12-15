@@ -6,14 +6,15 @@
 <title>DARTIQ | Auto-Scoring V62 Match Camera</title>
 <style>
 :root{color-scheme:dark;--blue:#36b9ff;--green:#32eca7;--red:#ff6677;--yellow:#ffd173;--muted:#91a9c5}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020712;color:#fff;font:13px system-ui,Arial,sans-serif}#app{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}header{display:flex;align-items:center;justify-content:space-between;height:41px;flex-shrink:0}header strong{color:var(--blue);font-size:23px;letter-spacing:2px;text-shadow:0 0 14px #36b9ff77}header small{font-size:10px;text-align:right;color:var(--muted)}#stage{flex:1;min-height:0;position:relative;background:black;border:1px solid #2c5575;border-radius:12px;overflow:hidden}#video{display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:fill;max-width:none;max-height:none;pointer-events:none}#screen{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}#top{position:absolute;inset:8px 8px auto;display:flex;justify-content:space-between;pointer-events:none;gap:4px}.pill{border:1px solid #335c80;border-radius:8px;background:#020e1de9;padding:7px 8px;font-size:10px;font-weight:800}#dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--yellow);margin-right:5px}#hint{position:absolute;bottom:8px;left:8px;right:8px;border-radius:8px;border:1px solid #2c5575;background:#020e1de9;padding:8px;text-align:center;font-size:11px;font-weight:700}#controls{flex-shrink:0;padding:7px 0 3px}#zoomLine{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-bottom:6px}#zoom{flex:1;accent-color:var(--blue)}#zoomValue{color:white;min-width:40px}#scores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#scores>div{text-align:center;border:1px solid #294968;background:#0a1a2e;padding:7px;border-radius:9px}#scores small{display:block;color:var(--muted);font-size:9px}#scores strong{display:block;color:var(--blue);font-size:23px}#chips{display:flex;gap:6px;margin:6px 0}button{border:1px solid #2f608c;border-radius:9px;background:#102842;color:#fff;font:700 11px system-ui;padding:9px;touch-action:manipulation}#chips button{flex:1;padding:8px 2px}#chips .active{border-color:var(--green);color:var(--green)}#actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}#resetCamera{background:#087aca}#edit{display:none;align-items:center;gap:6px;margin-top:5px}#edit input{background:#102842;border:1px solid var(--blue);border-radius:8px;color:white;font-size:16px;padding:8px;min-width:0;flex:1}#debug{font-size:10px;color:#99aec7;padding-top:5px;min-height:17px;text-align:center;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
+#cameraLine{display:flex;align-items:center;gap:6px;margin-bottom:6px;color:var(--muted);font-size:10px}#cameraSelect{flex:1;min-width:0;background:#102842;color:#fff;border:1px solid #335c80;border-radius:8px;font:12px system-ui;padding:7px}#cameraRefresh{padding:7px;white-space:nowrap}#cameraSelect:disabled,#cameraRefresh:disabled{opacity:.5}
 [hidden]{display:none!important}
 </style>
 
 </head>
 <body>
-<div id="app"><header><strong>DARTIQ</strong><small>BLUE GRID CALIBRATION<br>V62 · LIVE MATCH SCORING</small></header>
-<div id="stage"><video id="video" autoplay playsinline muted></video><canvas id="screen"></canvas><div id="top"><span class="pill"><span id="dot"></span><span id="state">STARTING</span></span><span class="pill" id="counter">0 / 3</span></div><div id="hint">Allow access to the rear camera</div></div>
-<div id="controls"><div id="zoomLine"><span>ZOOM</span><input id="zoom" type="range" min="1" max="2.3" step="0.05" value="1.0"><b id="zoomValue">1.00×</b></div><div id="scores"><div><small id="lastLabel">LAST DART</small><strong id="last">0</strong></div><div><small>VISIT TOTAL</small><strong id="total">0</strong></div><div><small>DARTS</small><strong id="count">0/3</strong></div></div><div id="chips"><button id="d0">D1 · —</button><button id="d1">D2 · —</button><button id="d2">D3 · —</button></div><div id="actions"><button id="resetCamera">RESET CALIBRATION</button><button id="clear">NEW VISIT / CLEAR</button></div><div id="edit"><input id="scoreInput" type="text" placeholder="S20, T20, D20, BULL, 25, MISS"><button id="save">SAVE</button><button id="cancel">CANCEL</button></div><button id="manualMiss" style="width:100%;margin-top:5px" hidden>ADD MISS / BOUNCE-OUT</button><button id="captureFrame" style="width:100%;margin-top:5px;border-color:#28baff">CAPTURE TEST FRAMES</button><div id="debug">Starting automatic board geometry detection</div></div></div>
+<div id="app"><header><strong>DARTIQ</strong><small>BLUE GRID CALIBRATION<br>V62 · MULTI-CAMERA MATCH</small></header>
+<div id="stage"><video id="video" autoplay playsinline muted></video><canvas id="screen"></canvas><div id="top"><span class="pill"><span id="dot"></span><span id="state">STARTING</span></span><span class="pill" id="counter">0 / 3</span></div><div id="hint">Allow access to your scoring camera</div></div>
+<div id="controls"><div id="cameraLine"><label for="cameraSelect">CAMERA</label><select id="cameraSelect" aria-label="Select scoring camera"><option value="">Automatic camera</option></select><button id="cameraRefresh" type="button">REFRESH</button></div><div id="zoomLine"><span>ZOOM</span><input id="zoom" type="range" min="1" max="2.3" step="0.05" value="1.0"><b id="zoomValue">1.00×</b></div><div id="scores"><div><small id="lastLabel">LAST DART</small><strong id="last">0</strong></div><div><small>VISIT TOTAL</small><strong id="total">0</strong></div><div><small>DARTS</small><strong id="count">0/3</strong></div></div><div id="chips"><button id="d0">D1 · —</button><button id="d1">D2 · —</button><button id="d2">D3 · —</button></div><div id="actions"><button id="resetCamera">RESET CALIBRATION</button><button id="clear">NEW VISIT / CLEAR</button></div><div id="edit"><input id="scoreInput" type="text" placeholder="S20, T20, D20, BULL, 25, MISS"><button id="save">SAVE</button><button id="cancel">CANCEL</button></div><button id="manualMiss" style="width:100%;margin-top:5px" hidden>ADD MISS / BOUNCE-OUT</button><button id="captureFrame" style="width:100%;margin-top:5px;border-color:#28baff">CAPTURE TEST FRAMES</button><div id="debug">Starting automatic board geometry detection</div></div></div>
 <script>
 'use strict';
 (()=>{
@@ -23,6 +24,33 @@ const nums=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 let stream=null,runId=0,mode='idle',zoom=1,board=null,calibration=[],calibrationStart=0,lastCal=0,lastAnalysis=0,lastAccepted=0;
 let empty=null,reference=null,previous=null,darts=[],candidate=null,quiet=0,motionSeen=false,motionAt=0,removed=0,visitDoneAt=0,editIndex=-1,cvReady=false,lastGlobal=0,removalArm=false,scoringReadyAt=0;
 const now=()=>performance.now();
+let selectedCamera='',activeCamera='',cameraStarting=false,enumerationId=0;
+function cameraSwitchBlocked(){return cameraStarting||darts.length>0||commitPending}
+function updateCameraControls(){
+ $('cameraSelect').disabled=cameraSwitchBlocked();$('cameraRefresh').disabled=cameraStarting;
+}
+function cameraConstraints(deviceId){
+ return {audio:false,video:{...(deviceId?{deviceId:{exact:deviceId}}:{facingMode:{ideal:'environment'}}),width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}};
+}
+async function refreshCameras(){
+ const seq=++enumerationId;
+ try{
+  if(!navigator.mediaDevices?.enumerateDevices)return;
+  const cameras=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId);
+  if(seq!==enumerationId)return;
+  const select=$('cameraSelect');select.replaceChildren();
+  const automatic=document.createElement('option');automatic.value='';automatic.textContent='Automatic (rear / default)';select.appendChild(automatic);
+  cameras.forEach((d,i)=>{const option=document.createElement('option');option.value=d.deviceId;option.textContent=d.label||'Camera '+(i+1);select.appendChild(option)});
+  const chosen=selectedCamera||activeCamera;
+  if(chosen&&cameras.some(d=>d.deviceId===chosen))select.value=chosen;else select.value='';
+  updateCameraControls();
+ }catch(e){dbg('Camera list unavailable · '+(e.message||'Refresh after permission'))}
+}
+function selectCamera(deviceId){
+ if(cameraSwitchBlocked()){status('FINISH VISIT','Camera can be changed between visits','yellow');refreshCameras();return}
+ selectedCamera=deviceId||'';matchReady=false;start();
+}
+
 const matchChannel=new URLSearchParams(location.search).get('channel')||'';
 const linked=window.parent!==window&&!!matchChannel;
 let matchArmed=false,matchRemaining=501,matchVisit='',commitPending=false,clearFrame=null,matchReady=false,commitPayload=null,lastCommitSent=0;
@@ -81,7 +109,7 @@ if(linked){
 }
 function status(s,t,type='yellow'){$('state').textContent=s;$('hint').textContent=t;$('dot').style.background=type==='green'?'#32eca7':type==='red'?'#ff6677':type==='blue'?'#36b9ff':'#ffd173'}
 function dbg(t){$('debug').textContent=t}
-function hud(){$('counter').textContent=darts.length+' / 3';$('count').textContent=darts.length+'/3';$('last').textContent=linked?liveRemaining():darts.length?darts[darts.length-1].score:0;$('total').textContent=darts.reduce((a,d)=>a+d.score,0);for(let i=0;i<3;i++){let b=$('d'+i),d=darts[i];b.textContent=d?`D${i+1} · ${d.label}${d.ambiguous?'?':''} ✎`:`D${i+1} · —`;b.classList.toggle('active',!!d)}emitPreview()}
+function hud(){$('counter').textContent=darts.length+' / 3';$('count').textContent=darts.length+'/3';$('last').textContent=linked?liveRemaining():darts.length?darts[darts.length-1].score:0;$('total').textContent=darts.reduce((a,d)=>a+d.score,0);for(let i=0;i<3;i++){let b=$('d'+i),d=darts[i];b.textContent=d?`D${i+1} · ${d.label}${d.ambiguous?'?':''} ✎`:`D${i+1} · —`;b.classList.toggle('active',!!d)}updateCameraControls();emitPreview()}
 function openCVReady(){return typeof cv!=='undefined'&&typeof cv.Mat==='function'&&typeof cv.HoughCircles==='function'}
 function stop(){resetCalibrationLock();lastFreshTime=-1;runId++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;mode='idle';board=null;empty=reference=previous=null;darts=[];candidate=null;calibration=[];hud()}
 async function lockCameraControls(track){
@@ -92,7 +120,30 @@ async function lockCameraControls(track){
  }
  return locked;
 }
-async function start(){stop();const id=runId;status('STARTING CAMERA','Allow rear camera access');try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Use HTTPS in a mobile browser');stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}});if(id!==runId)return;video.srcObject=stream;await video.play();if(id!==runId)return;await new Promise(r=>setTimeout(r,700));if(id!==runId)return;const controls=await lockCameraControls(stream.getVideoTracks()[0]);if(id!==runId)return;cameraControlLabel=controls.length?controls.join('/')+' fixed':'camera auto controls';mode='calibrating';calibrationStart=now();status('AUTO CALIBRATION','Finding bull, triple and double rings');requestAnimationFrame(t=>loop(t,id))}catch(e){if(id!==runId)return;mode='error';status('CAMERA ERROR',e.message||'Camera unavailable','red')}}
+async function start(){
+ if(cameraSwitchBlocked())return;
+ cameraStarting=true;matchReady=false;stop();const id=runId;
+ status('STARTING CAMERA','Allow access to your scoring camera');updateCameraControls();
+ let opened=null;
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('Use HTTPS in Chrome, Edge or Safari');
+  opened=await navigator.mediaDevices.getUserMedia(cameraConstraints(selectedCamera));
+  if(id!==runId){opened.getTracks().forEach(t=>t.stop());return}
+  stream=opened;const track=stream.getVideoTracks()[0];activeCamera=track.getSettings?.().deviceId||selectedCamera;
+  track.addEventListener?.('ended',()=>{if(id===runId){mode='error';status('CAMERA DISCONNECTED','Reconnect camera. Reset calibration between visits.','red');refreshCameras()}});
+  video.srcObject=stream;await video.play();if(id!==runId)return;
+  await new Promise(r=>setTimeout(r,700));if(id!==runId)return;
+  const controls=await lockCameraControls(track);if(id!==runId)return;
+  cameraControlLabel=controls.length?controls.join('/')+' fixed':'camera auto controls';
+  mode='calibrating';calibrationStart=now();status('AUTO CALIBRATION','Finding bull, triple and double rings');requestAnimationFrame(t=>loop(t,id));
+ }catch(e){
+  if(id!==runId)return;
+  if(opened)opened.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;mode='error';
+  status('CAMERA ERROR',e.name==='NotAllowedError'?'Allow camera access in your browser settings':e.name==='NotReadableError'?'Camera busy. Close other camera apps and retry.':e.message||'Select another connected camera','red');
+ }finally{
+  if(id===runId){cameraStarting=false;updateCameraControls();refreshCameras()}
+ }
+}
 let previewKey='';
 function cameraCrop(){
   const vw=video.videoWidth,vh=video.videoHeight,a=W/H;
@@ -835,6 +886,9 @@ $('captureFrame').addEventListener('click',()=>{
     },'image/png');
   }catch(e){dbg('Capture failed: '+e.message)}
 });
-$('resetCamera').addEventListener('click',()=>{if(linked&&(commitPending||darts.length)){status('VISIT IN PROGRESS','Finish or correct this visit first','yellow');return}matchReady=false;start()});$('clear').addEventListener('click',()=>{if(mode!=='monitoring'||!lockedGeometry||commitPending)return;const frame=capture();const clearCheck=removalEvidence(frame);if(!clearCheck.ok){status('CLEAR NOT VERIFIED','Remove darts; keep camera in its calibrated position','yellow');return}if(linked){if(terminalVisit())requestMatchCommit(frame);else status('VISIT INCOMPLETE','Add a missed dart or finish the visit','yellow')}else newVisit(frame)});for(let i=0;i<3;i++)$('d'+i).addEventListener('click',()=>{if(!darts[i]||commitPending)return;editIndex=i;$('edit').style.display='flex';$('scoreInput').value=darts[i].label});$('save').addEventListener('click',()=>{const corrected=parseSegment($('scoreInput').value);if(commitPending||editIndex<0||!darts[editIndex]||!corrected){status('INVALID SEGMENT','Enter S20, T20, D20, 25, BULL or MISS','yellow');return;}Object.assign(darts[editIndex],corrected,{ambiguous:false});if(linked){let left=matchRemaining;for(let i=0;i<darts.length-1;i++){left-=darts[i].score;if(left<=1){status('CHECK SCORE','Correction ends the visit before a later dart. Correct the earlier entry.','yellow');break}}}hud();removed=0;clearSince=0;$('edit').style.display='none'});$('cancel').addEventListener('click',()=>{$('edit').style.display='none'});window.addEventListener('beforeunload',stop);window.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='monitoring'){previous=null;resetEvidence();clearPending();candidate=null;quiet=0;motionSeen=false}});hud();emitMatch('hello');start();
+$('cameraSelect').addEventListener('change',e=>selectCamera(e.target.value));
+$('cameraRefresh').addEventListener('click',()=>refreshCameras());
+navigator.mediaDevices?.addEventListener?.('devicechange',refreshCameras);
+$('resetCamera').addEventListener('click',()=>{if(linked&&(commitPending||darts.length)){status('VISIT IN PROGRESS','Finish or correct this visit first','yellow');return}matchReady=false;start()});$('clear').addEventListener('click',()=>{if(mode!=='monitoring'||!lockedGeometry||commitPending)return;const frame=capture();const clearCheck=removalEvidence(frame);if(!clearCheck.ok){status('CLEAR NOT VERIFIED','Remove darts; keep camera in its calibrated position','yellow');return}if(linked){if(terminalVisit())requestMatchCommit(frame);else status('VISIT INCOMPLETE','Add a missed dart or finish the visit','yellow')}else newVisit(frame)});for(let i=0;i<3;i++)$('d'+i).addEventListener('click',()=>{if(!darts[i]||commitPending)return;editIndex=i;$('edit').style.display='flex';$('scoreInput').value=darts[i].label});$('save').addEventListener('click',()=>{const corrected=parseSegment($('scoreInput').value);if(commitPending||editIndex<0||!darts[editIndex]||!corrected){status('INVALID SEGMENT','Enter S20, T20, D20, 25, BULL or MISS','yellow');return;}Object.assign(darts[editIndex],corrected,{ambiguous:false});if(linked){let left=matchRemaining;for(let i=0;i<darts.length-1;i++){left-=darts[i].score;if(left<=1){status('CHECK SCORE','Correction ends the visit before a later dart. Correct the earlier entry.','yellow');break}}}hud();removed=0;clearSince=0;$('edit').style.display='none'});$('cancel').addEventListener('click',()=>{$('edit').style.display='none'});window.addEventListener('beforeunload',stop);window.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='monitoring'){previous=null;resetEvidence();clearPending();candidate=null;quiet=0;motionSeen=false}});hud();emitMatch('hello');refreshCameras();start();
 })();
 </script></body></html>
