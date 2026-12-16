@@ -29,7 +29,10 @@ const sandbox=params.get('sandbox')==='1';
 const success=params.get('checkout')==='success'&&Boolean(params.get('session_id'));
 const token_hash=params.get('token_hash');
 const inviteType=params.get('type');
-const invite=!!token_hash&&['invite','recovery'].includes(inviteType);
+const fragment=new URLSearchParams(location.hash.slice(1));
+const recoverySession=fragment.get('type')==='recovery'&&!!fragment.get('access_token')&&!!fragment.get('refresh_token');
+const recoveryError=fragment.get('error_code')||params.get('error_code');
+const invite=(!!token_hash&&['invite','recovery'].includes(inviteType))||recoverySession;
 const $=id=>document.getElementById(id);
 const client=createClient(BASE,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 if(sandbox)$('mode').classList.remove('hidden');
@@ -76,7 +79,9 @@ if(success){
   status('Verifying your invitation…');
   try{
    if(!invitationVerified){
-    const {error}=await client.auth.verifyOtp({token_hash,type:inviteType});
+    const {error}=recoverySession
+      ? await client.auth.setSession({access_token:fragment.get('access_token'),refresh_token:fragment.get('refresh_token')})
+      : await client.auth.verifyOtp({token_hash,type:inviteType});
     if(error)throw new Error('This link is invalid or expired. Request a new DARTIQ invitation.');
     invitationVerified=true;
     history.replaceState(null,'',location.pathname+(sandbox?'?sandbox=1':''));
@@ -94,6 +99,7 @@ if(success){
  });
  $('continueButton').addEventListener('click',()=>startCheckout($('continueButton')));
 } else {
+ if(recoveryError){history.replaceState(null,'',location.pathname+(sandbox?'?sandbox=1':''));status('This recovery link is invalid or expired. Request a new DARTIQ invitation.',true);}
  $('loginForm').addEventListener('submit',async e=>{
   e.preventDefault();const button=$('activate');button.disabled=true;status('Checking your VIP account…');
   try{
