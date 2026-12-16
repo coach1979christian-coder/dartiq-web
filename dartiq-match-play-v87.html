@@ -157,7 +157,7 @@ h1{font-size:23px}
 <div class="mode-row">
 <button id="boardModeButton" class="mode-button active" onclick="setMode('board')">DARTBOARD</button>
 <button id="keyModeButton" class="mode-button" onclick="setMode('keypad')">KEYPAD</button>
-<button id="autoModeButton" class="mode-button" onclick="setMode('auto')">AUTOSCORING</button>
+<button id="autoModeButton" class="mode-button" type="button" disabled aria-disabled="true" title="Autoscoring temporarily on hold. Use Dartboard or Keypad." style="opacity:.55;cursor:not-allowed">AUTOSCORING · ON HOLD</button>
 </div>
 <div id="boardPanel"></div>
 <div id="keypadPanel" class="keypad-panel hidden">
@@ -1214,6 +1214,8 @@ function undoVisitEntry(){
 }
 
 function setMode(next){
+ // Temporary production hold: manual scoring remains available.
+ if(next==="auto"){message("Autoscoring is temporarily on hold. Use Dartboard or Keypad.");return;}
  if(saving||finished||cameraBusy||cameraPending||cameraPausing)return;
  if(!["board","keypad","auto"].includes(next))return;
  if(mode==="auto"&&cameraArmed){message("Finish your camera visit before switching modes.");return}
